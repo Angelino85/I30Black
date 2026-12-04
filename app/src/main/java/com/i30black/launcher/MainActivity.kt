@@ -6,12 +6,17 @@ import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.drawable.BitmapDrawable
+import android.graphics.drawable.Drawable
 import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
 import android.media.AudioManager
 import android.os.Bundle
 import android.provider.Settings
+import android.util.Base64
 import android.view.KeyEvent
 import android.view.View
 import android.webkit.JavascriptInterface
@@ -19,6 +24,10 @@ import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Toast
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.ByteArrayOutputStream
+import kotlin.concurrent.thread
 import kotlin.math.roundToInt
 
 class MainActivity : Activity(), LocationListener {
@@ -37,7 +46,12 @@ class MainActivity : Activity(), LocationListener {
             settings.domStorageEnabled = true
             settings.allowFileAccess = true
             settings.cacheMode = WebSettings.LOAD_NO_CACHE
-            webViewClient = WebViewClient()
+            webViewClient = object : WebViewClient() {
+                override fun onPageFinished(view: WebView?, url: String?) {
+                    super.onPageFinished(view, url)
+                    loadInstalledAppsAsync()
+                }
+            }
             addJavascriptInterface(AndroidBridge(this@MainActivity), "AndroidBridge")
             loadUrl("file:///android_asset/index.html")
         }
@@ -106,7 +120,69 @@ class MainActivity : Activity(), LocationListener {
 
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
-        // Mantem a launcher ativa
+        // Nunca sai do app ao apertar Voltar: apenas retorna para a tela Home
+        runOnUiThread {
+            webView.evaluateJavascript("if (window.goToHome) window.goToHome();", null)
+        }
+    }
+
+    private fun drawableToBase64(drawable: Drawable): String {
+        val size = 72
+        val bitmap = if (drawable is BitmapDrawable && drawable.bitmap != null) {
+            Bitmap.createScaledBitmap(drawable.bitmap, size, size, true)
+        } else {
+            val bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+            val canvas = Canvas(bmp)
+            drawable.setBounds(0, 0, size, size)
+            drawable.draw(canvas)
+            bmp
+        }
+        val out = ByteArrayOutputStream()
+        bitmap.compress(Bitmap.CompressFormat.PNG, 85, out)
+        return Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP)
+    }
+
+    private fun loadInstalledAppsAsync() {
+        thread {
+            try {
+                val pm = packageManager
+                val mainIntent = Intent(Intent.ACTION_MAIN, null).apply {
+                    addCategory(Intent.CATEGORY_LAUNCHER)
+                }
+                val resolveInfos = pm.queryIntentActivities(mainIntent, 0)
+                val list = mutableListOf<Triple<String, String, String>>()
+                val seen = HashSet<String>()
+
+                for (ri in resolveInfos) {
+                    val pkg = ri.activityInfo.packageName ?: continue
+                    if (pkg == packageName || !seen.add(pkg)) continue
+                    val label = ri.loadLabel(pm)?.toString()?.trim() ?: pkg
+                    val iconB64 = try {
+                        drawableToBase64(ri.loadIcon(pm))
+                    } catch (_: Exception) {
+                        ""
+                    }
+                    list.add(Triple(label, pkg, iconB64))
+                }
+
+                list.sortBy { it.first.lowercase() }
+
+                val jsonArr = JSONArray()
+                for ((label, pkg, icon) in list) {
+                    val obj = JSONObject()
+                    obj.put("label", label)
+                    obj.put("pkg", pkg)
+                    obj.put("icon", icon)
+                    jsonArr.put(obj)
+                }
+
+                val payload = JSONObject.quote(jsonArr.toString())
+                runOnUiThread {
+                    webView.evaluateJavascript("if (window.renderInstalledApps) window.renderInstalledApps($payload);", null)
+                }
+            } catch (_: Exception) {
+            }
+        }
     }
 
     inner class AndroidBridge(private val context: Context) {
@@ -149,23 +225,15 @@ class MainActivity : Activity(), LocationListener {
         }
 
         @JavascriptInterface
-        fun navAction(action: String) {
-            when (action) {
-                "home" -> {
-                    val intent = Intent(Intent.ACTION_MAIN).apply {
-                        addCategory(Intent.CATEGORY_HOME)
-                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    }
-                    context.startActivity(intent)
-                }
-                "back" -> runOnUiThread { hideSystemUI() }
-                "recents" -> {
-                    // Abre lista de configuracoes de apps se nao houver servico de acessibilidade
-                    val intent = Intent(Settings.ACTION_MANAGE_ALL_APPLICATIONS_SETTINGS).apply {
-                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    }
-                    try { context.startActivity(intent) } catch (_: Exception) {}
-                }
+        fun reloadApps() {
+            loadInstalledAppsAsync()
+        }
+
+        @JavascriptInterface
+        fun exitApp() {
+            runOnUiThread {
+                finish()
+                moveTaskToBack(true)
             }
         }
     }
