@@ -108,7 +108,7 @@ class MainActivity : Activity(), LocationListener {
 
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
-        // Evita fechar a launcher ao apertar Voltar
+        // Mantem a launcher ativa ao tocar em Voltar
     }
 
     inner class AndroidBridge(private val context: Context) {
@@ -125,7 +125,7 @@ class MainActivity : Activity(), LocationListener {
                 }
             }
             runOnUiThread {
-                Toast.makeText(context, "App não instalado nesta multimídia", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, "App nao instalado nesta multimidia", Toast.LENGTH_SHORT).show()
             }
         }
 
