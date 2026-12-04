@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>i30 Black Launcher</title>
+  <title>i30 Black Launcher v5</title>
   <style>
     * {
       box-sizing: border-box;
@@ -16,19 +16,45 @@
     :root {
       --neon: #00b7ff;
       --neon-bright: #38e8ff;
+      --neon-dark: #0369a1;
       --neon-glow: rgba(0, 183, 255, 0.7);
+      --bg-filter: none;
     }
 
     html, body {
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #00040d url("img/bg-neon.jpg") center center / cover no-repeat;
+      background: #00040d;
       color: #ffffff;
       font-family: 'Segoe UI', Roboto, Arial, sans-serif;
     }
 
+    /* Camada de fundo separada para permitir troca de cor do neon suavemente */
+    .bg-layer {
+      position: fixed;
+      inset: 0;
+      background: #00040d url("img/bg-neon.jpg") center center / cover no-repeat;
+      filter: var(--bg-filter);
+      transition: filter 0.45s ease;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Camada de Modo Noturno (dimmer) */
+    .night-overlay {
+      position: fixed;
+      inset: 0;
+      background: #000000;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 200;
+      transition: opacity 0.25s ease;
+    }
+
     .app-shell {
+      position: relative;
+      z-index: 1;
       width: 100%;
       height: 100%;
       display: flex;
@@ -45,14 +71,14 @@
       justify-content: space-between;
       padding: 0 clamp(10px, 2.2vw, 20px);
       background: linear-gradient(180deg, rgba(0, 5, 16, 0.92) 0%, rgba(0, 6, 20, 0.65) 100%);
-      border-bottom: 1px solid rgba(56, 232, 255, 0.16);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
       z-index: 60;
     }
 
     .top-left, .top-right {
       display: flex;
       align-items: center;
-      gap: clamp(10px, 2.2vw, 20px);
+      gap: clamp(9px, 2vw, 18px);
     }
 
     .nav-btn {
@@ -66,10 +92,15 @@
       height: clamp(24px, 3.3vh, 32px);
       cursor: pointer;
       opacity: 0.92;
-      transition: transform 0.12s ease, opacity 0.12s ease;
+      transition: transform 0.12s ease, opacity 0.12s ease, color 0.2s ease;
     }
     .nav-btn:active { transform: scale(0.86); opacity: 1; }
     .nav-btn svg { width: 100%; height: 100%; }
+
+    .nav-btn.night-active {
+      color: #fde047;
+      filter: drop-shadow(0 0 6px rgba(253, 224, 71, 0.7));
+    }
 
     .nav-btn.exit-btn {
       color: #fca5a5;
@@ -80,9 +111,7 @@
       width: clamp(28px, 3.7vh, 36px);
       height: clamp(28px, 3.7vh, 36px);
     }
-    .nav-btn.exit-btn:active {
-      background: rgba(239, 68, 68, 0.35);
-    }
+    .nav-btn.exit-btn:active { background: rgba(239, 68, 68, 0.35); }
 
     .datetime {
       display: flex;
@@ -127,7 +156,7 @@
       overflow: hidden;
     }
 
-    /* ================= PAGINA 1: HOME (FIEL A IMAGEM 1) ================= */
+    /* ================= PAGINA 1: HOME ================= */
     .home-page {
       display: flex;
       flex-direction: column;
@@ -136,7 +165,7 @@
       gap: clamp(4px, 0.9vh, 10px);
     }
 
-    /* HERO: Logo + Carro + Personalizar */
+    /* HERO: Logo + Carro + Farois LED + Personalizar */
     .hero {
       position: relative;
       flex: 1.05 1 0;
@@ -154,7 +183,7 @@
       width: clamp(92px, 21vw, 168px);
       z-index: 10;
       pointer-events: none;
-      filter: drop-shadow(0 0 14px rgba(0, 183, 255, 0.65));
+      filter: drop-shadow(0 0 14px var(--neon-glow));
     }
 
     .car-stage {
@@ -166,25 +195,43 @@
       padding: clamp(16px, 2.8vh, 28px) clamp(4px, 1.5vw, 14px) clamp(2px, 0.6vh, 8px);
     }
 
-    .car-img-wrap {
+    /* Wrapper ajustado exatamente ao tamanho da imagem do carro para travar os farois LED */
+    .car-box {
       position: relative;
-      width: 90%;
-      height: 88%;
-      display: flex;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
+      max-width: 90%;
+      max-height: 88%;
       margin-left: 8%;
+      cursor: pointer;
     }
 
     .car-img {
+      display: block;
       max-width: 100%;
       max-height: 100%;
       width: auto;
       height: auto;
       object-fit: contain;
       filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.85))
-              drop-shadow(0 0 14px rgba(0, 162, 255, 0.3));
-      transition: opacity 0.2s ease;
+              drop-shadow(0 0 14px var(--neon-glow));
+      transition: opacity 0.2s ease, filter 0.35s ease;
+    }
+
+    /* Overlay SVG dos farois de LED e milhas (mesma proporcao 739x352 do carro) */
+    .headlights-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+      overflow: visible;
+    }
+    .car-box.lights-on .headlights-svg {
+      opacity: 1;
     }
 
     /* Botao Personalizar recolhivel */
@@ -196,9 +243,9 @@
       width: clamp(44px, 5.8vh, 60px);
       height: clamp(44px, 5.8vh, 60px);
       border-radius: 50%;
-      background: radial-gradient(circle at 35% 30%, rgba(0, 183, 255, 0.38), rgba(3, 18, 45, 0.92));
+      background: radial-gradient(circle at 35% 30%, var(--neon-glow), rgba(3, 18, 45, 0.92));
       border: 2px solid var(--neon-bright);
-      box-shadow: 0 0 18px var(--neon-glow), inset 0 0 10px rgba(56, 232, 255, 0.35);
+      box-shadow: 0 0 18px var(--neon-glow), inset 0 0 10px var(--neon-glow);
       color: #ffffff;
       display: flex;
       align-items: center;
@@ -213,15 +260,15 @@
       top: clamp(50px, 7vh, 72px);
       right: clamp(2px, 0.8vw, 10px);
       z-index: 45;
-      width: clamp(164px, 28vw, 210px);
-      background: rgba(4, 15, 36, 0.94);
-      border: 1.5px solid rgba(56, 232, 255, 0.72);
-      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.78), 0 0 20px rgba(0, 183, 255, 0.45);
+      width: clamp(190px, 34vw, 238px);
+      background: rgba(4, 15, 36, 0.95);
+      border: 1.5px solid var(--neon-bright);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.8), 0 0 20px var(--neon-glow);
       border-radius: 16px;
       padding: 11px 13px;
       display: none;
       flex-direction: column;
-      gap: 10px;
+      gap: 9px;
       backdrop-filter: blur(10px);
     }
     .custom-panel.open { display: flex; }
@@ -233,7 +280,7 @@
       font-size: 13px;
       font-weight: 700;
       color: #e0f2fe;
-      border-bottom: 1px solid rgba(56, 232, 255, 0.22);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.16);
       padding-bottom: 5px;
     }
     .close-btn {
@@ -250,23 +297,23 @@
       cursor: pointer;
     }
     .option-label {
-      font-size: 11.5px;
+      font-size: 11px;
       color: #cbd5e1;
-      margin-bottom: 5px;
+      margin-bottom: 4px;
       font-weight: 500;
     }
     .swatch-pill {
       display: inline-flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.22);
       border-radius: 999px;
       padding: 4px 8px;
     }
     .swatch {
-      width: 24px;
-      height: 24px;
+      width: 22px;
+      height: 22px;
       border-radius: 50%;
       border: 2px solid rgba(255, 255, 255, 0.45);
       cursor: pointer;
@@ -278,7 +325,27 @@
       box-shadow: 0 0 12px var(--neon-bright);
     }
 
-    /* ================= MIDDLE: SEMPRE LADO A LADO (VELOCIMETRO ESQ + PLAYER DIR) ================= */
+    .lights-toggle-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 10px;
+      padding: 6px 10px;
+      color: #f1f5f9;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .lights-toggle-btn.on {
+      background: rgba(56, 232, 255, 0.22);
+      border-color: var(--neon-bright);
+      color: #ffffff;
+    }
+
+    /* ================= MIDDLE: VELOCIMETRO ESQ + PLAYER DIR ================= */
     .middle {
       flex: 1.0 1 0;
       min-height: 0;
@@ -290,7 +357,6 @@
       gap: clamp(8px, 2vw, 20px);
     }
 
-    /* Velocimetro 1:1 perfeito à esquerda */
     .speedo-box {
       flex: 0 0 auto;
       width: min(49vw, 31.5vh);
@@ -298,47 +364,81 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      cursor: pointer;
     }
 
     .speedo-svg {
       width: 100%;
       height: 100%;
       display: block;
-      filter: drop-shadow(0 0 16px rgba(0, 183, 255, 0.65));
+      filter: drop-shadow(0 0 16px var(--neon-glow));
     }
 
-    /* Player translucido à direita (fiel à Imagem 1) */
+    /* Player translucido com capa real do album */
     .media-card {
       flex: 1 1 0;
       min-width: 0;
-      background: linear-gradient(180deg, rgba(22, 46, 76, 0.56) 0%, rgba(8, 18, 36, 0.78) 100%);
-      border: 1.5px solid rgba(125, 211, 252, 0.46);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      background: linear-gradient(180deg, rgba(22, 46, 76, 0.56) 0%, rgba(8, 18, 36, 0.8) 100%);
+      border: 1.5px solid var(--neon-bright);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55), 0 0 14px var(--neon-glow), inset 0 1px 0 rgba(255, 255, 255, 0.16);
       border-radius: clamp(14px, 1.8vh, 20px);
-      padding: clamp(10px, 1.8vh, 18px) clamp(8px, 1.6vw, 16px);
+      padding: clamp(9px, 1.6vh, 16px) clamp(8px, 1.6vw, 15px);
       display: flex;
       flex-direction: column;
       justify-content: center;
-      gap: clamp(8px, 1.5vh, 15px);
+      gap: clamp(7px, 1.3vh, 13px);
       backdrop-filter: blur(8px);
     }
 
-    .media-meta {
-      text-align: center;
+    .media-header {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+      cursor: pointer;
+    }
+    .media-art {
+      width: clamp(34px, 5vh, 46px);
+      height: clamp(34px, 5vh, 46px);
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      flex: 0 0 auto;
       overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--neon-bright);
+    }
+    .media-art img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+    .media-art.has-art img { display: block; }
+    .media-art.has-art svg { display: none; }
+
+    .media-meta {
+      flex: 1 1 0;
+      min-width: 0;
+      text-align: left;
     }
     .media-track {
       font-size: clamp(11px, 1.6vw, 15px);
-      font-weight: 600;
-      color: #f1f5f9;
+      font-weight: 700;
+      color: #f8fafc;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
     .media-sub {
       font-size: clamp(9.5px, 1.3vw, 12px);
-      color: #94a3b8;
+      color: #cbd5e1;
       margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .progress-bar {
@@ -349,11 +449,12 @@
       border-radius: 999px;
     }
     .progress-fill {
-      width: 44%;
+      width: 0%;
       height: 100%;
-      background: linear-gradient(90deg, #0095ff, #38e8ff);
+      background: linear-gradient(90deg, var(--neon), var(--neon-bright));
       border-radius: 999px;
       position: relative;
+      transition: width 0.5s linear;
     }
     .progress-fill::after {
       content: "";
@@ -361,11 +462,11 @@
       right: -5px;
       top: 50%;
       transform: translateY(-50%);
-      width: 10px;
-      height: 10px;
+      width: 9px;
+      height: 9px;
       border-radius: 50%;
-      background: #e0f2fe;
-      box-shadow: 0 0 10px #38e8ff;
+      background: #ffffff;
+      box-shadow: 0 0 10px var(--neon-bright);
     }
 
     .media-controls {
@@ -393,17 +494,17 @@
     .m-btn.play {
       width: clamp(34px, 4.8vh, 48px);
       height: clamp(34px, 4.8vh, 48px);
-      background: radial-gradient(circle, rgba(0, 183, 255, 0.36) 0%, rgba(12, 32, 64, 0.86) 100%);
-      border: 1.5px solid rgba(56, 232, 255, 0.85);
-      box-shadow: 0 0 14px rgba(0, 183, 255, 0.55);
+      background: radial-gradient(circle, var(--neon-glow) 0%, rgba(12, 32, 64, 0.86) 100%);
+      border: 1.5px solid var(--neon-bright);
+      box-shadow: 0 0 14px var(--neon-glow);
       color: #ffffff;
     }
 
-    /* ================= DOCK 2x4 (SEMPRE 100% VISIVEL) ================= */
+    /* ================= DOCK 2x4 (EDITAVEL COM TOQUE LONGO) ================= */
     .dock {
       flex: 0 0 auto;
       border: 2px solid var(--neon-bright);
-      box-shadow: 0 0 20px var(--neon-glow), inset 0 0 14px rgba(0, 183, 255, 0.24);
+      box-shadow: 0 0 20px var(--neon-glow), inset 0 0 14px var(--neon-glow);
       background: linear-gradient(180deg, rgba(4, 16, 42, 0.78) 0%, rgba(2, 8, 22, 0.92) 100%);
       border-radius: clamp(14px, 2vh, 22px);
       padding: clamp(8px, 1.2vh, 14px) clamp(6px, 1.4vw, 14px);
@@ -422,6 +523,7 @@
       border: none;
       color: #ffffff;
       cursor: pointer;
+      touch-action: manipulation;
     }
     .app-btn:active { transform: scale(0.92); }
 
@@ -435,16 +537,19 @@
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
       overflow: hidden;
     }
-    .app-icon svg { width: 100%; height: 100%; display: block; }
+    .app-icon svg, .app-icon img { width: 100%; height: 100%; display: block; object-fit: cover; }
 
     .app-label {
       font-size: clamp(10px, 1.5vw, 14px);
       color: #f1f5f9;
       font-weight: 500;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
       text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
     }
 
-    /* Indicador discreto de páginas (Home / Apps) */
     .page-dots {
       display: flex;
       justify-content: center;
@@ -466,12 +571,12 @@
       box-shadow: 0 0 8px var(--neon-bright);
     }
 
-    /* ================= PAGINA 2: TODOS OS APPS DA MULTIMIDIA ================= */
+    /* ================= PAGINA 2: TODOS OS APPS ================= */
     .apps-page {
       display: flex;
       flex-direction: column;
       padding: 12px 16px 16px;
-      background: rgba(1, 7, 20, 0.72);
+      background: rgba(1, 7, 20, 0.74);
       backdrop-filter: blur(8px);
     }
 
@@ -482,18 +587,17 @@
       justify-content: space-between;
       margin-bottom: 12px;
       padding-bottom: 8px;
-      border-bottom: 1px solid rgba(56, 232, 255, 0.25);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.16);
     }
     .apps-title {
       font-size: clamp(15px, 2.2vw, 20px);
       font-weight: 700;
       color: #e0f2fe;
-      letter-spacing: 0.4px;
     }
     .apps-refresh {
-      background: rgba(0, 183, 255, 0.2);
-      border: 1px solid rgba(56, 232, 255, 0.55);
-      color: #e0f2fe;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid var(--neon-bright);
+      color: #ffffff;
       border-radius: 10px;
       padding: 6px 12px;
       font-size: 12px;
@@ -516,14 +620,14 @@
       flex-direction: column;
       align-items: center;
       gap: 6px;
-      background: rgba(15, 23, 42, 0.45);
-      border: 1px solid rgba(56, 232, 255, 0.16);
+      background: rgba(15, 23, 42, 0.48);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 14px;
       padding: 10px 6px;
       color: #ffffff;
       cursor: pointer;
     }
-    .drawer-item:active { transform: scale(0.94); background: rgba(0, 183, 255, 0.22); }
+    .drawer-item:active { transform: scale(0.94); border-color: var(--neon-bright); }
     .drawer-item img {
       width: clamp(44px, 6vh, 58px);
       height: clamp(44px, 6vh, 58px);
@@ -547,6 +651,57 @@
       font-size: 14px;
     }
 
+    /* ================= MODAL SELETOR DE APP PARA DOCK ================= */
+    .picker-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: rgba(0, 4, 14, 0.86);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .picker-modal.open { display: flex; }
+    .picker-box {
+      width: min(94vw, 560px);
+      max-height: 82vh;
+      background: rgba(6, 18, 42, 0.96);
+      border: 1.5px solid var(--neon-bright);
+      box-shadow: 0 0 28px var(--neon-glow);
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .picker-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+      padding-bottom: 8px;
+    }
+    .picker-head h3 { font-size: 15px; color: #f8fafc; }
+    .picker-actions { display: flex; gap: 8px; align-items: center; }
+    .picker-reset {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #e2e8f0;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+    .picker-grid {
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      padding: 4px 0;
+    }
+
     /* ================= MODO HORIZONTAL (16:9 / 16:10 / TABLETS) ================= */
     @media (orientation: landscape) {
       .topbar {
@@ -565,7 +720,6 @@
         padding: clamp(4px, 1vh, 10px) clamp(12px, 2vw, 24px) clamp(6px, 1.4vh, 12px);
       }
 
-      /* Coluna esquerda: Velocimetro + Player compacto */
       .middle {
         grid-column: 1;
         grid-row: 1;
@@ -577,19 +731,22 @@
       }
 
       .speedo-box {
-        width: min(32vw, 48vh);
-        height: min(32vw, 48vh);
+        width: min(30vw, 45vh);
+        height: min(30vw, 45vh);
       }
 
       .media-card {
         flex: 0 0 auto;
         width: 100%;
-        max-width: 380px;
-        padding: clamp(6px, 1.2vh, 10px) clamp(10px, 1.4vw, 16px);
+        max-width: 390px;
+        padding: clamp(6px, 1.2vh, 10px) clamp(10px, 1.4vw, 14px);
         gap: clamp(4px, 0.9vh, 8px);
         border-radius: 14px;
       }
-      .media-meta { display: none; }
+      .media-art {
+        width: clamp(28px, 6vh, 38px);
+        height: clamp(28px, 6vh, 38px);
+      }
       .m-btn {
         width: clamp(24px, 4.8vh, 34px);
         height: clamp(24px, 4.8vh, 34px);
@@ -599,7 +756,6 @@
         height: clamp(30px, 6vh, 42px);
       }
 
-      /* Coluna direita: Logo i30 + Carro + Botao Personalizar */
       .hero {
         grid-column: 2;
         grid-row: 1;
@@ -613,9 +769,9 @@
       .car-stage {
         padding: clamp(18px, 4vh, 36px) clamp(4px, 1vw, 12px) clamp(2px, 1vh, 8px);
       }
-      .car-img-wrap {
-        width: 96%;
-        height: 92%;
+      .car-box {
+        max-width: 96%;
+        max-height: 92%;
         margin-left: 0;
       }
       .custom-toggle {
@@ -626,7 +782,6 @@
         top: clamp(46px, 9.5vh, 64px);
       }
 
-      /* Dock em fileira unica (8 icones) na base */
       .dock {
         grid-column: 1 / -1;
         grid-row: 2;
@@ -649,7 +804,6 @@
         grid-row: 3;
       }
 
-      /* Grade de apps com 6 colunas no modo horizontal */
       .apps-grid {
         grid-template-columns: repeat(6, 1fr);
       }
@@ -657,24 +811,24 @@
   </style>
 </head>
 <body>
+  <div class="bg-layer"></div>
+  <div class="night-overlay" id="nightOverlay"></div>
+
   <div class="app-shell">
 
     <!-- ================= BARRA SUPERIOR FIXA ================= -->
     <div class="topbar">
       <div class="top-left">
-        <!-- Casa (Home): volta sempre para a tela Home -->
         <button class="nav-btn" onclick="goToHome()" title="Home">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>
           </svg>
         </button>
-        <!-- Voltar: retorna para a Home (não sai do app) -->
         <button class="nav-btn" onclick="goToHome()" title="Voltar">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="15 18 9 12 15 6"/>
           </svg>
         </button>
-        <!-- Apps: abre a aba lateral de todos os apps -->
         <button class="nav-btn" onclick="goToApps()" title="Todos os Apps">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <rect x="4" y="6" width="12" height="12" rx="2"/>
@@ -688,6 +842,12 @@
           <span class="date-text" id="dateText">Qui, 3 Dez</span>
           <span class="time-text" id="timeText">16:23</span>
         </div>
+        <!-- Modo Noturno / Brilho -->
+        <button class="nav-btn" id="nightBtn" onclick="cycleNightMode()" title="Modo Noturno">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
         <button class="nav-btn" onclick="launch('com.android.bluetooth,com.syu.bt,com.ts.MainUI')" title="Bluetooth">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5"/>
@@ -701,19 +861,12 @@
             <circle cx="12" cy="20" r="1" fill="currentColor"/>
           </svg>
         </button>
-        <button class="nav-btn" onclick="launch('com.waze,com.google.android.apps.maps')" title="GPS">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 21s-6-5.686-6-10a6 6 0 1 1 12 0c0 4.314-6 10-6 10z"/>
-            <circle cx="12" cy="11" r="2.2"/>
-          </svg>
-        </button>
         <button class="nav-btn" onclick="openSettings()" title="Configurações">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="3"/>
             <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
           </svg>
         </button>
-        <!-- Botão SAIR: único botão que fecha o app -->
         <button class="nav-btn exit-btn" onclick="exitLauncher()" title="Sair">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
@@ -724,7 +877,7 @@
       </div>
     </div>
 
-    <!-- ================= PAGINAS DESLIZAVEIS (ARRASTE PRO LADO) ================= -->
+    <!-- ================= PAGINAS DESLIZAVEIS ================= -->
     <div class="pages-viewport" id="pagesViewport">
 
       <!-- PAGINA 1: HOME -->
@@ -771,25 +924,77 @@
               </div>
             </div>
             <div>
-              <div class="option-label">Pinças</div>
+              <div class="option-label">Pinças de Freio</div>
               <div class="swatch-pill">
                 <div class="swatch" data-caliper="vermelho" style="background:#ef4444;" onclick="setCaliper('vermelho')"></div>
                 <div class="swatch" data-caliper="azul" style="background:#2563eb;" onclick="setCaliper('azul')"></div>
                 <div class="swatch" data-caliper="verde" style="background:#22c55e;" onclick="setCaliper('verde')"></div>
               </div>
             </div>
+            <div>
+              <div class="option-label">Cor do Neon</div>
+              <div class="swatch-pill">
+                <div class="swatch" data-theme="azul" style="background:#00b7ff;" onclick="setNeonTheme('azul')"></div>
+                <div class="swatch" data-theme="vermelho" style="background:#ff2a4b;" onclick="setNeonTheme('vermelho')"></div>
+                <div class="swatch" data-theme="verde" style="background:#22ff66;" onclick="setNeonTheme('verde')"></div>
+                <div class="swatch" data-theme="roxo" style="background:#a855f7;" onclick="setNeonTheme('roxo')"></div>
+                <div class="swatch" data-theme="branco" style="background:#e2f4ff;" onclick="setNeonTheme('branco')"></div>
+              </div>
+            </div>
+            <button class="lights-toggle-btn" id="lightsToggleBtn" onclick="toggleHeadlights(event)">
+              <span>💡 Faróis LED</span>
+              <span id="lightsStatus">OFF</span>
+            </button>
           </div>
 
+          <!-- Carro com toque direto para acender/apagar faróis LED -->
           <div class="car-stage">
-            <div class="car-img-wrap">
+            <div class="car-box" id="carBox" onclick="toggleHeadlights(event)" title="Toque para acender/apagar os faróis LED">
               <img id="carImg" class="car-img" src="img/car-preto-verde.png" alt="Hyundai i30" />
+              <!-- Feixes de Faróis LED + Milhas alinhados exatamente às lentes do i30 (739x352) -->
+              <svg class="headlights-svg" viewBox="0 0 739 352" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <radialGradient id="ledCore" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#ffffff" stop-opacity="1"/>
+                    <stop offset="28%" stop-color="#e0f7ff" stop-opacity="0.95"/>
+                    <stop offset="60%" stop-color="#7dd3fc" stop-opacity="0.45"/>
+                    <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+                  </radialGradient>
+                  <linearGradient id="beamGrad" x1="1" y1="0.3" x2="0" y2="0.8">
+                    <stop offset="0%" stop-color="#ffffff" stop-opacity="0.72"/>
+                    <stop offset="45%" stop-color="#bae6fd" stop-opacity="0.28"/>
+                    <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+                  </linearGradient>
+                  <filter id="ledGlow" x="-60%" y="-60%" width="220%" height="220%">
+                    <feGaussianBlur stdDeviation="8" result="b"/>
+                    <feMerge>
+                      <feMergeNode in="b"/>
+                      <feMergeNode in="SourceGraphic"/>
+                    </feMerge>
+                  </filter>
+                </defs>
+                <!-- Feixes projetados à frente -->
+                <polygon points="248,200 10,275 45,350 258,215" fill="url(#beamGrad)" filter="url(#ledGlow)"/>
+                <polygon points="40,186 -120,235 -95,305 46,198" fill="url(#beamGrad)" filter="url(#ledGlow)"/>
+                <!-- Farol principal esquerdo (motorista) -->
+                <ellipse cx="248" cy="200" rx="46" ry="30" fill="url(#ledCore)" filter="url(#ledGlow)"/>
+                <ellipse cx="248" cy="200" rx="18" ry="11" fill="#ffffff" filter="url(#ledGlow)"/>
+                <!-- Reflexo horizontal estilo flare de LED -->
+                <line x1="168" y1="200" x2="328" y2="200" stroke="#e0f7ff" stroke-width="2.5" stroke-opacity="0.75" filter="url(#ledGlow)"/>
+                <!-- Farol direito (passageiro) -->
+                <ellipse cx="40" cy="186" rx="34" ry="24" fill="url(#ledCore)" filter="url(#ledGlow)"/>
+                <ellipse cx="40" cy="186" rx="12" ry="9" fill="#ffffff" filter="url(#ledGlow)"/>
+                <!-- Farol de milha (neblina) -->
+                <ellipse cx="242" cy="278" rx="28" ry="20" fill="url(#ledCore)" filter="url(#ledGlow)"/>
+                <ellipse cx="242" cy="278" rx="10" ry="7" fill="#ffffff" filter="url(#ledGlow)"/>
+              </svg>
             </div>
           </div>
         </div>
 
-        <!-- MEIO: VELOCIMETRO (ESQUERDA) + PLAYER (DIREITA) -->
+        <!-- MEIO: VELOCIMETRO (ESQ) + PLAYER REAL (DIR) -->
         <div class="middle">
-          <div class="speedo-box">
+          <div class="speedo-box" id="speedoBox" title="Toque para alternar RPM / Trip · Segure para zerar Trip">
             <svg class="speedo-svg" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
               <defs>
                 <radialGradient id="dialBg" cx="50%" cy="46%" r="54%">
@@ -798,13 +1003,13 @@
                   <stop offset="100%" stop-color="#010612"/>
                 </radialGradient>
                 <linearGradient id="outerBezel" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stop-color="#7dd3fc"/>
-                  <stop offset="40%" stop-color="#00b7ff"/>
-                  <stop offset="100%" stop-color="#0369a1"/>
+                  <stop id="rimStop1" offset="0%" stop-color="#7dd3fc"/>
+                  <stop id="rimStop2" offset="40%" stop-color="#00b7ff"/>
+                  <stop id="rimStop3" offset="100%" stop-color="#0369a1"/>
                 </linearGradient>
                 <linearGradient id="needleGrad" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0%" stop-color="#0284c7"/>
-                  <stop offset="70%" stop-color="#38e8ff"/>
+                  <stop id="needleStop1" offset="0%" stop-color="#0284c7"/>
+                  <stop id="needleStop2" offset="70%" stop-color="#38e8ff"/>
                   <stop offset="100%" stop-color="#ffffff"/>
                 </linearGradient>
                 <filter id="neonBlur" x="-30%" y="-30%" width="160%" height="160%">
@@ -816,61 +1021,74 @@
                 </filter>
               </defs>
 
-              <!-- Halo duplo luminoso externo -->
-              <circle cx="150" cy="146" r="138" fill="none" stroke="rgba(0, 183, 255, 0.35)" stroke-width="6"/>
+              <circle id="outerHalo" cx="150" cy="146" r="138" fill="none" stroke="rgba(0, 183, 255, 0.35)" stroke-width="6"/>
               <circle cx="150" cy="146" r="133" fill="url(#dialBg)" stroke="url(#outerBezel)" stroke-width="5"/>
-              <circle cx="150" cy="146" r="124" fill="none" stroke="rgba(56, 232, 255, 0.45)" stroke-width="2.5"/>
+              <circle id="innerRing" cx="150" cy="146" r="124" fill="none" stroke="rgba(56, 232, 255, 0.45)" stroke-width="2.5"/>
 
-              <!-- Arco luminoso de progresso da velocidade -->
               <path id="speedArcPath" fill="none" stroke="#38e8ff" stroke-width="7.5" stroke-linecap="round" filter="url(#neonBlur)" d=""/>
 
-              <!-- Marcações 0..240 -->
               <g id="ticksGroup"></g>
 
-              <!-- GPS -->
-              <text x="150" y="96" text-anchor="middle" fill="#60a5fa" font-size="14" font-weight="700" letter-spacing="1.5">GPS</text>
+              <text id="gpsLabel" x="150" y="96" text-anchor="middle" fill="#60a5fa" font-size="14" font-weight="700" letter-spacing="1.5">GPS</text>
 
-              <!-- Ponteiro luminoso (atrás dos números para nunca tampar o 0) -->
               <g id="needleGroup" transform="rotate(160 150 146)" filter="url(#neonBlur)">
                 <polygon points="146,141 246,146 146,151 134,146" fill="url(#needleGrad)"/>
-                <circle cx="150" cy="146" r="16" fill="#03122b" stroke="#38e8ff" stroke-width="3.2"/>
-                <circle cx="150" cy="146" r="7" fill="#0ea5e9"/>
+                <circle id="hubOuter" cx="150" cy="146" r="16" fill="#03122b" stroke="#38e8ff" stroke-width="3.2"/>
+                <circle id="hubInner" cx="150" cy="146" r="7" fill="#0ea5e9"/>
               </g>
 
-              <!-- Velocidade digital em destaque -->
               <text x="150" y="203" text-anchor="middle" fill="#ffffff" font-size="31" font-weight="800" font-style="italic">
                 <tspan id="speedVal">0</tspan>
                 <tspan font-size="15" fill="#cbd5e1" font-weight="600" dx="3">km/h</tspan>
               </text>
 
-              <!-- Módulo hexagonal inferior RPM -->
-              <polygon points="62,216 238,216 256,248 232,282 68,282 44,248"
+              <!-- Módulo hexagonal inferior (alterna RPM <-> TRIP / MAX ao tocar) -->
+              <polygon id="hexFrame" points="62,216 238,216 256,248 232,282 68,282 44,248"
                        fill="rgba(3, 14, 34, 0.95)" stroke="#00b7ff" stroke-width="2.8"/>
 
-              <g transform="translate(104, 253)">
-                <circle cx="0" cy="0" r="24" fill="#041024" stroke="rgba(148,163,184,0.45)" stroke-width="1.5"/>
-                <path d="M -18 10 A 20 20 0 1 1 18 10" fill="none" stroke="#475569" stroke-width="3"/>
-                <path d="M 10 -17 A 20 20 0 0 1 18 10" fill="none" stroke="#ef4444" stroke-width="3"/>
-                <line id="rpmNeedle" x1="0" y1="0" x2="-13" y2="7" stroke="#ef4444" stroke-width="2.2" stroke-linecap="round"/>
-                <circle cx="0" cy="0" r="2.8" fill="#e2e8f0"/>
-                <text x="0" y="16" text-anchor="middle" fill="#cbd5e1" font-size="7.5" font-weight="700">RPM</text>
+              <g id="rpmModeGroup">
+                <g transform="translate(104, 253)">
+                  <circle cx="0" cy="0" r="24" fill="#041024" stroke="rgba(148,163,184,0.45)" stroke-width="1.5"/>
+                  <path d="M -18 10 A 20 20 0 1 1 18 10" fill="none" stroke="#475569" stroke-width="3"/>
+                  <path d="M 10 -17 A 20 20 0 0 1 18 10" fill="none" stroke="#ef4444" stroke-width="3"/>
+                  <line id="rpmNeedle" x1="0" y1="0" x2="-13" y2="7" stroke="#ef4444" stroke-width="2.2" stroke-linecap="round"/>
+                  <circle cx="0" cy="0" r="2.8" fill="#e2e8f0"/>
+                  <text x="0" y="16" text-anchor="middle" fill="#cbd5e1" font-size="7.5" font-weight="700">RPM</text>
+                </g>
+                <text x="172" y="238" text-anchor="middle" fill="#f1f5f9" font-size="15" font-weight="700" font-style="italic">RPM</text>
+                <rect id="rpmBar1" x="148" y="254" width="20" height="7" rx="3.5" fill="#38bdf8" filter="url(#neonBlur)"/>
+                <rect id="rpmBar2" x="175" y="254" width="20" height="7" rx="3.5" fill="#38bdf8" filter="url(#neonBlur)"/>
               </g>
 
-              <text x="172" y="238" text-anchor="middle" fill="#f1f5f9" font-size="15" font-weight="700" font-style="italic">RPM</text>
-              <rect x="148" y="254" width="20" height="7" rx="3.5" fill="#38bdf8" filter="url(#neonBlur)"/>
-              <rect x="175" y="254" width="20" height="7" rx="3.5" fill="#38bdf8" filter="url(#neonBlur)"/>
+              <g id="tripModeGroup" style="display:none;">
+                <text x="110" y="241" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="700">TRIP</text>
+                <text x="110" y="264" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="800" id="tripVal">0.0 km</text>
+                <line x1="154" y1="228" x2="154" y2="270" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/>
+                <text x="196" y="241" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="700">MAX</text>
+                <text x="196" y="264" text-anchor="middle" fill="#38e8ff" font-size="16" font-weight="800" id="maxSpeedVal">0 km/h</text>
+              </g>
             </svg>
           </div>
 
-          <!-- PLAYER DE MIDIA -->
+          <!-- PLAYER DE MIDIA REAL -->
           <div class="media-card">
-            <div class="media-meta">
-              <div class="media-track">Mídia Conectada</div>
-              <div class="media-sub">Spotify / Bluetooth</div>
+            <div class="media-header" onclick="onMediaHeaderTap()">
+              <div class="media-art" id="mediaArtBox">
+                <img id="mediaArtImg" src="" alt="" />
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9 18V5l12-2v13"/>
+                  <circle cx="6" cy="18" r="3"/>
+                  <circle cx="18" cy="16" r="3"/>
+                </svg>
+              </div>
+              <div class="media-meta">
+                <div class="media-track" id="mediaTrack">Mídia Conectada</div>
+                <div class="media-sub" id="mediaSub">Spotify / Bluetooth</div>
+              </div>
             </div>
 
             <div class="progress-bar">
-              <div class="progress-fill"></div>
+              <div class="progress-fill" id="progressFill"></div>
             </div>
 
             <div class="media-controls">
@@ -881,7 +1099,9 @@
                 <svg viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="5" width="3" height="14"/><polygon points="20 5 9 12 20 19 20 5"/></svg>
               </button>
               <button class="m-btn play" onclick="media('play_pause')" title="Play / Pause">
-                <svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+                <svg id="playPauseIcon" viewBox="0 0 24 24" fill="currentColor">
+                  <rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>
+                </svg>
               </button>
               <button class="m-btn" onclick="media('next')" title="Próxima">
                 <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="4 5 15 12 4 19 4 5"/><rect x="17" y="5" width="3" height="14"/></svg>
@@ -897,107 +1117,8 @@
           </div>
         </div>
 
-        <!-- DOCK 2x4 -->
-        <div class="dock">
-          <button class="app-btn" onclick="launch('com.waze')">
-            <div class="app-icon">
-              <svg viewBox="0 0 64 64">
-                <rect width="64" height="64" rx="15" fill="#33ccff"/>
-                <path d="M48 33c0-9-7.5-15-16.5-15S15 24 15 33c0 4 1.5 7 3.5 9.2-1 1.5-2.6 2.5-4.5 2.8 1.5 2.8 5 4.2 9 4.2h16c5.8 0 9-4.5 9-16.2z" fill="#fff" stroke="#1e293b" stroke-width="2.5"/>
-                <circle cx="27" cy="30" r="2.3" fill="#1e293b"/>
-                <circle cx="38" cy="30" r="2.3" fill="#1e293b"/>
-                <path d="M27 36c2 2.4 7.5 2.4 9.5 0" fill="none" stroke="#1e293b" stroke-width="2.3" stroke-linecap="round"/>
-                <circle cx="24" cy="49" r="3.6" fill="#1e293b"/>
-                <circle cx="39" cy="49" r="3.6" fill="#1e293b"/>
-              </svg>
-            </div>
-            <span class="app-label">Waze</span>
-          </button>
-
-          <button class="app-btn" onclick="launch('com.google.android.youtube')">
-            <div class="app-icon">
-              <svg viewBox="0 0 64 64">
-                <rect x="4" y="12" width="56" height="40" rx="12" fill="#ff0000"/>
-                <polygon points="26,22 44,32 26,42" fill="#ffffff"/>
-              </svg>
-            </div>
-            <span class="app-label">YouTube</span>
-          </button>
-
-          <button class="app-btn" onclick="launch('com.spotify.music')">
-            <div class="app-icon">
-              <svg viewBox="0 0 64 64">
-                <circle cx="32" cy="32" r="28" fill="#1db954"/>
-                <path d="M18 25c9-2.8 21-2.2 29 2.2" fill="none" stroke="#081c0f" stroke-width="4.2" stroke-linecap="round"/>
-                <path d="M20 33.5c7.5-2.2 17.5-1.6 24.2 2" fill="none" stroke="#081c0f" stroke-width="3.6" stroke-linecap="round"/>
-                <path d="M22.5 41.5c6-1.6 13.8-1.2 19.2 1.6" fill="none" stroke="#081c0f" stroke-width="3" stroke-linecap="round"/>
-              </svg>
-            </div>
-            <span class="app-label">Spotify</span>
-          </button>
-
-          <button class="app-btn" onclick="launch('com.netflix.mediaclient')">
-            <div class="app-icon">
-              <svg viewBox="0 0 64 64">
-                <rect width="64" height="64" rx="15" fill="#0b0b0b"/>
-                <path d="M20 12h7.5v40H20z" fill="#b91c1c"/>
-                <path d="M36.5 12H44v40h-7.5z" fill="#b91c1c"/>
-                <polygon points="20,12 27.5,12 44,52 36.5,52" fill="#e50914"/>
-              </svg>
-            </div>
-            <span class="app-label">Netflix</span>
-          </button>
-
-          <button class="app-btn" onclick="launch('com.android.bluetooth,com.syu.bt,com.ts.MainUI')">
-            <div class="app-icon">
-              <svg viewBox="0 0 64 64">
-                <circle cx="32" cy="32" r="28" fill="#2563eb"/>
-                <polyline points="22 22 42 42 32 51 32 13 42 22 22 42" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-            </div>
-            <span class="app-label">Bluetooth</span>
-          </button>
-
-          <button class="app-btn" onclick="launch('org.videolan.vlc,com.mxtech.videoplayer.ad,com.syu.video')">
-            <div class="app-icon">
-              <svg viewBox="0 0 64 64">
-                <rect width="64" height="64" rx="15" fill="#312e81"/>
-                <rect x="10" y="14" width="44" height="10" rx="2" fill="#e2e8f0"/>
-                <path d="M16 14l6 10M28 14l6 10M40 14l6 10" stroke="#1e1b4b" stroke-width="3.5"/>
-                <rect x="10" y="24" width="44" height="28" rx="4" fill="#4f46e5"/>
-                <polygon points="27,30 41,38 27,46" fill="#ffffff"/>
-              </svg>
-            </div>
-            <span class="app-label">Vídeos</span>
-          </button>
-
-          <button class="app-btn" onclick="launch('com.google.android.apps.youtube.music,com.maxmpz.audioplayer,com.syu.music')">
-            <div class="app-icon">
-              <svg viewBox="0 0 64 64">
-                <rect width="64" height="64" rx="15" fill="#7e22ce"/>
-                <path d="M26 44V20l20-4v24" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-                <circle cx="21" cy="44" r="5.5" fill="#ffffff"/>
-                <circle cx="41" cy="40" r="5.5" fill="#ffffff"/>
-              </svg>
-            </div>
-            <span class="app-label">Música</span>
-          </button>
-
-          <button class="app-btn" onclick="launch('com.syu.radio,com.android.fmradio,com.ts.radio')">
-            <div class="app-icon">
-              <svg viewBox="0 0 64 64">
-                <rect width="64" height="64" rx="15" fill="#334155"/>
-                <line x1="16" y1="22" x2="46" y2="11" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/>
-                <rect x="11" y="22" width="42" height="28" rx="6" fill="#cbd5e1"/>
-                <circle cx="23" cy="36" r="7" fill="#1e293b"/>
-                <rect x="34" y="29" width="14" height="5" rx="2" fill="#0284c7"/>
-                <line x1="34" y1="39" x2="48" y2="39" stroke="#334155" stroke-width="2.5"/>
-                <line x1="34" y1="44" x2="48" y2="44" stroke="#334155" stroke-width="2.5"/>
-              </svg>
-            </div>
-            <span class="app-label">Rádio</span>
-          </button>
-        </div>
+        <!-- DOCK 2x4 (renderizada dinamicamente p/ suportar edição com toque longo) -->
+        <div class="dock" id="dockContainer"></div>
 
         <div class="page-dots">
           <div class="dot active" id="dotHome"></div>
@@ -1005,7 +1126,7 @@
         </div>
       </div>
 
-      <!-- PAGINA 2: TODOS OS APPS DA MULTIMIDIA (ARRASTANDO PRO LADO) -->
+      <!-- PAGINA 2: TODOS OS APPS -->
       <div class="page apps-page" id="pageApps">
         <div class="apps-header">
           <span class="apps-title">Todos os Apps da Multimídia</span>
@@ -1016,6 +1137,22 @@
         </div>
       </div>
 
+    </div>
+  </div>
+
+  <!-- MODAL PARA EDITAR ATALHO DA DOCK -->
+  <div class="picker-modal" id="pickerModal" onclick="closePicker()">
+    <div class="picker-box" onclick="event.stopPropagation()">
+      <div class="picker-head">
+        <h3>Escolher App para o Atalho</h3>
+        <div class="picker-actions">
+          <button class="picker-reset" onclick="resetCurrentDockSlot()">Restaurar padrão</button>
+          <button class="close-btn" onclick="closePicker()">✕</button>
+        </div>
+      </div>
+      <div class="picker-grid" id="pickerGrid">
+        <div class="apps-loading">Carregando apps...</div>
+      </div>
     </div>
   </div>
 
@@ -1033,13 +1170,30 @@
     setInterval(updateClock, 1000);
     updateClock();
 
-    // ================= NAVEGACAO ENTRE HOME E APPS (BARRA FIXA) =================
+    // ================= MODO NOTURNO (DIMMER NA BARRA) =================
+    const NIGHT_LEVELS = [0, 0.35, 0.6];
+    let nightIdx = parseInt(localStorage.getItem('i30_night_idx') || '0', 10) % NIGHT_LEVELS.length;
+
+    function applyNightMode() {
+      document.getElementById('nightOverlay').style.opacity = NIGHT_LEVELS[nightIdx];
+      document.getElementById('nightBtn').classList.toggle('night-active', nightIdx > 0);
+    }
+    function cycleNightMode() {
+      nightIdx = (nightIdx + 1) % NIGHT_LEVELS.length;
+      localStorage.setItem('i30_night_idx', String(nightIdx));
+      applyNightMode();
+    }
+    applyNightMode();
+
+    // ================= NAVEGACAO HOME / APPS =================
     const viewport = document.getElementById('pagesViewport');
     const dotHome = document.getElementById('dotHome');
     const dotApps = document.getElementById('dotApps');
+    let currentPageIndex = 0;
 
     window.goToHome = function () {
       closePanel();
+      closePicker();
       viewport.scrollTo({ left: 0, behavior: 'smooth' });
     };
 
@@ -1048,8 +1202,6 @@
       viewport.scrollTo({ left: viewport.clientWidth, behavior: 'smooth' });
     }
 
-
-    let currentPageIndex = 0;
     viewport.addEventListener('scroll', () => {
       currentPageIndex = viewport.scrollLeft > viewport.clientWidth * 0.45 ? 1 : 0;
       dotHome.classList.toggle('active', currentPageIndex === 0);
@@ -1060,45 +1212,12 @@
       viewport.scrollTo({ left: currentPageIndex * viewport.clientWidth, behavior: 'auto' });
     });
 
-
-    function refreshApps() {
-      if (window.AndroidBridge && window.AndroidBridge.reloadApps) {
-        document.getElementById('appsGrid').innerHTML = '<div class="apps-loading">Atualizando lista...</div>';
-        window.AndroidBridge.reloadApps();
-      }
-    }
-
-    window.renderInstalledApps = function (jsonString) {
-      const grid = document.getElementById('appsGrid');
-      try {
-        const apps = JSON.parse(jsonString);
-        if (!apps || !apps.length) {
-          grid.innerHTML = '<div class="apps-loading">Nenhum aplicativo encontrado.</div>';
-          return;
-        }
-        grid.innerHTML = '';
-        apps.forEach(app => {
-          const btn = document.createElement('button');
-          btn.className = 'drawer-item';
-          btn.onclick = () => launch(app.pkg);
-          const img = document.createElement('img');
-          img.src = app.icon ? `data:image/png;base64,${app.icon}` : '';
-          img.alt = app.label;
-          const lbl = document.createElement('span');
-          lbl.textContent = app.label;
-          btn.appendChild(img);
-          btn.appendChild(lbl);
-          grid.appendChild(btn);
-        });
-      } catch (e) {
-        grid.innerHTML = '<div class="apps-loading">Erro ao listar aplicativos.</div>';
-      }
-    };
-
-    // ================= VELOCIMETRO FIEL (0..240, 160° -> 380° = 220° sweep) =================
+    // ================= VELOCIMETRO + SWEEP DE INICIALIZACAO + TRIP =================
     const CX = 150, CY = 146;
     const START_DEG = 160;
     const SWEEP_DEG = 220;
+    let isSweeping = true;
+    let latestGps = { kmh: 0, maxKmh: 0, tripKm: 0.0 };
 
     function polar(cx, cy, r, deg) {
       const rad = (deg * Math.PI) / 180;
@@ -1150,9 +1269,9 @@
       return `M ${start.x.toFixed(1)} ${start.y.toFixed(1)} A ${r} ${r} 0 ${largeArc} 1 ${end.x.toFixed(1)} ${end.y.toFixed(1)}`;
     }
 
-    window.updateSpeed = function (kmh) {
-      const clamped = Math.max(0, Math.min(240, Math.round(kmh)));
-      document.getElementById('speedVal').textContent = clamped;
+    function renderSpeedDial(kmh) {
+      const clamped = Math.max(0, Math.min(240, kmh));
+      document.getElementById('speedVal').textContent = Math.round(clamped);
 
       const deg = START_DEG + (clamped / 240) * SWEEP_DEG;
       document.getElementById('needleGroup').setAttribute('transform', `rotate(${deg.toFixed(1)} ${CX} ${CY})`);
@@ -1164,12 +1283,87 @@
       const rpmNeedle = document.getElementById('rpmNeedle');
       rpmNeedle.setAttribute('x2', pRpm.x.toFixed(1));
       rpmNeedle.setAttribute('y2', pRpm.y.toFixed(1));
-    };
-    window.updateSpeed(0);
+    }
 
-    // ================= PERSONALIZAR (CARRO + PINCA) =================
+    window.updateSpeed = function (kmh, maxKmh, tripKm) {
+      latestGps = {
+        kmh: kmh || 0,
+        maxKmh: maxKmh || 0,
+        tripKm: tripKm || 0.0
+      };
+      document.getElementById('tripVal').textContent = `${Number(latestGps.tripKm).toFixed(1)} km`;
+      document.getElementById('maxSpeedVal').textContent = `${latestGps.maxKmh} km/h`;
+      if (!isSweeping) {
+        renderSpeedDial(latestGps.kmh);
+      }
+    };
+
+    // Animação de varredura (Sweep 0 -> 240 -> 0) ao abrir o painel
+    function runStartupSweep() {
+      isSweeping = true;
+      const startTime = performance.now();
+      const upDur = 680;
+      const downDur = 760;
+
+      function step(now) {
+        const elapsed = now - startTime;
+        if (elapsed < upDur) {
+          const t = elapsed / upDur;
+          const eased = 1 - Math.pow(1 - t, 3);
+          renderSpeedDial(eased * 240);
+          requestAnimationFrame(step);
+        } else if (elapsed < upDur + downDur) {
+          const t = (elapsed - upDur) / downDur;
+          const eased = 1 - Math.pow(1 - t, 3);
+          renderSpeedDial((1 - eased) * 240);
+          requestAnimationFrame(step);
+        } else {
+          isSweeping = false;
+          renderSpeedDial(latestGps.kmh);
+        }
+      }
+      requestAnimationFrame(step);
+    }
+    setTimeout(runStartupSweep, 180);
+
+    // Toque no velocímetro alterna RPM / Trip; segurar zera Trip
+    let showingTrip = false;
+    let speedoPressTimer = null;
+    let speedoLongPressed = false;
+    const speedoBox = document.getElementById('speedoBox');
+
+    speedoBox.addEventListener('pointerdown', () => {
+      speedoLongPressed = false;
+      speedoPressTimer = setTimeout(() => {
+        speedoLongPressed = true;
+        if (window.AndroidBridge && window.AndroidBridge.resetTrip) {
+          window.AndroidBridge.resetTrip();
+        }
+      }, 750);
+    });
+    speedoBox.addEventListener('pointerup', () => {
+      clearTimeout(speedoPressTimer);
+      if (!speedoLongPressed) {
+        showingTrip = !showingTrip;
+        document.getElementById('rpmModeGroup').style.display = showingTrip ? 'none' : 'block';
+        document.getElementById('tripModeGroup').style.display = showingTrip ? 'block' : 'none';
+      }
+    });
+    speedoBox.addEventListener('pointercancel', () => clearTimeout(speedoPressTimer));
+
+    // ================= PERSONALIZAR: CARRO, PINCAS, NEON E FAROIS LED =================
+    const NEON_THEMES = {
+      azul:     { neon: '#00b7ff', bright: '#38e8ff', dark: '#0369a1', glow: 'rgba(0, 183, 255, 0.7)',   bgFilter: 'none' },
+      vermelho: { neon: '#ff2a4b', bright: '#ff6b81', dark: '#9f1239', glow: 'rgba(255, 42, 75, 0.72)',  bgFilter: 'hue-rotate(150deg) saturate(1.25)' },
+      verde:    { neon: '#22c55e', bright: '#4ade80', dark: '#15803d', glow: 'rgba(34, 197, 94, 0.7)',   bgFilter: 'hue-rotate(-78deg) saturate(1.15)' },
+      roxo:     { neon: '#a855f7', bright: '#d8b4fe', dark: '#6b21a8', glow: 'rgba(168, 85, 247, 0.72)', bgFilter: 'hue-rotate(68deg) saturate(1.2)' },
+      branco:   { neon: '#cbd5e1', bright: '#f8fafc', dark: '#64748b', glow: 'rgba(226, 244, 255, 0.65)',bgFilter: 'saturate(0.12) brightness(1.08)' }
+    };
+
     let currentCar = localStorage.getItem('i30_car_color') || 'preto';
     let currentCaliper = localStorage.getItem('i30_caliper_color') || 'verde';
+    let currentTheme = localStorage.getItem('i30_neon_theme') || 'azul';
+    let headlightsOn = localStorage.getItem('i30_headlights') === '1';
 
     function applyCarVisual() {
       document.getElementById('carImg').src = `img/car-${currentCar}-${currentCaliper}.png`;
@@ -1181,28 +1375,259 @@
       });
     }
 
+    function applyNeonTheme() {
+      const t = NEON_THEMES[currentTheme] || NEON_THEMES.azul;
+      const root = document.documentElement.style;
+      root.setProperty('--neon', t.neon);
+      root.setProperty('--neon-bright', t.bright);
+      root.setProperty('--neon-dark', t.dark);
+      root.setProperty('--neon-glow', t.glow);
+      root.setProperty('--bg-filter', t.bgFilter);
+
+      document.getElementById('rimStop1').setAttribute('stop-color', t.bright);
+      document.getElementById('rimStop2').setAttribute('stop-color', t.neon);
+      document.getElementById('rimStop3').setAttribute('stop-color', t.dark);
+      document.getElementById('needleStop1').setAttribute('stop-color', t.dark);
+      document.getElementById('needleStop2').setAttribute('stop-color', t.bright);
+      document.getElementById('outerHalo').setAttribute('stroke', t.glow);
+      document.getElementById('innerRing').setAttribute('stroke', t.glow);
+      document.getElementById('speedArcPath').setAttribute('stroke', t.bright);
+      document.getElementById('gpsLabel').setAttribute('fill', t.bright);
+      document.getElementById('hubOuter').setAttribute('stroke', t.bright);
+      document.getElementById('hubInner').setAttribute('fill', t.neon);
+      document.getElementById('hexFrame').setAttribute('stroke', t.neon);
+      document.getElementById('rpmBar1').setAttribute('fill', t.bright);
+      document.getElementById('rpmBar2').setAttribute('fill', t.bright);
+      document.getElementById('maxSpeedVal').setAttribute('fill', t.bright);
+
+      document.querySelectorAll('[data-theme]').forEach(el => {
+        el.classList.toggle('active', el.dataset.theme === currentTheme);
+      });
+    }
+
+    function applyHeadlights() {
+      document.getElementById('carBox').classList.toggle('lights-on', headlightsOn);
+      const btn = document.getElementById('lightsToggleBtn');
+      btn.classList.toggle('on', headlightsOn);
+      document.getElementById('lightsStatus').textContent = headlightsOn ? 'ON' : 'OFF';
+    }
+
     function setCarColor(color) {
       currentCar = color;
       localStorage.setItem('i30_car_color', color);
       applyCarVisual();
     }
-
     function setCaliper(caliper) {
       currentCaliper = caliper;
       localStorage.setItem('i30_caliper_color', caliper);
       applyCarVisual();
     }
-
+    function setNeonTheme(theme) {
+      currentTheme = theme;
+      localStorage.setItem('i30_neon_theme', theme);
+      applyNeonTheme();
+    }
+    function toggleHeadlights(e) {
+      if (e) e.stopPropagation();
+      headlightsOn = !headlightsOn;
+      localStorage.setItem('i30_headlights', headlightsOn ? '1' : '0');
+      applyHeadlights();
+    }
     function togglePanel(e) {
       if (e) e.stopPropagation();
       document.getElementById('customPanel').classList.toggle('open');
     }
-
     function closePanel() {
       document.getElementById('customPanel').classList.remove('open');
     }
 
     applyCarVisual();
+    applyNeonTheme();
+    applyHeadlights();
+
+    // ================= PLAYER DE MIDIA REAL =================
+    let mediaNeedsPerm = false;
+    window.updateMediaInfo = function (jsonString) {
+      try {
+        const info = JSON.parse(jsonString);
+        mediaNeedsPerm = !!info.needsPermission;
+        document.getElementById('mediaTrack').textContent = info.title || 'Mídia Conectada';
+        document.getElementById('mediaSub').textContent = info.artist || 'Spotify / Bluetooth';
+        document.getElementById('progressFill').style.width = `${info.progress || 0}%`;
+
+        const artBox = document.getElementById('mediaArtBox');
+        const artImg = document.getElementById('mediaArtImg');
+        if (info.art) {
+          artImg.src = `data:image/jpeg;base64,${info.art}`;
+          artBox.classList.add('has-art');
+        } else {
+          artBox.classList.remove('has-art');
+        }
+
+        const icon = document.getElementById('playPauseIcon');
+        if (info.isPlaying) {
+          icon.innerHTML = '<rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>';
+        } else {
+          icon.innerHTML = '<polygon points="6 4 20 12 6 20 6 4"/>';
+        }
+      } catch (_e) {}
+    };
+
+    function onMediaHeaderTap() {
+      if (mediaNeedsPerm && window.AndroidBridge && window.AndroidBridge.openNotificationAccess) {
+        window.AndroidBridge.openNotificationAccess();
+      } else {
+        launch('com.spotify.music,com.google.android.apps.youtube.music');
+      }
+    }
+
+    // ================= DOCK EDITAVEL (TOQUE LONGO) + LISTA DE APPS =================
+    const DEFAULT_DOCK = [
+      { label: 'Waze', pkg: 'com.waze', svg: '<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#33ccff"/><path d="M48 33c0-9-7.5-15-16.5-15S15 24 15 33c0 4 1.5 7 3.5 9.2-1 1.5-2.6 2.5-4.5 2.8 1.5 2.8 5 4.2 9 4.2h16c5.8 0 9-4.5 9-16.2z" fill="#fff" stroke="#1e293b" stroke-width="2.5"/><circle cx="27" cy="30" r="2.3" fill="#1e293b"/><circle cx="38" cy="30" r="2.3" fill="#1e293b"/><path d="M27 36c2 2.4 7.5 2.4 9.5 0" fill="none" stroke="#1e293b" stroke-width="2.3" stroke-linecap="round"/><circle cx="24" cy="49" r="3.6" fill="#1e293b"/><circle cx="39" cy="49" r="3.6" fill="#1e293b"/></svg>' },
+      { label: 'YouTube', pkg: 'com.google.android.youtube', svg: '<svg viewBox="0 0 64 64"><rect x="4" y="12" width="56" height="40" rx="12" fill="#ff0000"/><polygon points="26,22 44,32 26,42" fill="#ffffff"/></svg>' },
+      { label: 'Spotify', pkg: 'com.spotify.music', svg: '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#1db954"/><path d="M18 25c9-2.8 21-2.2 29 2.2" fill="none" stroke="#081c0f" stroke-width="4.2" stroke-linecap="round"/><path d="M20 33.5c7.5-2.2 17.5-1.6 24.2 2" fill="none" stroke="#081c0f" stroke-width="3.6" stroke-linecap="round"/><path d="M22.5 41.5c6-1.6 13.8-1.2 19.2 1.6" fill="none" stroke="#081c0f" stroke-width="3" stroke-linecap="round"/></svg>' },
+      { label: 'Netflix', pkg: 'com.netflix.mediaclient', svg: '<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#0b0b0b"/><path d="M20 12h7.5v40H20z" fill="#b91c1c"/><path d="M36.5 12H44v40h-7.5z" fill="#b91c1c"/><polygon points="20,12 27.5,12 44,52 36.5,52" fill="#e50914"/></svg>' },
+      { label: 'Bluetooth', pkg: 'com.android.bluetooth,com.syu.bt,com.ts.MainUI', svg: '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#2563eb"/><polyline points="22 22 42 42 32 51 32 13 42 22 22 42" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>' },
+      { label: 'Vídeos', pkg: 'org.videolan.vlc,com.mxtech.videoplayer.ad,com.syu.video', svg: '<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#312e81"/><rect x="10" y="14" width="44" height="10" rx="2" fill="#e2e8f0"/><path d="M16 14l6 10M28 14l6 10M40 14l6 10" stroke="#1e1b4b" stroke-width="3.5"/><rect x="10" y="24" width="44" height="28" rx="4" fill="#4f46e5"/><polygon points="27,30 41,38 27,46" fill="#ffffff"/></svg>' },
+      { label: 'Música', pkg: 'com.google.android.apps.youtube.music,com.maxmpz.audioplayer,com.syu.music', svg: '<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#7e22ce"/><path d="M26 44V20l20-4v24" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="21" cy="44" r="5.5" fill="#ffffff"/><circle cx="41" cy="40" r="5.5" fill="#ffffff"/></svg>' },
+      { label: 'Rádio', pkg: 'com.syu.radio,com.android.fmradio,com.ts.radio', svg: '<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#334155"/><line x1="16" y1="22" x2="46" y2="11" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/><rect x="11" y="22" width="42" height="28" rx="6" fill="#cbd5e1"/><circle cx="23" cy="36" r="7" fill="#1e293b"/><rect x="34" y="29" width="14" height="5" rx="2" fill="#0284c7"/><line x1="34" y1="39" x2="48" y2="39" stroke="#334155" stroke-width="2.5"/><line x1="34" y1="44" x2="48" y2="44" stroke="#334155" stroke-width="2.5"/></svg>' }
+    ];
+
+    let customDock = {};
+    try {
+      customDock = JSON.parse(localStorage.getItem('i30_custom_dock') || '{}');
+    } catch (_e) { customDock = {}; }
+
+    let installedAppsCache = [];
+    let editingSlot = -1;
+
+    function renderDock() {
+      const container = document.getElementById('dockContainer');
+      container.innerHTML = '';
+
+      DEFAULT_DOCK.forEach((def, idx) => {
+        const saved = customDock[idx];
+        const item = saved || def;
+
+        const btn = document.createElement('button');
+        btn.className = 'app-btn';
+
+        const iconDiv = document.createElement('div');
+        iconDiv.className = 'app-icon';
+        if (saved && saved.icon) {
+          const img = document.createElement('img');
+          img.src = `data:image/png;base64,${saved.icon}`;
+          img.alt = item.label;
+          iconDiv.appendChild(img);
+        } else {
+          iconDiv.innerHTML = def.svg;
+        }
+
+        const lbl = document.createElement('span');
+        lbl.className = 'app-label';
+        lbl.textContent = item.label;
+
+        btn.appendChild(iconDiv);
+        btn.appendChild(lbl);
+
+        // Toque curto abre o app · Toque longo (600ms) edita o atalho
+        let pressTimer = null;
+        let wasLong = false;
+        btn.addEventListener('pointerdown', () => {
+          wasLong = false;
+          pressTimer = setTimeout(() => {
+            wasLong = true;
+            openPickerForSlot(idx);
+          }, 600);
+        });
+        btn.addEventListener('pointerup', () => {
+          clearTimeout(pressTimer);
+          if (!wasLong) launch(item.pkg);
+        });
+        btn.addEventListener('pointercancel', () => clearTimeout(pressTimer));
+        btn.addEventListener('pointerleave', () => clearTimeout(pressTimer));
+
+        container.appendChild(btn);
+      });
+    }
+    renderDock();
+
+    function openPickerForSlot(slotIdx) {
+      editingSlot = slotIdx;
+      const grid = document.getElementById('pickerGrid');
+      if (!installedAppsCache.length) {
+        grid.innerHTML = '<div class="apps-loading">Carregando apps instalados...</div>';
+      } else {
+        grid.innerHTML = '';
+        installedAppsCache.forEach(app => {
+          const b = document.createElement('button');
+          b.className = 'drawer-item';
+          b.onclick = () => {
+            customDock[editingSlot] = { label: app.label, pkg: app.pkg, icon: app.icon };
+            localStorage.setItem('i30_custom_dock', JSON.stringify(customDock));
+            renderDock();
+            closePicker();
+          };
+          const img = document.createElement('img');
+          img.src = app.icon ? `data:image/png;base64,${app.icon}` : '';
+          const sp = document.createElement('span');
+          sp.textContent = app.label;
+          b.appendChild(img);
+          b.appendChild(sp);
+          grid.appendChild(b);
+        });
+      }
+      document.getElementById('pickerModal').classList.add('open');
+    }
+
+    function resetCurrentDockSlot() {
+      if (editingSlot >= 0) {
+        delete customDock[editingSlot];
+        localStorage.setItem('i30_custom_dock', JSON.stringify(customDock));
+        renderDock();
+        closePicker();
+      }
+    }
+
+    function closePicker() {
+      document.getElementById('pickerModal').classList.remove('open');
+      editingSlot = -1;
+    }
+
+    function refreshApps() {
+      if (window.AndroidBridge && window.AndroidBridge.reloadApps) {
+        document.getElementById('appsGrid').innerHTML = '<div class="apps-loading">Atualizando lista...</div>';
+        window.AndroidBridge.reloadApps();
+      }
+    }
+
+    window.renderInstalledApps = function (jsonString) {
+      const grid = document.getElementById('appsGrid');
+      try {
+        const apps = JSON.parse(jsonString);
+        installedAppsCache = apps || [];
+        if (!installedAppsCache.length) {
+          grid.innerHTML = '<div class="apps-loading">Nenhum aplicativo encontrado.</div>';
+          return;
+        }
+        grid.innerHTML = '';
+        installedAppsCache.forEach(app => {
+          const btn = document.createElement('button');
+          btn.className = 'drawer-item';
+          btn.onclick = () => launch(app.pkg);
+          const img = document.createElement('img');
+          img.src = app.icon ? `data:image/png;base64,${app.icon}` : '';
+          img.alt = app.label;
+          const lbl = document.createElement('span');
+          lbl.textContent = app.label;
+          btn.appendChild(img);
+          btn.appendChild(lbl);
+          grid.appendChild(btn);
+        });
+      } catch (e) {
+        grid.innerHTML = '<div class="apps-loading">Erro ao listar aplicativos.</div>';
+      }
+    };
 
     // ================= PONTE ANDROID =================
     function launch(pkgs) {

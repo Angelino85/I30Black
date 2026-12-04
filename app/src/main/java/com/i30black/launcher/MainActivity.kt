@@ -3,6 +3,7 @@ package com.i30black.launcher
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -14,7 +15,13 @@ import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
 import android.media.AudioManager
+import android.media.MediaMetadata
+import android.media.session.MediaController
+import android.media.session.MediaSessionManager
+import android.media.session.PlaybackState
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.provider.Settings
 import android.util.Base64
 import android.view.KeyEvent
@@ -34,6 +41,37 @@ class MainActivity : Activity(), LocationListener {
 
     private lateinit var webView: WebView
     private lateinit var locationManager: LocationManager
+    private val mainHandler = Handler(Looper.getMainLooper())
+
+    // GPS Trip Computer
+    private var lastValidLocation: Location? = null
+    private var tripMeters = 0.0
+    private var maxSpeedKmh = 0
+
+    // MediaSession real-time music metadata
+    private var mediaSessionManager: MediaSessionManager? = null
+    private var activeController: MediaController? = null
+    private var sessionsListener: MediaSessionManager.OnActiveSessionsChangedListener? = null
+    private var pageLoaded = false
+
+    private val controllerCallback = object : MediaController.Callback() {
+        override fun onMetadataChanged(metadata: MediaMetadata?) {
+            pushMediaState()
+        }
+
+        override fun onPlaybackStateChanged(state: PlaybackState?) {
+            pushMediaState()
+        }
+    }
+
+    private val progressUpdater = object : Runnable {
+        override fun run() {
+            if (pageLoaded && activeController != null) {
+                pushMediaState()
+            }
+            mainHandler.postDelayed(this, 1000L)
+        }
+    }
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -49,7 +87,9 @@ class MainActivity : Activity(), LocationListener {
             webViewClient = object : WebViewClient() {
                 override fun onPageFinished(view: WebView?, url: String?) {
                     super.onPageFinished(view, url)
+                    pageLoaded = true
                     loadInstalledAppsAsync()
+                    setupMediaSession()
                 }
             }
             addJavascriptInterface(AndroidBridge(this@MainActivity), "AndroidBridge")
@@ -58,7 +98,29 @@ class MainActivity : Activity(), LocationListener {
 
         setContentView(webView)
         locationManager = getSystemService(Context.LOCATION_SERVICE) as LocationManager
+        mediaSessionManager = getSystemService(Context.MEDIA_SESSION_SERVICE) as? MediaSessionManager
         initGps()
+        mainHandler.postDelayed(progressUpdater, 1500L)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        hideSystemUI()
+        if (pageLoaded) {
+            setupMediaSession()
+        }
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        mainHandler.removeCallbacks(progressUpdater)
+        detachMediaController()
+        sessionsListener?.let {
+            try {
+                mediaSessionManager?.removeOnActiveSessionsChangedListener(it)
+            } catch (_: Exception) {
+            }
+        }
     }
 
     private fun hideSystemUI() {
@@ -76,6 +138,119 @@ class MainActivity : Activity(), LocationListener {
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus) hideSystemUI()
+    }
+
+    private fun isNotificationAccessGranted(): Boolean {
+        val enabled = Settings.Secure.getString(contentResolver, "enabled_notification_listeners")
+        return enabled != null && enabled.contains(packageName)
+    }
+
+    private fun detachMediaController() {
+        try {
+            activeController?.unregisterCallback(controllerCallback)
+        } catch (_: Exception) {
+        }
+        activeController = null
+    }
+
+    private fun setupMediaSession() {
+        if (!isNotificationAccessGranted()) {
+            pushMediaPermissionNeeded()
+            return
+        }
+        val msm = mediaSessionManager ?: return
+        val component = ComponentName(this, MediaListenerService::class.java)
+        try {
+            sessionsListener?.let {
+                try { msm.removeOnActiveSessionsChangedListener(it) } catch (_: Exception) {}
+            }
+            val listener = MediaSessionManager.OnActiveSessionsChangedListener { controllers ->
+                selectActiveController(controllers)
+            }
+            sessionsListener = listener
+            msm.addOnActiveSessionsChangedListener(listener, component, mainHandler)
+            selectActiveController(msm.getActiveSessions(component))
+        } catch (_: SecurityException) {
+            pushMediaPermissionNeeded()
+        } catch (_: Exception) {
+        }
+    }
+
+    private fun selectActiveController(controllers: List<MediaController>?) {
+        detachMediaController()
+        if (controllers.isNullOrEmpty()) {
+            pushMediaState()
+            return
+        }
+        val playing = controllers.firstOrNull {
+            it.playbackState?.state == PlaybackState.STATE_PLAYING
+        } ?: controllers.first()
+        activeController = playing
+        try {
+            playing.registerCallback(controllerCallback, mainHandler)
+        } catch (_: Exception) {
+        }
+        pushMediaState()
+    }
+
+    private fun pushMediaPermissionNeeded() {
+        val obj = JSONObject().apply {
+            put("needsPermission", true)
+            put("title", "Ativar Capa e Música")
+            put("artist", "Toque aqui para liberar acesso")
+            put("isPlaying", false)
+            put("progress", 0)
+            put("art", "")
+        }
+        val payload = JSONObject.quote(obj.toString())
+        runOnUiThread {
+            webView.evaluateJavascript("if (window.updateMediaInfo) window.updateMediaInfo($payload);", null)
+        }
+    }
+
+    private fun bitmapToBase64(bmp: Bitmap): String {
+        val scaled = Bitmap.createScaledBitmap(bmp, 96, 96, true)
+        val out = ByteArrayOutputStream()
+        scaled.compress(Bitmap.CompressFormat.JPEG, 80, out)
+        return Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP)
+    }
+
+    private fun pushMediaState() {
+        val ctrl = activeController
+        val meta = ctrl?.metadata
+        val state = ctrl?.playbackState
+
+        val title = meta?.getString(MediaMetadata.METADATA_KEY_TITLE)
+            ?: meta?.getString(MediaMetadata.METADATA_KEY_DISPLAY_TITLE)
+            ?: "Mídia Conectada"
+        val artist = meta?.getString(MediaMetadata.METADATA_KEY_ARTIST)
+            ?: meta?.getString(MediaMetadata.METADATA_KEY_ALBUM_ARTIST)
+            ?: "Spotify / Bluetooth"
+
+        val duration = meta?.getLong(MediaMetadata.METADATA_KEY_DURATION) ?: 0L
+        val pos = state?.position ?: 0L
+        val progressPct = if (duration > 0L) ((pos * 100L) / duration).toInt().coerceIn(0, 100) else 0
+        val isPlaying = state?.state == PlaybackState.STATE_PLAYING
+
+        val artBmp = meta?.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART)
+            ?: meta?.getBitmap(MediaMetadata.METADATA_KEY_ART)
+            ?: meta?.getBitmap(MediaMetadata.METADATA_KEY_DISPLAY_ICON)
+        val artB64 = if (artBmp != null) {
+            try { bitmapToBase64(artBmp) } catch (_: Exception) { "" }
+        } else ""
+
+        val obj = JSONObject().apply {
+            put("needsPermission", false)
+            put("title", title)
+            put("artist", artist)
+            put("isPlaying", isPlaying)
+            put("progress", progressPct)
+            put("art", artB64)
+        }
+        val payload = JSONObject.quote(obj.toString())
+        runOnUiThread {
+            webView.evaluateJavascript("if (window.updateMediaInfo) window.updateMediaInfo($payload);", null)
+        }
     }
 
     @SuppressLint("MissingPermission")
@@ -108,8 +283,22 @@ class MainActivity : Activity(), LocationListener {
 
     override fun onLocationChanged(location: Location) {
         val speedKmh = (location.speed * 3.6f).roundToInt().coerceIn(0, 240)
+        if (speedKmh > maxSpeedKmh) maxSpeedKmh = speedKmh
+
+        val prev = lastValidLocation
+        if (prev != null && location.accuracy < 50f && speedKmh >= 2) {
+            val delta = prev.distanceTo(location)
+            if (delta in 1f..500f) {
+                tripMeters += delta
+            }
+        }
+        if (location.accuracy < 50f) {
+            lastValidLocation = location
+        }
+
+        val tripKmStr = String.format(java.util.Locale.US, "%.1f", tripMeters / 1000.0)
         runOnUiThread {
-            webView.evaluateJavascript("window.updateSpeed($speedKmh);", null)
+            webView.evaluateJavascript("if (window.updateSpeed) window.updateSpeed($speedKmh, $maxSpeedKmh, $tripKmStr);", null)
         }
     }
 
@@ -120,7 +309,6 @@ class MainActivity : Activity(), LocationListener {
 
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
-        // Nunca sai do app ao apertar Voltar: apenas retorna para a tela Home
         runOnUiThread {
             webView.evaluateJavascript("if (window.goToHome) window.goToHome();", null)
         }
@@ -205,6 +393,24 @@ class MainActivity : Activity(), LocationListener {
 
         @JavascriptInterface
         fun mediaControl(action: String) {
+            val ctrl = activeController
+            if (ctrl != null) {
+                try {
+                    when (action) {
+                        "play_pause" -> {
+                            if (ctrl.playbackState?.state == PlaybackState.STATE_PLAYING) {
+                                ctrl.transportControls.pause()
+                            } else {
+                                ctrl.transportControls.play()
+                            }
+                        }
+                        "next" -> ctrl.transportControls.skipToNext()
+                        "prev" -> ctrl.transportControls.skipToPrevious()
+                    }
+                    return
+                } catch (_: Exception) {
+                }
+            }
             val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
             val keyCode = when (action) {
                 "play_pause" -> KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE
@@ -214,6 +420,29 @@ class MainActivity : Activity(), LocationListener {
             }
             audioManager.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, keyCode))
             audioManager.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_UP, keyCode))
+        }
+
+        @JavascriptInterface
+        fun openNotificationAccess() {
+            try {
+                val intent = Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).apply {
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+                context.startActivity(intent)
+            } catch (_: Exception) {
+                openSettings()
+            }
+        }
+
+        @JavascriptInterface
+        fun resetTrip() {
+            tripMeters = 0.0
+            maxSpeedKmh = 0
+            lastValidLocation = null
+            runOnUiThread {
+                webView.evaluateJavascript("if (window.updateSpeed) window.updateSpeed(0, 0, 0.0);", null)
+                Toast.makeText(context, "Trip e Vel. Maxima zerados", Toast.LENGTH_SHORT).show()
+            }
         }
 
         @JavascriptInterface
