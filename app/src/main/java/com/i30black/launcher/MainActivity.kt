@@ -25,7 +25,6 @@ class MainActivity : Activity(), LocationListener {
 
     private lateinit var webView: WebView
     private lateinit var locationManager: LocationManager
-    private var maxSpeedKmh = 0
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -74,7 +73,7 @@ class MainActivity : Activity(), LocationListener {
         try {
             locationManager.requestLocationUpdates(
                 LocationManager.GPS_PROVIDER,
-                500L,
+                400L,
                 0f,
                 this
             )
@@ -95,9 +94,8 @@ class MainActivity : Activity(), LocationListener {
 
     override fun onLocationChanged(location: Location) {
         val speedKmh = (location.speed * 3.6f).roundToInt().coerceIn(0, 240)
-        if (speedKmh > maxSpeedKmh) maxSpeedKmh = speedKmh
         runOnUiThread {
-            webView.evaluateJavascript("window.updateSpeed($speedKmh, $maxSpeedKmh);", null)
+            webView.evaluateJavascript("window.updateSpeed($speedKmh);", null)
         }
     }
 
@@ -108,7 +106,7 @@ class MainActivity : Activity(), LocationListener {
 
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
-        // Mantem a launcher ativa ao tocar em Voltar
+        // Mantem a launcher ativa
     }
 
     inner class AndroidBridge(private val context: Context) {
@@ -148,6 +146,27 @@ class MainActivity : Activity(), LocationListener {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
             context.startActivity(intent)
+        }
+
+        @JavascriptInterface
+        fun navAction(action: String) {
+            when (action) {
+                "home" -> {
+                    val intent = Intent(Intent.ACTION_MAIN).apply {
+                        addCategory(Intent.CATEGORY_HOME)
+                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    }
+                    context.startActivity(intent)
+                }
+                "back" -> runOnUiThread { hideSystemUI() }
+                "recents" -> {
+                    // Abre lista de configuracoes de apps se nao houver servico de acessibilidade
+                    val intent = Intent(Settings.ACTION_MANAGE_ALL_APPLICATIONS_SETTINGS).apply {
+                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    }
+                    try { context.startActivity(intent) } catch (_: Exception) {}
+                }
+            }
         }
     }
 }
