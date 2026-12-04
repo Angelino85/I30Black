@@ -13,7 +13,8 @@
     }
     html, body {
       width: 100%; height: 100%; overflow: hidden;
-      background: radial-gradient(circle at 50% 28%, #072b66 0%, #020817 65%, #000208 100%);
+      background:
+        radial-gradient(ellipse at 50% 28%, rgba(0, 140, 255, 0.42) 0%, rgba(2, 16, 48, 0.92) 55%, #00030a 100%);
       color: #fff; font-family: 'Segoe UI', Roboto, sans-serif;
     }
     .screen {
@@ -42,22 +43,22 @@
       position: absolute; top: 4px; left: 10px; text-align: center;
       text-shadow: 0 0 18px var(--neon-glow);
     }
-    .brand h1 { font-size: 38px; font-style: italic; letter-spacing: 2px; color: #e2e8f0; }
+    .brand h1 { font-size: 40px; font-style: italic; letter-spacing: 2px; color: #e2e8f0; }
     .brand span { font-size: 12px; letter-spacing: 4px; color: #7dd3fc; }
 
     .car-stage {
-      width: 92%; max-height: 280px; display: flex; align-items: center; justify-content: center;
+      width: 94%; max-height: 290px; display: flex; align-items: center; justify-content: center;
       position: relative;
     }
     .car-img {
-      width: 100%; max-height: 260px; object-fit: contain;
-      filter: drop-shadow(0 14px 22px rgba(0, 183, 255, 0.45));
-      transition: filter 0.3s ease;
+      width: 100%; max-height: 270px; object-fit: contain;
+      filter: drop-shadow(0 16px 24px rgba(0, 183, 255, 0.5));
+      transition: opacity 0.25s ease;
     }
     .caliper-badge {
-      position: absolute; bottom: 10px; right: 14px;
+      position: absolute; bottom: 8px; right: 12px;
       display: flex; align-items: center; gap: 6px; font-size: 12px;
-      background: rgba(2, 8, 23, 0.72); border: 1px solid rgba(255,255,255,0.15);
+      background: rgba(2, 8, 23, 0.78); border: 1px solid rgba(255,255,255,0.18);
       padding: 4px 10px; border-radius: 999px;
     }
     .caliper-dot {
@@ -65,18 +66,18 @@
       background: var(--caliper); box-shadow: 0 0 10px var(--caliper);
     }
 
-    /* Botão Personalizar recolhível */
+    /* Botao Personalizar recolhivel */
     .custom-toggle {
       position: absolute; top: 6px; right: 6px; z-index: 20;
       width: 48px; height: 48px; border-radius: 50%;
-      background: rgba(3, 18, 45, 0.85); border: 2px solid var(--neon);
+      background: rgba(3, 18, 45, 0.88); border: 2px solid var(--neon);
       box-shadow: 0 0 16px var(--neon-glow); color: #fff; font-size: 20px;
       display: flex; align-items: center; justify-content: center;
     }
     .custom-panel {
-      position: absolute; top: 62px; right: 6px; z-index: 25; width: 190px;
-      background: rgba(4, 15, 38, 0.94); border: 1px solid var(--neon);
-      box-shadow: 0 0 22px rgba(0, 183, 255, 0.4); border-radius: 16px;
+      position: absolute; top: 62px; right: 6px; z-index: 25; width: 196px;
+      background: rgba(4, 15, 38, 0.95); border: 1px solid var(--neon);
+      box-shadow: 0 0 22px rgba(0, 183, 255, 0.45); border-radius: 16px;
       padding: 12px; display: none; flex-direction: column; gap: 10px;
       backdrop-filter: blur(8px);
     }
@@ -86,11 +87,11 @@
     .option-label { font-size: 12px; color: #cbd5e1; margin-bottom: 5px; }
     .swatches { display: flex; gap: 10px; }
     .swatch {
-      width: 30px; height: 30px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.4);
+      width: 30px; height: 30px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.45);
     }
     .swatch.active { border-color: #fff; transform: scale(1.12); box-shadow: 0 0 12px var(--neon); }
 
-    /* Meio: Velocímetro + Player */
+    /* Meio: Velocimetro + Player */
     .middle {
       display: flex; align-items: center; justify-content: space-between; gap: 12px;
       margin: 6px 0 10px;
@@ -109,9 +110,9 @@
     .speed-max { font-size: 11px; color: #94a3b8; margin-top: 4px; }
 
     .media-card {
-      flex: 1; background: rgba(15, 23, 42, 0.7);
+      flex: 1; background: rgba(15, 23, 42, 0.72);
       border: 1px solid rgba(0, 183, 255, 0.45);
-      box-shadow: 0 0 18px rgba(0, 183, 255, 0.2);
+      box-shadow: 0 0 18px rgba(0, 183, 255, 0.22);
       border-radius: 18px; padding: 16px 12px;
       display: flex; flex-direction: column; gap: 14px; align-items: center;
     }
@@ -119,7 +120,7 @@
     .media-controls { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; }
     .m-btn {
       width: 44px; height: 44px; border-radius: 50%;
-      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.22);
       color: #fff; font-size: 18px;
     }
     .m-btn.play {
@@ -131,7 +132,7 @@
     .dock {
       border: 2px solid var(--neon);
       box-shadow: 0 0 20px var(--neon-glow), inset 0 0 14px rgba(0, 183, 255, 0.2);
-      background: rgba(2, 10, 28, 0.78);
+      background: rgba(2, 10, 28, 0.8);
       border-radius: 22px; padding: 14px 10px;
       display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px 8px;
     }
@@ -150,7 +151,6 @@
 </head>
 <body>
   <div class="screen">
-    <!-- Barra Superior -->
     <div class="topbar">
       <div>⚡ i30 Black</div>
       <div class="topbar-right">
@@ -159,7 +159,6 @@
       </div>
     </div>
 
-    <!-- Área do Carro + Botão Personalizar -->
     <div class="hero">
       <div class="brand">
         <h1>i30</h1>
@@ -192,8 +191,7 @@
       </div>
 
       <div class="car-stage">
-        <!-- Coloque car-preto.png, car-prata.png e car-branco.png em assets/img/ -->
-        <img id="carImg" class="car-img" src="img/car-preto.png" alt="Hyundai i30" onerror="this.style.opacity=0.25" />
+        <img id="carImg" class="car-img" src="img/car-preto.png" alt="Hyundai i30" />
         <div class="caliper-badge">
           <span class="caliper-dot"></span>
           <span id="caliperText">Pinça Verde</span>
@@ -201,7 +199,6 @@
       </div>
     </div>
 
-    <!-- Velocímetro GPS + Player -->
     <div class="middle">
       <div class="speedo-wrap">
         <svg class="speedo-svg" viewBox="0 0 220 220">
@@ -228,7 +225,6 @@
       </div>
     </div>
 
-    <!-- Dock 2x4 -->
     <div class="dock">
       <button class="app-btn" onclick="launch('com.waze')">
         <div class="app-icon" style="background:#33ccff; color:#000;">W</div>
@@ -280,7 +276,7 @@
     window.updateSpeed = function (kmh, maxKmh) {
       document.getElementById('speedVal').textContent = kmh;
       document.getElementById('speedMax').textContent = `MAX ${maxKmh}`;
-      const maxArc = 448; // 270 graus de 597
+      const maxArc = 448;
       const offset = 597 - (Math.min(kmh, 240) / 240) * maxArc;
       document.getElementById('speedArc').style.strokeDashoffset = offset;
     };
@@ -317,7 +313,6 @@
       if (window.AndroidBridge) window.AndroidBridge.openSettings();
     }
 
-    // Restaura preferências salvas
     setCarColor(localStorage.getItem('i30_car_color') || 'preto');
     setCaliper(
       localStorage.getItem('i30_caliper_hex') || '#22c55e',
