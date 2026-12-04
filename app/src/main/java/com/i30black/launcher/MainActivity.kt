@@ -232,11 +232,23 @@ class MainActivity : Activity(), LocationListener {
         val progressPct = if (duration > 0L) ((pos * 100L) / duration).toInt().coerceIn(0, 100) else 0
         val isPlaying = state?.state == PlaybackState.STATE_PLAYING
 
-        val artBmp = meta?.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART)
+        var artBmp = meta?.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART)
             ?: meta?.getBitmap(MediaMetadata.METADATA_KEY_ART)
             ?: meta?.getBitmap(MediaMetadata.METADATA_KEY_DISPLAY_ICON)
+        if (artBmp == null) {
+            val artUriStr = meta?.getString(MediaMetadata.METADATA_KEY_ALBUM_ART_URI)
+                ?: meta?.getString(MediaMetadata.METADATA_KEY_ART_URI)
+            if (!artUriStr.isNullOrEmpty() && (artUriStr.startsWith("content://") || artUriStr.startsWith("file://"))) {
+                try {
+                    contentResolver.openInputStream(android.net.Uri.parse(artUriStr))?.use { stream ->
+                        artBmp = android.graphics.BitmapFactory.decodeStream(stream)
+                    }
+                } catch (_: Exception) {
+                }
+            }
+        }
         val artB64 = if (artBmp != null) {
-            try { bitmapToBase64(artBmp) } catch (_: Exception) { "" }
+            try { bitmapToBase64(artBmp!!) } catch (_: Exception) { "" }
         } else ""
 
         val obj = JSONObject().apply {
