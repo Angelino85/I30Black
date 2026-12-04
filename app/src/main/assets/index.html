@@ -45,15 +45,7 @@
       0%   { transform: scale(1.0); opacity: 0.92; }
       100% { transform: scale(1.035); opacity: 1.0; }
     }
-    .fx-canvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 1;
-      pointer-events: none;
-      mix-blend-mode: screen;
-    }
+
 
     /* Camada de Modo Noturno (dimmer) */
     .night-overlay {
@@ -209,75 +201,71 @@
       padding: clamp(12px, 2.2vh, 24px) clamp(4px, 1.5vw, 14px) clamp(14px, 2.6vh, 28px);
     }
 
-    /* Wrapper ajustado exatamente ao tamanho da imagem do carro */
+    /* Container com proporcao exata 740/352: impossivel desalinhar farol ou reflexo */
     .car-box {
       position: relative;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      max-width: 90%;
-      max-height: 80%;
-      margin-left: 8%;
+      aspect-ratio: 740 / 352;
+      width: min(88vw, 48vh);
+      max-width: 92%;
+      max-height: 76%;
+      margin-left: 6%;
       cursor: pointer;
     }
 
-    /* Piso escuro reflexivo + sombra de contato sob os pneus */
+    /* Sombra de contato sob os pneus */
     .car-ground-shadow {
       position: absolute;
-      bottom: -5%;
-      left: 6%;
-      width: 88%;
+      bottom: -4%;
+      left: 5%;
+      width: 90%;
       height: 14%;
       background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.55) 55%, rgba(0, 0, 0, 0) 80%);
       pointer-events: none;
       z-index: 1;
     }
 
-    /* Reflexo espelhado do carro no piso molhado (igual à imagem de referência) */
+    /* Reflexo espelhado suave no piso molhado */
     .car-reflection {
       position: absolute;
-      top: 90%;
+      top: 91%;
       left: 0;
       width: 100%;
-      height: auto;
-      object-fit: contain;
-      transform: scaleY(-0.52);
+      height: 100%;
+      transform: scaleY(-0.42);
       transform-origin: top center;
-      opacity: 0.42;
-      filter: blur(1.2px) brightness(0.85) contrast(1.1);
+      opacity: 0.44;
+      filter: blur(1px) brightness(0.9);
       pointer-events: none;
       z-index: 0;
-      -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.32) 45%, rgba(0,0,0,0) 88%);
-      mask-image: linear-gradient(to bottom, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.32) 45%, rgba(0,0,0,0) 88%);
+      -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,0.82) 0%, rgba(0,0,0,0.28) 45%, rgba(0,0,0,0) 85%);
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,0.82) 0%, rgba(0,0,0,0.28) 45%, rgba(0,0,0,0) 85%);
     }
 
     .car-img {
-      position: relative;
-      z-index: 2;
-      display: block;
-      max-width: 100%;
-      max-height: 100%;
-      width: auto;
-      height: auto;
-      object-fit: contain;
-      filter: drop-shadow(0 12px 16px rgba(0, 0, 0, 0.85))
-              drop-shadow(0 0 14px var(--neon-glow));
-      transition: opacity 0.2s ease, filter 0.35s ease;
-    }
-
-    /* Overlay SVG dos farois de LED e milhas (mesma proporcao 739x352 do carro) */
-    .headlights-svg {
       position: absolute;
-      z-index: 3;
       inset: 0;
       width: 100%;
       height: 100%;
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.35s ease;
-      overflow: visible;
+      z-index: 2;
+      display: block;
+      filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.85))
+              drop-shadow(0 0 12px var(--neon-glow));
+      transition: opacity 0.2s ease, filter 0.35s ease;
     }
-    .car-box.lights-on .headlights-svg {
+
+    /* Overlay fotografico PNG dos farois LED (exatamente 740x352) */
+    .headlights-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 3;
+      pointer-events: none;
+      mix-blend-mode: screen;
+      opacity: 0;
+      transition: opacity 0.32s ease;
+    }
+    .car-box.lights-on .headlights-img {
       opacity: 1;
     }
 
@@ -817,8 +805,9 @@
         padding: clamp(18px, 4vh, 36px) clamp(4px, 1vw, 12px) clamp(2px, 1vh, 8px);
       }
       .car-box {
-        max-width: 96%;
-        max-height: 92%;
+        width: min(50vw, 82vh);
+        max-width: 94%;
+        max-height: 76%;
         margin-left: 0;
       }
       .custom-toggle {
@@ -859,7 +848,6 @@
 </head>
 <body>
   <div class="bg-layer"></div>
-  <canvas class="fx-canvas" id="fxCanvas"></canvas>
   <div class="night-overlay" id="nightOverlay"></div>
 
   <div class="app-shell">
@@ -1001,46 +989,7 @@
               <div class="car-ground-shadow"></div>
               <img id="carReflection" class="car-reflection" src="img/car-preto-verde.png" alt="" />
               <img id="carImg" class="car-img" src="img/car-preto-verde.png" alt="Hyundai i30" />
-              <!-- Faróis LED + Milhas realistas alinhados às lentes do i30 (739x352) -->
-              <svg class="headlights-svg" viewBox="0 0 739 352" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                  <radialGradient id="ledCore" cx="50%" cy="50%" r="50%">
-                    <stop offset="0%" stop-color="#ffffff" stop-opacity="1"/>
-                    <stop offset="24%" stop-color="#e0f7ff" stop-opacity="0.98"/>
-                    <stop offset="55%" stop-color="#7dd3fc" stop-opacity="0.55"/>
-                    <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
-                  </radialGradient>
-                  <linearGradient id="beamGrad" x1="1" y1="0.2" x2="0" y2="0.9">
-                    <stop offset="0%" stop-color="#ffffff" stop-opacity="0.88"/>
-                    <stop offset="38%" stop-color="#bae6fd" stop-opacity="0.42"/>
-                    <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
-                  </linearGradient>
-                  <filter id="ledGlow" x="-80%" y="-80%" width="260%" height="260%">
-                    <feGaussianBlur stdDeviation="10" result="b"/>
-                    <feMerge>
-                      <feMergeNode in="b"/>
-                      <feMergeNode in="SourceGraphic"/>
-                    </feMerge>
-                  </filter>
-                </defs>
-                <!-- Feixes de luz LED projetados na pista -->
-                <polygon points="246,196 -40,285 20,385 262,216" fill="url(#beamGrad)" filter="url(#ledGlow)"/>
-                <polygon points="42,184 -165,245 -125,330 50,200" fill="url(#beamGrad)" filter="url(#ledGlow)"/>
-                <!-- Farol principal esquerdo (motorista) -->
-                <ellipse cx="248" cy="198" rx="64" ry="40" fill="url(#ledCore)" filter="url(#ledGlow)"/>
-                <ellipse cx="248" cy="198" rx="22" ry="13" fill="#ffffff" filter="url(#ledGlow)"/>
-                <!-- Starburst / flare anamórfico de LED -->
-                <line x1="130" y1="198" x2="365" y2="198" stroke="#ffffff" stroke-width="3.5" stroke-opacity="0.88" filter="url(#ledGlow)"/>
-                <line x1="248" y1="148" x2="248" y2="248" stroke="#bae6fd" stroke-width="2" stroke-opacity="0.65" filter="url(#ledGlow)"/>
-                <!-- Farol direito (passageiro) -->
-                <ellipse cx="42" cy="185" rx="48" ry="32" fill="url(#ledCore)" filter="url(#ledGlow)"/>
-                <ellipse cx="42" cy="185" rx="16" ry="11" fill="#ffffff" filter="url(#ledGlow)"/>
-                <line x1="-25" y1="185" x2="110" y2="185" stroke="#ffffff" stroke-width="3" stroke-opacity="0.82" filter="url(#ledGlow)"/>
-                <!-- Farol de milha (neblina) -->
-                <ellipse cx="242" cy="276" rx="40" ry="28" fill="url(#ledCore)" filter="url(#ledGlow)"/>
-                <ellipse cx="242" cy="276" rx="13" ry="9" fill="#ffffff" filter="url(#ledGlow)"/>
-                <line x1="185" y1="276" x2="298" y2="276" stroke="#e0f7ff" stroke-width="2.2" stroke-opacity="0.72" filter="url(#ledGlow)"/>
-              </svg>
+              <img class="headlights-img" src="img/headlights-on.png" alt="" />
             </div>
           </div>
         </div>
@@ -1708,125 +1657,6 @@
       }
     }
 
-    // ================= FUNDO INTERATIVO ANIMADO (RAIOS + PARTICULAS + TOQUE) =================
-    (function initInteractiveBg() {
-      const canvas = document.getElementById('fxCanvas');
-      if (!canvas) return;
-      const ctx = canvas.getContext('2d');
-      let W = 0, H = 0;
-
-      function resize() {
-        W = canvas.width = window.innerWidth;
-        H = canvas.height = window.innerHeight;
-      }
-      resize();
-      window.addEventListener('resize', resize);
-
-      const THEME_RGB = {
-        azul:     [56, 232, 255],
-        vermelho: [255, 80, 105],
-        verde:    [74, 255, 128],
-        roxo:     [200, 130, 255],
-        branco:   [230, 244, 255]
-      };
-
-      const streaks = Array.from({ length: 14 }, () => ({
-        x: Math.random() * 1.2,
-        y: Math.random(),
-        len: 0.12 + Math.random() * 0.22,
-        speed: 0.0018 + Math.random() * 0.0032,
-        alpha: 0.08 + Math.random() * 0.16,
-        width: 1.2 + Math.random() * 2.2
-      }));
-
-      const bolts = [];
-      function spawnBolt(startX, startY, endX, endY, life) {
-        const pts = [];
-        const steps = 12;
-        for (let i = 0; i <= steps; i++) {
-          const t = i / steps;
-          const jitter = (i === 0 || i === steps) ? 0 : 22;
-          pts.push({
-            x: startX + (endX - startX) * t + (Math.random() - 0.5) * jitter,
-            y: startY + (endY - startY) * t + (Math.random() - 0.5) * jitter
-          });
-        }
-        bolts.push({ pts, life: life || 18, maxLife: life || 18 });
-      }
-
-      // Raio interativo ao tocar em qualquer lugar da tela
-      window.addEventListener('pointerdown', (e) => {
-        const x = e.clientX, y = e.clientY;
-        for (let k = 0; k < 2; k++) {
-          const ang = Math.random() * Math.PI * 2;
-          const dist = 90 + Math.random() * 140;
-          spawnBolt(x, y, x + Math.cos(ang) * dist, y + Math.sin(ang) * dist, 16);
-        }
-      });
-
-      let frame = 0;
-      function loop() {
-        frame++;
-        ctx.clearRect(0, 0, W, H);
-        const rgb = THEME_RGB[currentTheme] || THEME_RGB.azul;
-        const speedBoost = 1 + Math.min(latestGps.kmh || 0, 180) / 80;
-
-        // Feixes diagonais neon em movimento contínuo
-        ctx.lineCap = 'round';
-        for (const s of streaks) {
-          s.x += s.speed * speedBoost;
-          s.y -= s.speed * 0.62 * speedBoost;
-          if (s.x > 1.3 || s.y < -0.25) {
-            s.x = -0.2 + Math.random() * 0.9;
-            s.y = 0.4 + Math.random() * 0.85;
-          }
-          const x1 = s.x * W;
-          const y1 = s.y * H;
-          const x2 = x1 + s.len * W;
-          const y2 = y1 - s.len * H * 0.62;
-          const grad = ctx.createLinearGradient(x1, y1, x2, y2);
-          grad.addColorStop(0, `rgba(${rgb[0]},${rgb[1]},${rgb[2]},0)`);
-          grad.addColorStop(0.5, `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${s.alpha})`);
-          grad.addColorStop(1, `rgba(255,255,255,0)`);
-          ctx.strokeStyle = grad;
-          ctx.lineWidth = s.width;
-          ctx.beginPath();
-          ctx.moveTo(x1, y1);
-          ctx.lineTo(x2, y2);
-          ctx.stroke();
-        }
-
-        // Raios elétricos periódicos atrás do carro e acima da dock
-        if (frame % 75 === 0) {
-          const yBand = Math.random() < 0.65 ? H * (0.28 + Math.random() * 0.14) : H * (0.68 + Math.random() * 0.08);
-          spawnBolt(0, yBand, W * (0.35 + Math.random() * 0.5), yBand + (Math.random() - 0.5) * 60, 20);
-        }
-
-        for (let i = bolts.length - 1; i >= 0; i--) {
-          const b = bolts[i];
-          b.life--;
-          if (b.life <= 0) {
-            bolts.splice(i, 1);
-            continue;
-          }
-          const a = (b.life / b.maxLife) * 0.75;
-          ctx.strokeStyle = `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${a * 0.65})`;
-          ctx.lineWidth = 5;
-          ctx.beginPath();
-          b.pts.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
-          ctx.stroke();
-
-          ctx.strokeStyle = `rgba(255,255,255,${a})`;
-          ctx.lineWidth = 1.6;
-          ctx.beginPath();
-          b.pts.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
-          ctx.stroke();
-        }
-
-        requestAnimationFrame(loop);
-      }
-      requestAnimationFrame(loop);
-    })();
   </script>
 </body>
 </html>

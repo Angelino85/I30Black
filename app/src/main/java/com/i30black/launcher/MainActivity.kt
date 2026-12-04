@@ -3,11 +3,14 @@ package com.i30black.launcher
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
@@ -19,6 +22,8 @@ import android.media.MediaMetadata
 import android.media.session.MediaController
 import android.media.session.MediaSessionManager
 import android.media.session.PlaybackState
+import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -48,11 +53,40 @@ class MainActivity : Activity(), LocationListener {
     private var tripMeters = 0.0
     private var maxSpeedKmh = 0
 
-    // MediaSession real-time music metadata
+    // MediaSession + Broadcast fallback
     private var mediaSessionManager: MediaSessionManager? = null
     private var activeController: MediaController? = null
     private var sessionsListener: MediaSessionManager.OnActiveSessionsChangedListener? = null
     private var pageLoaded = false
+
+    // Fallback track info received via BroadcastReceiver (works without Notification Access)
+    private var bcTitle: String = ""
+    private var bcArtist: String = ""
+    private var bcIsPlaying: Boolean = false
+
+    private val mediaBroadcastReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (intent == null) return
+            val track = intent.getStringExtra("track")
+                ?: intent.getStringExtra("title")
+                ?: intent.getStringExtra("song")
+            val artist = intent.getStringExtra("artist")
+                ?: intent.getStringExtra("album")
+                ?: ""
+            if (!track.isNullOrBlank()) {
+                bcTitle = track.trim()
+                bcArtist = artist.trim()
+            }
+            if (intent.hasExtra("playing")) {
+                bcIsPlaying = intent.getBooleanExtra("playing", bcIsPlaying)
+            } else if (intent.hasExtra("isplaying")) {
+                bcIsPlaying = intent.getBooleanExtra("isplaying", bcIsPlaying)
+            }
+            if (pageLoaded && activeController == null) {
+                pushMediaState()
+            }
+        }
+    }
 
     private val controllerCallback = object : MediaController.Callback() {
         override fun onMetadataChanged(metadata: MediaMetadata?) {
@@ -73,7 +107,7 @@ class MainActivity : Activity(), LocationListener {
         }
     }
 
-    @SuppressLint("SetJavaScriptEnabled")
+    @SuppressLint("SetJavaScriptEnabled", "UnspecifiedRegisterReceiverFlag")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -99,8 +133,33 @@ class MainActivity : Activity(), LocationListener {
         setContentView(webView)
         locationManager = getSystemService(Context.LOCATION_SERVICE) as LocationManager
         mediaSessionManager = getSystemService(Context.MEDIA_SESSION_SERVICE) as? MediaSessionManager
+        registerMediaBroadcasts()
         initGps()
         mainHandler.postDelayed(progressUpdater, 1500L)
+    }
+
+    @SuppressLint("UnspecifiedRegisterReceiverFlag")
+    private fun registerMediaBroadcasts() {
+        val filter = IntentFilter().apply {
+            addAction("com.android.music.metachanged")
+            addAction("com.android.music.playstatechanged")
+            addAction("com.spotify.music.metadatachanged")
+            addAction("com.spotify.music.playbackstatechanged")
+            addAction("com.htc.music.metachanged")
+            addAction("com.miui.player.metachanged")
+            addAction("com.sec.android.app.music.metachanged")
+            addAction("com.amazon.mp3.metachanged")
+            addAction("com.syu.music.metachanged")
+            addAction("com.android.bluetooth.avrcpcontroller.intent.action.TRACK_EVENT")
+        }
+        try {
+            if (Build.VERSION.SDK_INT >= 33) {
+                registerReceiver(mediaBroadcastReceiver, filter, Context.RECEIVER_EXPORTED)
+            } else {
+                registerReceiver(mediaBroadcastReceiver, filter)
+            }
+        } catch (_: Exception) {
+        }
     }
 
     override fun onResume() {
@@ -114,6 +173,7 @@ class MainActivity : Activity(), LocationListener {
     override fun onDestroy() {
         super.onDestroy()
         mainHandler.removeCallbacks(progressUpdater)
+        try { unregisterReceiver(mediaBroadcastReceiver) } catch (_: Exception) {}
         detachMediaController()
         sessionsListener?.let {
             try {
@@ -155,7 +215,7 @@ class MainActivity : Activity(), LocationListener {
 
     private fun setupMediaSession() {
         if (!isNotificationAccessGranted()) {
-            pushMediaPermissionNeeded()
+            pushMediaState()
             return
         }
         val msm = mediaSessionManager ?: return
@@ -171,8 +231,9 @@ class MainActivity : Activity(), LocationListener {
             msm.addOnActiveSessionsChangedListener(listener, component, mainHandler)
             selectActiveController(msm.getActiveSessions(component))
         } catch (_: SecurityException) {
-            pushMediaPermissionNeeded()
+            pushMediaState()
         } catch (_: Exception) {
+            pushMediaState()
         }
     }
 
@@ -193,66 +254,75 @@ class MainActivity : Activity(), LocationListener {
         pushMediaState()
     }
 
-    private fun pushMediaPermissionNeeded() {
-        val obj = JSONObject().apply {
-            put("needsPermission", true)
-            put("title", "Ativar Capa e Música")
-            put("artist", "Toque aqui para liberar acesso")
-            put("isPlaying", false)
-            put("progress", 0)
-            put("art", "")
-        }
-        val payload = JSONObject.quote(obj.toString())
-        runOnUiThread {
-            webView.evaluateJavascript("if (window.updateMediaInfo) window.updateMediaInfo($payload);", null)
-        }
-    }
-
     private fun bitmapToBase64(bmp: Bitmap): String {
         val scaled = Bitmap.createScaledBitmap(bmp, 96, 96, true)
         val out = ByteArrayOutputStream()
-        scaled.compress(Bitmap.CompressFormat.JPEG, 80, out)
+        scaled.compress(Bitmap.CompressFormat.JPEG, 82, out)
         return Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP)
     }
 
     private fun pushMediaState() {
+        val hasPerm = isNotificationAccessGranted()
         val ctrl = activeController
         val meta = ctrl?.metadata
         val state = ctrl?.playbackState
 
-        val title = meta?.getString(MediaMetadata.METADATA_KEY_TITLE)
-            ?: meta?.getString(MediaMetadata.METADATA_KEY_DISPLAY_TITLE)
-            ?: "Mídia Conectada"
-        val artist = meta?.getString(MediaMetadata.METADATA_KEY_ARTIST)
-            ?: meta?.getString(MediaMetadata.METADATA_KEY_ALBUM_ARTIST)
-            ?: "Spotify / Bluetooth"
+        val title: String
+        val artist: String
+        val isPlaying: Boolean
+        val progressPct: Int
+        var artB64 = ""
 
-        val duration = meta?.getLong(MediaMetadata.METADATA_KEY_DURATION) ?: 0L
-        val pos = state?.position ?: 0L
-        val progressPct = if (duration > 0L) ((pos * 100L) / duration).toInt().coerceIn(0, 100) else 0
-        val isPlaying = state?.state == PlaybackState.STATE_PLAYING
+        if (ctrl != null && meta != null) {
+            title = meta.getString(MediaMetadata.METADATA_KEY_TITLE)
+                ?: meta.getString(MediaMetadata.METADATA_KEY_DISPLAY_TITLE)
+                ?: if (bcTitle.isNotEmpty()) bcTitle else "Mídia Conectada"
+            artist = meta.getString(MediaMetadata.METADATA_KEY_ARTIST)
+                ?: meta.getString(MediaMetadata.METADATA_KEY_ALBUM_ARTIST)
+                ?: if (bcArtist.isNotEmpty()) bcArtist else "Spotify / Bluetooth"
 
-        var artBmp = meta?.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART)
-            ?: meta?.getBitmap(MediaMetadata.METADATA_KEY_ART)
-            ?: meta?.getBitmap(MediaMetadata.METADATA_KEY_DISPLAY_ICON)
-        if (artBmp == null) {
-            val artUriStr = meta?.getString(MediaMetadata.METADATA_KEY_ALBUM_ART_URI)
-                ?: meta?.getString(MediaMetadata.METADATA_KEY_ART_URI)
-            if (!artUriStr.isNullOrEmpty() && (artUriStr.startsWith("content://") || artUriStr.startsWith("file://"))) {
-                try {
-                    contentResolver.openInputStream(android.net.Uri.parse(artUriStr))?.use { stream ->
-                        artBmp = android.graphics.BitmapFactory.decodeStream(stream)
+            val duration = meta.getLong(MediaMetadata.METADATA_KEY_DURATION)
+            val pos = state?.position ?: 0L
+            progressPct = if (duration > 0L) ((pos * 100L) / duration).toInt().coerceIn(0, 100) else 0
+            isPlaying = state?.state == PlaybackState.STATE_PLAYING
+
+            var artBmp = meta.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART)
+                ?: meta.getBitmap(MediaMetadata.METADATA_KEY_ART)
+                ?: meta.getBitmap(MediaMetadata.METADATA_KEY_DISPLAY_ICON)
+            if (artBmp == null) {
+                val artUriStr = meta.getString(MediaMetadata.METADATA_KEY_ALBUM_ART_URI)
+                    ?: meta.getString(MediaMetadata.METADATA_KEY_ART_URI)
+                if (!artUriStr.isNullOrEmpty() && (artUriStr.startsWith("content://") || artUriStr.startsWith("file://"))) {
+                    try {
+                        contentResolver.openInputStream(Uri.parse(artUriStr))?.use { stream ->
+                            artBmp = BitmapFactory.decodeStream(stream)
+                        }
+                    } catch (_: Exception) {
                     }
-                } catch (_: Exception) {
                 }
             }
+            if (artBmp != null) {
+                artB64 = try { bitmapToBase64(artBmp!!) } catch (_: Exception) { "" }
+            }
+        } else if (bcTitle.isNotEmpty()) {
+            title = bcTitle
+            artist = if (bcArtist.isNotEmpty()) bcArtist else "Tocando agora"
+            isPlaying = bcIsPlaying
+            progressPct = 0
+        } else if (!hasPerm) {
+            title = "Mídia Conectada"
+            artist = "Toque para ativar capa do álbum"
+            isPlaying = false
+            progressPct = 0
+        } else {
+            title = "Mídia Conectada"
+            artist = "Dê play no Spotify ou Bluetooth"
+            isPlaying = false
+            progressPct = 0
         }
-        val artB64 = if (artBmp != null) {
-            try { bitmapToBase64(artBmp!!) } catch (_: Exception) { "" }
-        } else ""
 
         val obj = JSONObject().apply {
-            put("needsPermission", false)
+            put("needsPermission", !hasPerm)
             put("title", title)
             put("artist", artist)
             put("isPlaying", isPlaying)
@@ -294,17 +364,20 @@ class MainActivity : Activity(), LocationListener {
     }
 
     override fun onLocationChanged(location: Location) {
-        val speedKmh = (location.speed * 3.6f).roundToInt().coerceIn(0, 240)
+        val rawKmh = (location.speed * 3.6f).roundToInt().coerceIn(0, 240)
+        // Filtro anti-ruído GPS: parado não fica pulando entre 0, 1 e 3 km/h
+        val speedKmh = if (rawKmh < 3 || location.accuracy > 35f) 0 else rawKmh
+
         if (speedKmh > maxSpeedKmh) maxSpeedKmh = speedKmh
 
         val prev = lastValidLocation
-        if (prev != null && location.accuracy < 50f && speedKmh >= 2) {
+        if (prev != null && location.accuracy < 35f && speedKmh >= 3) {
             val delta = prev.distanceTo(location)
-            if (delta in 1f..500f) {
+            if (delta in 2f..500f) {
                 tripMeters += delta
             }
         }
-        if (location.accuracy < 50f) {
+        if (location.accuracy < 35f) {
             lastValidLocation = location
         }
 
@@ -436,6 +509,13 @@ class MainActivity : Activity(), LocationListener {
 
         @JavascriptInterface
         fun openNotificationAccess() {
+            runOnUiThread {
+                Toast.makeText(
+                    context,
+                    "Ative 'i30 Black Midia' em Acesso a Notificacoes para mostrar capas",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
             try {
                 val intent = Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).apply {
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
