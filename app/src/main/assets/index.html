@@ -629,6 +629,9 @@
       background: #071224;
       z-index: 1;
     }
+    #miniMap .leaflet-tile-pane {
+      filter: invert(100%) hue-rotate(192deg) brightness(92%) contrast(102%) saturate(85%);
+    }
     .leaflet-control-attribution, .leaflet-control-zoom { display: none !important; }
 
     .map-overlay-bar {
@@ -1250,7 +1253,7 @@
           zoomControl: false,
           attributionControl: false
         });
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
           maxZoom: 19
         }).addTo(leafletMap);
         const icon = L.divIcon({
