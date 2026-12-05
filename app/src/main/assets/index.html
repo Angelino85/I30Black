@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>i30 Black Launcher v5</title>
+  <title>i30 Black Launcher v9</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
     * {
       box-sizing: border-box;
@@ -17,7 +18,7 @@
       --neon: #00b7ff;
       --neon-bright: #38e8ff;
       --neon-dark: #0369a1;
-      --neon-glow: rgba(0, 183, 255, 0.7);
+      --neon-glow: rgba(0, 183, 255, 0.72);
       --bg-filter: none;
     }
 
@@ -30,7 +31,7 @@
       font-family: 'Segoe UI', Roboto, Arial, sans-serif;
     }
 
-    /* Camada base do fundo neon */
+    /* ================= FUNDO NEON COM PULSO ELETRICO ================= */
     .bg-layer {
       position: fixed;
       inset: 0;
@@ -46,33 +47,30 @@
       100% { transform: scale(1.03); opacity: 1.0; }
     }
 
-    /* Camada de pulso eletrico intenso nos raios reais do fundo */
     .bg-lightning-pulse {
       position: fixed;
       inset: 0;
       background: url("img/bg-neon.jpg") center center / cover no-repeat;
-      filter: var(--bg-filter) contrast(1.75) brightness(1.55);
+      filter: var(--bg-filter) contrast(1.8) brightness(1.6);
       mix-blend-mode: screen;
       z-index: 1;
       pointer-events: none;
       transition: filter 0.45s ease;
-      animation: lightningSurge 3.2s ease-in-out infinite;
+      animation: lightningSurge 3.0s ease-in-out infinite;
     }
     @keyframes lightningSurge {
-      0%   { opacity: 0.12; transform: scale(1.0); }
-      28%  { opacity: 0.25; }
-      33%  { opacity: 0.95; transform: scale(1.018); }
-      38%  { opacity: 0.28; }
-      43%  { opacity: 0.82; transform: scale(1.012); }
+      0%   { opacity: 0.14; transform: scale(1.0); }
+      28%  { opacity: 0.28; }
+      33%  { opacity: 0.96; transform: scale(1.018); }
+      38%  { opacity: 0.30; }
+      43%  { opacity: 0.85; transform: scale(1.012); }
       54%  { opacity: 0.18; transform: scale(1.0); }
-      78%  { opacity: 0.55; }
-      84%  { opacity: 0.92; transform: scale(1.02); }
-      92%  { opacity: 0.20; }
-      100% { opacity: 0.12; transform: scale(1.0); }
+      78%  { opacity: 0.58; }
+      84%  { opacity: 0.94; transform: scale(1.02); }
+      92%  { opacity: 0.22; }
+      100% { opacity: 0.14; transform: scale(1.0); }
     }
 
-
-    /* Camada de Modo Noturno (dimmer) */
     .night-overlay {
       position: fixed;
       inset: 0;
@@ -151,52 +149,22 @@
       white-space: nowrap;
       text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
     }
-    .date-text {
-      font-size: clamp(11px, 1.7vw, 16px);
-      color: #cbd5e1;
-      font-weight: 500;
-    }
-    .time-text {
-      font-size: clamp(15px, 2.3vw, 22px);
-      color: #ffffff;
-      font-weight: 700;
-    }
+    .date-text { font-size: clamp(11px, 1.7vw, 16px); color: #cbd5e1; font-weight: 500; }
+    .time-text { font-size: clamp(15px, 2.3vw, 22px); color: #ffffff; font-weight: 700; }
 
-    /* ================= CONTAINER HORIZONTAL DESLIZAVEL ================= */
-    .pages-viewport {
+    /* ================= CONTEUDO PRINCIPAL (SEMPRE NO TEMA) ================= */
+    .home-page {
       flex: 1 1 0;
       min-height: 0;
       width: 100%;
       display: flex;
-      flex-direction: row;
-      overflow-x: auto;
-      overflow-y: hidden;
-      scroll-snap-type: x mandatory;
-      scroll-behavior: smooth;
-      -webkit-overflow-scrolling: touch;
-      scrollbar-width: none;
-    }
-    .pages-viewport::-webkit-scrollbar { display: none; }
-
-    .page {
-      flex: 0 0 100%;
-      width: 100%;
-      height: 100%;
-      scroll-snap-align: start;
-      scroll-snap-stop: always;
-      overflow: hidden;
-    }
-
-    /* ================= PAGINA 1: HOME ================= */
-    .home-page {
-      display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: clamp(4px, 0.8vh, 10px) clamp(10px, 2vw, 20px) clamp(8px, 1.4vh, 16px);
+      padding: clamp(4px, 0.8vh, 10px) clamp(10px, 2vw, 20px) clamp(6px, 1.2vh, 14px);
       gap: clamp(4px, 0.9vh, 10px);
     }
 
-    /* HERO: Logo + Carro + Farois LED + Personalizar */
+    /* ================= HERO: LOGO + CARRO + REFLEXO NEON + PERSONALIZAR ================= */
     .hero {
       position: relative;
       flex: 1.05 1 0;
@@ -223,10 +191,9 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: clamp(12px, 2.2vh, 24px) clamp(4px, 1.5vw, 14px) clamp(14px, 2.6vh, 28px);
+      padding: clamp(10px, 2vh, 22px) clamp(4px, 1.5vw, 14px) clamp(14px, 2.4vh, 26px);
     }
 
-    /* Container com proporcao exata 740/352: impossivel desalinhar farol ou reflexo */
     .car-box {
       position: relative;
       aspect-ratio: 740 / 352;
@@ -237,78 +204,70 @@
       cursor: pointer;
     }
 
-    /* Piso escuro molhado sob o carro para dar contraste ao reflexo na agua */
-    .car-water-floor {
+    /* Brilho neon no piso na MESMA COR do tema (sem fundo cinza!) */
+    .car-neon-underglow {
       position: absolute;
-      top: 84%;
-      left: -10%;
-      width: 120%;
-      height: 44%;
-      background: radial-gradient(ellipse at 50% 15%, rgba(0, 5, 16, 0.88) 0%, rgba(0, 8, 22, 0.62) 55%, rgba(0, 0, 0, 0) 85%);
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    /* Sombra de contato nitida sob os pneus */
-    .car-ground-shadow {
-      position: absolute;
-      bottom: -3%;
+      bottom: -8%;
       left: 6%;
       width: 88%;
-      height: 12%;
-      background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.96) 0%, rgba(0, 0, 0, 0.65) 55%, rgba(0, 0, 0, 0) 85%);
+      height: 18%;
+      background: radial-gradient(ellipse at center, var(--neon-glow) 0%, rgba(0, 120, 255, 0.18) 52%, transparent 78%);
+      filter: blur(8px);
+      mix-blend-mode: screen;
       pointer-events: none;
-      z-index: 2;
+      z-index: 1;
+      opacity: 0.75;
     }
 
-    /* Reflexo na agua: espelhado, nitido no topo e ondulado */
+    /* Reflexo na agua tingido com o brilho do fundo (sem mancha cinza) */
     .car-reflection {
       position: absolute;
-      top: 87%;
+      top: 86%;
       left: 0;
       width: 100%;
       height: 100%;
-      transform: scaleY(-0.56);
+      transform: scaleY(-0.52);
       transform-origin: top center;
-      opacity: 0.72;
-      filter: blur(0.8px) brightness(0.95) contrast(1.12);
+      opacity: 0.56;
+      mix-blend-mode: screen;
+      filter: blur(1.2px) saturate(1.25) brightness(0.95) drop-shadow(0 0 12px var(--neon-glow));
       pointer-events: none;
       z-index: 1;
-      -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.52) 38%, rgba(0,0,0,0.12) 68%, rgba(0,0,0,0) 92%);
-      mask-image: linear-gradient(to bottom, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.52) 38%, rgba(0,0,0,0.12) 68%, rgba(0,0,0,0) 92%);
+      -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0.42) 38%, rgba(0,0,0,0.08) 68%, rgba(0,0,0,0) 90%);
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0.42) 38%, rgba(0,0,0,0.08) 68%, rgba(0,0,0,0) 90%);
       animation: waterReflectWave 3.8s ease-in-out infinite alternate;
     }
     @keyframes waterReflectWave {
-      0%   { transform: scaleY(-0.55) skewX(-0.8deg); opacity: 0.66; }
-      50%  { transform: scaleY(-0.58) skewX(0.9deg);  opacity: 0.78; }
-      100% { transform: scaleY(-0.54) skewX(-0.5deg); opacity: 0.68; }
+      0%   { transform: scaleY(-0.50) skewX(-0.9deg); opacity: 0.50; }
+      50%  { transform: scaleY(-0.54) skewX(1.0deg);  opacity: 0.64; }
+      100% { transform: scaleY(-0.50) skewX(-0.5deg); opacity: 0.52; }
     }
 
-    /* Ondinhas luminosas horizontais de agua sobre o reflexo */
+    /* Ondinhas de agua luminosas na cor do tema neon */
     .water-ripples {
       position: absolute;
-      top: 89%;
+      top: 88%;
       left: -4%;
       width: 108%;
-      height: 38%;
+      height: 36%;
       z-index: 2;
       pointer-events: none;
       background: repeating-linear-gradient(
         to bottom,
-        rgba(255, 255, 255, 0.0) 0px,
-        rgba(255, 255, 255, 0.0) 4px,
-        rgba(140, 225, 255, 0.16) 5px,
-        rgba(255, 255, 255, 0.0) 7px
+        transparent 0px,
+        transparent 4px,
+        var(--neon-glow) 5px,
+        transparent 7px
       );
       mix-blend-mode: screen;
-      -webkit-mask-image: radial-gradient(ellipse at 50% 18%, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.35) 55%, rgba(0,0,0,0) 85%);
-      mask-image: radial-gradient(ellipse at 50% 18%, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.35) 55%, rgba(0,0,0,0) 85%);
-      animation: rippleDrift 2.6s linear infinite;
+      -webkit-mask-image: radial-gradient(ellipse at 50% 18%, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0.25) 55%, rgba(0,0,0,0) 85%);
+      mask-image: radial-gradient(ellipse at 50% 18%, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0.25) 55%, rgba(0,0,0,0) 85%);
+      animation: rippleDrift 2.4s linear infinite;
     }
     @keyframes rippleDrift {
-      0%   { background-position: 0 0; opacity: 0.55; }
-      50%  { opacity: 0.9; }
-      100% { background-position: 0 14px; opacity: 0.55; }
+      0%   { background-position: 0 0; opacity: 0.42; }
+      50%  { opacity: 0.78; }
+      100% { background-position: 0 14px; opacity: 0.42; }
     }
 
     .car-img {
@@ -318,12 +277,11 @@
       height: 100%;
       z-index: 3;
       display: block;
-      filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.85))
-              drop-shadow(0 0 12px var(--neon-glow));
+      filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.75))
+              drop-shadow(0 0 14px var(--neon-glow));
       transition: opacity 0.2s ease, filter 0.35s ease;
     }
 
-    /* Overlay fotografico PNG dos farois LED (exatamente 740x352) */
     .headlights-img {
       position: absolute;
       inset: 0;
@@ -335,9 +293,7 @@
       opacity: 0;
       transition: opacity 0.32s ease;
     }
-    .car-box.lights-on .headlights-img {
-      opacity: 1;
-    }
+    .car-box.lights-on .headlights-img { opacity: 1; }
 
     /* Botao Personalizar recolhivel */
     .custom-toggle {
@@ -401,12 +357,7 @@
       justify-content: center;
       cursor: pointer;
     }
-    .option-label {
-      font-size: 11px;
-      color: #cbd5e1;
-      margin-bottom: 4px;
-      font-weight: 500;
-    }
+    .option-label { font-size: 11px; color: #cbd5e1; margin-bottom: 4px; font-weight: 500; }
     .swatch-pill {
       display: inline-flex;
       align-items: center;
@@ -450,7 +401,7 @@
       color: #ffffff;
     }
 
-    /* ================= MIDDLE: VELOCIMETRO ESQ + PLAYER DIR ================= */
+    /* ================= MIDDLE: VELOCIMETRO (ESQ) + CARD DINAMICO PLAYER/MAPA (DIR) ================= */
     .middle {
       flex: 1.0 1 0;
       min-height: 0;
@@ -471,7 +422,6 @@
       justify-content: center;
       cursor: pointer;
     }
-
     .speedo-svg {
       width: 100%;
       height: 100%;
@@ -479,12 +429,22 @@
       filter: drop-shadow(0 0 16px var(--neon-glow));
     }
 
-    /* Player dinamico premium com fundo blur da capa + equalizador ao vivo */
+    /* Container direito: alterna perfeitamente entre Player de Musica e Mini-Mapa GPS */
+    .right-slot {
+      flex: 1 1 0;
+      min-width: 0;
+      height: min(44vw, 27.5vh);
+      max-height: 100%;
+      position: relative;
+      display: flex;
+    }
+
+    /* ----- CARD PLAYER DE MIDIA DINAMICO (1 PLAY CENTRAL) ----- */
     .media-card {
       position: relative;
       overflow: hidden;
-      flex: 1 1 0;
-      min-width: 0;
+      width: 100%;
+      height: 100%;
       background: linear-gradient(155deg, rgba(16, 36, 68, 0.72) 0%, rgba(4, 12, 28, 0.88) 100%);
       border: 1.5px solid var(--neon-bright);
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65), 0 0 18px var(--neon-glow), inset 0 1px 0 rgba(255, 255, 255, 0.22);
@@ -492,12 +452,12 @@
       padding: clamp(10px, 1.8vh, 18px) clamp(10px, 1.8vw, 16px);
       display: flex;
       flex-direction: column;
-      justify-content: center;
-      gap: clamp(9px, 1.5vh, 14px);
+      justify-content: space-between;
+      gap: clamp(6px, 1.2vh, 12px);
       backdrop-filter: blur(12px);
     }
+    .right-slot.map-mode .media-card { display: none; }
 
-    /* Fundo dinamico borrado da capa do album */
     .media-bg-blur {
       position: absolute;
       inset: -16px;
@@ -511,10 +471,7 @@
     }
     .media-card.has-art .media-bg-blur { opacity: 0.85; }
 
-    .media-header, .progress-wrap, .media-controls {
-      position: relative;
-      z-index: 1;
-    }
+    .media-header, .progress-wrap, .media-controls { position: relative; z-index: 1; }
 
     .media-header {
       display: flex;
@@ -536,29 +493,17 @@
       align-items: center;
       justify-content: center;
       color: var(--neon-bright);
-      transition: transform 0.3s ease, box-shadow 0.3s ease;
     }
-    .media-card.playing .media-art {
-      animation: artGlowPulse 2.4s ease-in-out infinite alternate;
-    }
+    .media-card.playing .media-art { animation: artGlowPulse 2.4s ease-in-out infinite alternate; }
     @keyframes artGlowPulse {
       0%   { box-shadow: 0 4px 12px rgba(0,0,0,0.6), 0 0 10px var(--neon-glow); }
       100% { box-shadow: 0 4px 16px rgba(0,0,0,0.6), 0 0 22px var(--neon-bright); }
     }
-    .media-art img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: none;
-    }
+    .media-art img { width: 100%; height: 100%; object-fit: cover; display: none; }
     .media-art.has-art img { display: block; }
     .media-art.has-art svg { display: none; }
 
-    .media-meta {
-      flex: 1 1 0;
-      min-width: 0;
-      text-align: left;
-    }
+    .media-meta { flex: 1 1 0; min-width: 0; text-align: left; }
     .media-track {
       font-size: clamp(12px, 1.75vw, 16px);
       font-weight: 800;
@@ -577,21 +522,13 @@
       text-overflow: ellipsis;
     }
 
-    /* Equalizador neon ao vivo (5 barras) */
-    .eq-bars {
-      display: flex;
-      align-items: flex-end;
-      gap: 3px;
-      height: 18px;
-      margin-top: 5px;
-    }
+    .eq-bars { display: flex; align-items: flex-end; gap: 3px; height: 16px; margin-top: 4px; }
     .eq-bar {
       width: 3.5px;
       height: 4px;
       border-radius: 99px;
       background: linear-gradient(to top, var(--neon), var(--neon-bright));
       box-shadow: 0 0 6px var(--neon-glow);
-      transition: height 0.2s ease;
     }
     .media-card.playing .eq-bar { animation: eqBounce 0.75s ease-in-out infinite alternate; }
     .media-card.playing .eq-bar:nth-child(1) { animation-duration: 0.62s; animation-delay: 0.05s; }
@@ -601,21 +538,16 @@
     .media-card.playing .eq-bar:nth-child(5) { animation-duration: 0.66s; animation-delay: 0.12s; }
     @keyframes eqBounce {
       0%   { height: 4px; opacity: 0.65; }
-      100% { height: 18px; opacity: 1; }
+      100% { height: 16px; opacity: 1; }
     }
 
-    /* Barra de progresso neon com brilho deslizante */
-    .progress-wrap {
-      width: 100%;
-      padding: 2px 0;
-    }
+    .progress-wrap { width: 100%; padding: 2px 0; }
     .progress-bar {
       position: relative;
       width: 100%;
       height: 5px;
       background: rgba(255, 255, 255, 0.18);
       border-radius: 999px;
-      overflow: visible;
     }
     .progress-fill {
       width: 0%;
@@ -639,19 +571,20 @@
       box-shadow: 0 0 12px var(--neon-bright), 0 0 4px #ffffff;
     }
 
+    /* Controles limpos: Anterior — Play/Pause (unico no meio) — Proxima — Mapa */
     .media-controls {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 4px;
+      justify-content: space-evenly;
+      gap: 6px;
     }
 
     .m-btn {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.18);
       color: #f1f5f9;
-      width: clamp(28px, 4.1vh, 40px);
-      height: clamp(28px, 4.1vh, 40px);
+      width: clamp(32px, 4.4vh, 42px);
+      height: clamp(32px, 4.4vh, 42px);
       border-radius: 50%;
       display: flex;
       align-items: center;
@@ -659,37 +592,121 @@
       cursor: pointer;
       transition: transform 0.12s ease, background 0.15s ease;
     }
-    .m-btn:active { transform: scale(0.86); background: rgba(255, 255, 255, 0.22); }
+    .m-btn:active { transform: scale(0.86); background: rgba(255, 255, 255, 0.24); }
     .m-btn svg { width: 58%; height: 58%; }
 
     .m-btn.play {
-      width: clamp(40px, 5.4vh, 52px);
-      height: clamp(40px, 5.4vh, 52px);
+      width: clamp(44px, 5.8vh, 56px);
+      height: clamp(44px, 5.8vh, 56px);
       background: radial-gradient(circle at 35% 30%, var(--neon-bright) 0%, var(--neon) 55%, rgba(6, 20, 48, 0.95) 100%);
       border: 2px solid #ffffff;
       box-shadow: 0 0 20px var(--neon-glow);
       color: #ffffff;
     }
-    .media-card.playing .m-btn.play {
-      animation: playOrbPulse 1.8s ease-in-out infinite alternate;
-    }
+    .media-card.playing .m-btn.play { animation: playOrbPulse 1.8s ease-in-out infinite alternate; }
     @keyframes playOrbPulse {
       0%   { box-shadow: 0 0 14px var(--neon-glow); }
       100% { box-shadow: 0 0 26px var(--neon-bright); }
     }
 
-    /* ================= DOCK 2x4 (EDITAVEL COM TOQUE LONGO) ================= */
-    .dock {
+    /* ----- CARD MINI-MAPA GPS EM TEMPO REAL (SUBSTITUI O PLAYER SEM SAIR DO TEMA) ----- */
+    .map-card {
+      display: none;
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      height: 100%;
+      background: #071224;
+      border: 1.5px solid var(--neon-bright);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65), 0 0 18px var(--neon-glow);
+      border-radius: clamp(16px, 2vh, 22px);
+    }
+    .right-slot.map-mode .map-card { display: block; }
+
+    #miniMap {
+      width: 100%;
+      height: 100%;
+      background: #071224;
+      z-index: 1;
+    }
+    .leaflet-control-attribution, .leaflet-control-zoom { display: none !important; }
+
+    .map-overlay-bar {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      right: 8px;
+      z-index: 400;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+    }
+    .map-pill-btn {
+      pointer-events: auto;
+      background: rgba(3, 14, 34, 0.88);
+      border: 1px solid var(--neon-bright);
+      color: #ffffff;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 11.5px;
+      font-weight: 700;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .map-pill-btn:active { transform: scale(0.92); }
+    .map-pill-btn.waze-go {
+      background: rgba(51, 204, 255, 0.92);
+      color: #020817;
+      border-color: #ffffff;
+    }
+
+    /* Marcador GPS pulsante no mapa */
+    .gps-pulse-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #38e8ff;
+      border: 3px solid #ffffff;
+      box-shadow: 0 0 16px #00b7ff, 0 0 26px #38e8ff;
+    }
+
+    /* ================= DOCK EM CARROSSEL HORIZONTAL (ARRASTA PRO LADO SEM SAIR DO TEMA) ================= */
+    .dock-shell {
       flex: 0 0 auto;
       border: 2px solid var(--neon-bright);
       box-shadow: 0 0 20px var(--neon-glow), inset 0 0 14px var(--neon-glow);
       background: linear-gradient(180deg, rgba(4, 16, 42, 0.78) 0%, rgba(2, 8, 22, 0.92) 100%);
       border-radius: clamp(14px, 2vh, 22px);
-      padding: clamp(8px, 1.2vh, 14px) clamp(6px, 1.4vw, 14px);
+      padding: clamp(7px, 1.1vh, 13px) 0 clamp(6px, 0.9vh, 10px);
+      backdrop-filter: blur(6px);
+      overflow: hidden;
+    }
+
+    .dock-carousel {
+      display: flex;
+      flex-direction: row;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .dock-carousel::-webkit-scrollbar { display: none; }
+
+    .dock-slide {
+      flex: 0 0 100%;
+      width: 100%;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      padding: 0 clamp(6px, 1.4vw, 14px);
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: clamp(6px, 1vh, 12px) clamp(4px, 1vw, 10px);
-      backdrop-filter: blur(6px);
     }
 
     .app-btn {
@@ -701,7 +718,7 @@
       border: none;
       color: #ffffff;
       cursor: pointer;
-      touch-action: manipulation;
+      touch-action: pan-x;
     }
     .app-btn:active { transform: scale(0.92); }
 
@@ -728,108 +745,27 @@
       text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
     }
 
-    .page-dots {
+    .dock-dots {
       display: flex;
       justify-content: center;
-      gap: 8px;
-      padding: 2px 0 0;
-      flex: 0 0 auto;
+      gap: 7px;
+      margin-top: clamp(5px, 0.8vh, 9px);
     }
-    .dot {
-      width: 7px;
-      height: 7px;
+    .dock-dot {
+      width: 6px;
+      height: 6px;
       border-radius: 50%;
       background: rgba(255, 255, 255, 0.28);
       transition: all 0.2s ease;
     }
-    .dot.active {
-      width: 20px;
+    .dock-dot.active {
+      width: 18px;
       border-radius: 999px;
       background: var(--neon-bright);
       box-shadow: 0 0 8px var(--neon-bright);
     }
 
-    /* ================= PAGINA 2: TODOS OS APPS ================= */
-    .apps-page {
-      display: flex;
-      flex-direction: column;
-      padding: 12px 16px 16px;
-      background: rgba(1, 7, 20, 0.74);
-      backdrop-filter: blur(8px);
-    }
-
-    .apps-header {
-      flex: 0 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 12px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.16);
-    }
-    .apps-title {
-      font-size: clamp(15px, 2.2vw, 20px);
-      font-weight: 700;
-      color: #e0f2fe;
-    }
-    .apps-refresh {
-      background: rgba(255, 255, 255, 0.1);
-      border: 1px solid var(--neon-bright);
-      color: #ffffff;
-      border-radius: 10px;
-      padding: 6px 12px;
-      font-size: 12px;
-      font-weight: 600;
-    }
-
-    .apps-grid {
-      flex: 1 1 0;
-      min-height: 0;
-      overflow-y: auto;
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      align-content: start;
-      gap: 16px 10px;
-      padding-bottom: 18px;
-    }
-
-    .drawer-item {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-      background: rgba(15, 23, 42, 0.48);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 14px;
-      padding: 10px 6px;
-      color: #ffffff;
-      cursor: pointer;
-    }
-    .drawer-item:active { transform: scale(0.94); border-color: var(--neon-bright); }
-    .drawer-item img {
-      width: clamp(44px, 6vh, 58px);
-      height: clamp(44px, 6vh, 58px);
-      border-radius: 12px;
-      object-fit: contain;
-    }
-    .drawer-item span {
-      font-size: clamp(10.5px, 1.5vw, 13px);
-      color: #e2e8f0;
-      text-align: center;
-      width: 100%;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .apps-loading {
-      grid-column: 1 / -1;
-      text-align: center;
-      color: #94a3b8;
-      padding: 40px 10px;
-      font-size: 14px;
-    }
-
-    /* ================= MODAL SELETOR DE APP PARA DOCK ================= */
+    /* ================= MODAL SELETOR DE APP (TOQUE LONGO NA DOCK) ================= */
     .picker-modal {
       position: fixed;
       inset: 0;
@@ -879,20 +815,39 @@
       gap: 10px;
       padding: 4px 0;
     }
+    .drawer-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      padding: 9px 6px;
+      color: #ffffff;
+      cursor: pointer;
+    }
+    .drawer-item img { width: 46px; height: 46px; border-radius: 11px; object-fit: contain; }
+    .drawer-item span {
+      font-size: 11.5px;
+      color: #e2e8f0;
+      width: 100%;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
 
     /* ================= MODO HORIZONTAL (16:9 / 16:10 / TABLETS) ================= */
     @media (orientation: landscape) {
-      .topbar {
-        height: clamp(34px, 7.2vh, 48px);
-        padding: 0 clamp(12px, 2vw, 24px);
-      }
+      .topbar { height: clamp(34px, 7.2vh, 48px); padding: 0 clamp(12px, 2vw, 24px); }
       .date-text { font-size: clamp(11px, 1.3vw, 15px); }
       .time-text { font-size: clamp(14px, 1.8vw, 20px); }
 
       .home-page {
         display: grid;
         grid-template-columns: 42% 1fr;
-        grid-template-rows: 1fr auto auto;
+        grid-template-rows: 1fr auto;
         column-gap: clamp(10px, 2vw, 24px);
         row-gap: clamp(6px, 1.4vh, 12px);
         padding: clamp(4px, 1vh, 10px) clamp(12px, 2vw, 24px) clamp(6px, 1.4vh, 12px);
@@ -909,83 +864,32 @@
       }
 
       .speedo-box {
-        width: min(30vw, 45vh);
-        height: min(30vw, 45vh);
+        width: min(30vw, 44vh);
+        height: min(30vw, 44vh);
       }
 
-      .media-card {
+      .right-slot {
         flex: 0 0 auto;
         width: 100%;
         max-width: 390px;
-        padding: clamp(6px, 1.2vh, 10px) clamp(10px, 1.4vw, 14px);
-        gap: clamp(4px, 0.9vh, 8px);
-        border-radius: 14px;
+        height: clamp(104px, 26vh, 156px);
       }
-      .media-art {
-        width: clamp(28px, 6vh, 38px);
-        height: clamp(28px, 6vh, 38px);
-      }
-      .m-btn {
-        width: clamp(24px, 4.8vh, 34px);
-        height: clamp(24px, 4.8vh, 34px);
-      }
-      .m-btn.play {
-        width: clamp(30px, 6vh, 42px);
-        height: clamp(30px, 6vh, 42px);
-      }
+      .media-card { padding: 8px 12px; gap: 6px; border-radius: 14px; }
+      .media-art { width: clamp(36px, 8vh, 46px); height: clamp(36px, 8vh, 46px); }
+      .m-btn { width: clamp(26px, 5.2vh, 36px); height: clamp(26px, 5.2vh, 36px); }
+      .m-btn.play { width: clamp(34px, 6.6vh, 44px); height: clamp(34px, 6.6vh, 44px); }
 
-      .hero {
-        grid-column: 2;
-        grid-row: 1;
-        height: 100%;
-      }
-      .brand-logo {
-        width: clamp(86px, 13vw, 150px);
-        left: clamp(6px, 1vw, 16px);
-        top: 0;
-      }
-      .car-stage {
-        padding: clamp(18px, 4vh, 36px) clamp(4px, 1vw, 12px) clamp(2px, 1vh, 8px);
-      }
-      .car-box {
-        width: min(50vw, 82vh);
-        max-width: 94%;
-        max-height: 76%;
-        margin-left: 0;
-      }
-      .custom-toggle {
-        width: clamp(40px, 8vh, 54px);
-        height: clamp(40px, 8vh, 54px);
-      }
-      .custom-panel {
-        top: clamp(46px, 9.5vh, 64px);
-      }
+      .hero { grid-column: 2; grid-row: 1; height: 100%; }
+      .brand-logo { width: clamp(86px, 13vw, 150px); left: clamp(6px, 1vw, 16px); top: 0; }
+      .car-stage { padding: clamp(14px, 3.2vh, 30px) clamp(4px, 1vw, 12px) clamp(12px, 2.5vh, 22px); }
+      .car-box { width: min(50vw, 80vh); max-width: 94%; max-height: 76%; margin-left: 0; }
+      .custom-toggle { width: clamp(40px, 8vh, 54px); height: clamp(40px, 8vh, 54px); }
+      .custom-panel { top: clamp(46px, 9.5vh, 64px); }
 
-      .dock {
-        grid-column: 1 / -1;
-        grid-row: 2;
-        grid-template-columns: repeat(8, 1fr);
-        padding: clamp(6px, 1.3vh, 11px) clamp(8px, 1.5vw, 16px);
-        gap: clamp(4px, 0.8vw, 10px);
-        border-radius: clamp(14px, 2.5vh, 20px);
-      }
-      .app-icon {
-        width: clamp(34px, 7.6vh, 52px);
-        height: clamp(34px, 7.6vh, 52px);
-        border-radius: clamp(9px, 1.8vh, 13px);
-      }
-      .app-label {
-        font-size: clamp(9.5px, 1.1vw, 13px);
-      }
-
-      .page-dots {
-        grid-column: 1 / -1;
-        grid-row: 3;
-      }
-
-      .apps-grid {
-        grid-template-columns: repeat(6, 1fr);
-      }
+      .dock-shell { grid-column: 1 / -1; grid-row: 2; border-radius: clamp(14px, 2.5vh, 20px); }
+      .dock-slide { grid-template-columns: repeat(8, 1fr); gap: clamp(4px, 0.8vw, 10px); }
+      .app-icon { width: clamp(34px, 7.6vh, 52px); height: clamp(34px, 7.6vh, 52px); border-radius: clamp(9px, 1.8vh, 13px); }
+      .app-label { font-size: clamp(9.5px, 1.1vw, 13px); }
     }
   </style>
 </head>
@@ -1009,7 +913,7 @@
             <polyline points="15 18 9 12 15 6"/>
           </svg>
         </button>
-        <button class="nav-btn" onclick="goToApps()" title="Todos os Apps">
+        <button class="nav-btn" onclick="nextDockPage()" title="Próxima página de Apps">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <rect x="4" y="6" width="12" height="12" rx="2"/>
             <path d="M8 4h10a2 2 0 0 1 2 2v10"/>
@@ -1022,7 +926,6 @@
           <span class="date-text" id="dateText">Qui, 3 Dez</span>
           <span class="time-text" id="timeText">16:23</span>
         </div>
-        <!-- Modo Noturno / Brilho -->
         <button class="nav-btn" id="nightBtn" onclick="cycleNightMode()" title="Modo Noturno">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
@@ -1057,170 +960,166 @@
       </div>
     </div>
 
-    <!-- ================= PAGINAS DESLIZAVEIS ================= -->
-    <div class="pages-viewport" id="pagesViewport">
+    <!-- ================= TELA INICIAL FIXA (CARRO + VELOCIMETRO + PLAYER/MAPA + DOCK CARROSSEL) ================= -->
+    <div class="home-page" id="pageHome" onclick="closePanel()">
 
-      <!-- PAGINA 1: HOME -->
-      <div class="page home-page" id="pageHome" onclick="closePanel()">
+      <!-- HERO -->
+      <div class="hero">
+        <svg class="brand-logo" viewBox="0 0 220 140" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="chrome" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="45%" stop-color="#cbd5e1"/>
+              <stop offset="55%" stop-color="#64748b"/>
+              <stop offset="100%" stop-color="#f8fafc"/>
+            </linearGradient>
+          </defs>
+          <ellipse cx="105" cy="36" rx="56" ry="28" fill="none" stroke="url(#chrome)" stroke-width="6.5"/>
+          <path d="M72 54 C80 34, 88 18, 96 16 C92 31, 90 36, 108 32 C122 29, 128 24, 134 17 C127 36, 121 50, 114 55 C118 42, 118 37, 102 40 C88 43, 80 48, 72 54 Z" fill="url(#chrome)"/>
+          <text x="105" y="118" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="66" font-weight="900" font-style="italic" fill="url(#chrome)" stroke="#0f172a" stroke-width="2" letter-spacing="2">i30</text>
+        </svg>
 
-        <!-- HERO -->
-        <div class="hero">
-          <svg class="brand-logo" viewBox="0 0 220 140" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <linearGradient id="chrome" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#ffffff"/>
-                <stop offset="45%" stop-color="#cbd5e1"/>
-                <stop offset="55%" stop-color="#64748b"/>
-                <stop offset="100%" stop-color="#f8fafc"/>
-              </linearGradient>
-            </defs>
-            <ellipse cx="105" cy="36" rx="56" ry="28" fill="none" stroke="url(#chrome)" stroke-width="6.5"/>
-            <path d="M72 54 C80 34, 88 18, 96 16 C92 31, 90 36, 108 32 C122 29, 128 24, 134 17 C127 36, 121 50, 114 55 C118 42, 118 37, 102 40 C88 43, 80 48, 72 54 Z" fill="url(#chrome)"/>
-            <text x="105" y="118" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="66" font-weight="900" font-style="italic" fill="url(#chrome)" stroke="#0f172a" stroke-width="2" letter-spacing="2">i30</text>
+        <button class="custom-toggle" onclick="togglePanel(event)" title="Personalizar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2a10 10 0 0 0 0 20c1.4 0 2.5-1.1 2.5-2.5 0-.6-.2-1.2-.6-1.6-.4-.4-.6-.9-.6-1.4 0-1.1.9-2 2-2h2.2A4.5 4.5 0 0 0 22 10c0-4.4-4.5-8-10-8z"/>
+            <circle cx="7.5" cy="10.5" r="1.2" fill="currentColor"/>
+            <circle cx="10.5" cy="7" r="1.2" fill="currentColor"/>
+            <circle cx="15" cy="7.5" r="1.2" fill="currentColor"/>
+            <circle cx="17.5" cy="11" r="1.2" fill="currentColor"/>
           </svg>
+        </button>
 
-          <!-- Botao Personalizar recolhivel -->
-          <button class="custom-toggle" onclick="togglePanel(event)" title="Personalizar">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 2a10 10 0 0 0 0 20c1.4 0 2.5-1.1 2.5-2.5 0-.6-.2-1.2-.6-1.6-.4-.4-.6-.9-.6-1.4 0-1.1.9-2 2-2h2.2A4.5 4.5 0 0 0 22 10c0-4.4-4.5-8-10-8z"/>
-              <circle cx="7.5" cy="10.5" r="1.2" fill="currentColor"/>
-              <circle cx="10.5" cy="7" r="1.2" fill="currentColor"/>
-              <circle cx="15" cy="7.5" r="1.2" fill="currentColor"/>
-              <circle cx="17.5" cy="11" r="1.2" fill="currentColor"/>
-            </svg>
+        <div class="custom-panel" id="customPanel" onclick="event.stopPropagation()">
+          <div class="panel-header">
+            <span>Personalizar</span>
+            <button class="close-btn" onclick="closePanel()">✕</button>
+          </div>
+          <div>
+            <div class="option-label">Cor do Carro</div>
+            <div class="swatch-pill">
+              <div class="swatch" data-car="preto" style="background:#111827;" onclick="setCarColor('preto')"></div>
+              <div class="swatch" data-car="prata" style="background:#cbd5e1;" onclick="setCarColor('prata')"></div>
+              <div class="swatch" data-car="branco" style="background:#ffffff;" onclick="setCarColor('branco')"></div>
+            </div>
+          </div>
+          <div>
+            <div class="option-label">Pinças de Freio</div>
+            <div class="swatch-pill">
+              <div class="swatch" data-caliper="vermelho" style="background:#ef4444;" onclick="setCaliper('vermelho')"></div>
+              <div class="swatch" data-caliper="azul" style="background:#2563eb;" onclick="setCaliper('azul')"></div>
+              <div class="swatch" data-caliper="verde" style="background:#22c55e;" onclick="setCaliper('verde')"></div>
+            </div>
+          </div>
+          <div>
+            <div class="option-label">Cor do Neon</div>
+            <div class="swatch-pill">
+              <div class="swatch" data-theme="azul" style="background:#00b7ff;" onclick="setNeonTheme('azul')"></div>
+              <div class="swatch" data-theme="vermelho" style="background:#ff2a4b;" onclick="setNeonTheme('vermelho')"></div>
+              <div class="swatch" data-theme="verde" style="background:#22ff66;" onclick="setNeonTheme('verde')"></div>
+              <div class="swatch" data-theme="roxo" style="background:#a855f7;" onclick="setNeonTheme('roxo')"></div>
+              <div class="swatch" data-theme="branco" style="background:#e2f4ff;" onclick="setNeonTheme('branco')"></div>
+            </div>
+          </div>
+          <button class="lights-toggle-btn" id="lightsToggleBtn" onclick="toggleHeadlights(event)">
+            <span>💡 Faróis LED</span>
+            <span id="lightsStatus">ON</span>
           </button>
-
-          <div class="custom-panel" id="customPanel" onclick="event.stopPropagation()">
-            <div class="panel-header">
-              <span>Personalizar</span>
-              <button class="close-btn" onclick="closePanel()">✕</button>
-            </div>
-            <div>
-              <div class="option-label">Cor do Carro</div>
-              <div class="swatch-pill">
-                <div class="swatch" data-car="preto" style="background:#111827;" onclick="setCarColor('preto')"></div>
-                <div class="swatch" data-car="prata" style="background:#cbd5e1;" onclick="setCarColor('prata')"></div>
-                <div class="swatch" data-car="branco" style="background:#ffffff;" onclick="setCarColor('branco')"></div>
-              </div>
-            </div>
-            <div>
-              <div class="option-label">Pinças de Freio</div>
-              <div class="swatch-pill">
-                <div class="swatch" data-caliper="vermelho" style="background:#ef4444;" onclick="setCaliper('vermelho')"></div>
-                <div class="swatch" data-caliper="azul" style="background:#2563eb;" onclick="setCaliper('azul')"></div>
-                <div class="swatch" data-caliper="verde" style="background:#22c55e;" onclick="setCaliper('verde')"></div>
-              </div>
-            </div>
-            <div>
-              <div class="option-label">Cor do Neon</div>
-              <div class="swatch-pill">
-                <div class="swatch" data-theme="azul" style="background:#00b7ff;" onclick="setNeonTheme('azul')"></div>
-                <div class="swatch" data-theme="vermelho" style="background:#ff2a4b;" onclick="setNeonTheme('vermelho')"></div>
-                <div class="swatch" data-theme="verde" style="background:#22ff66;" onclick="setNeonTheme('verde')"></div>
-                <div class="swatch" data-theme="roxo" style="background:#a855f7;" onclick="setNeonTheme('roxo')"></div>
-                <div class="swatch" data-theme="branco" style="background:#e2f4ff;" onclick="setNeonTheme('branco')"></div>
-              </div>
-            </div>
-            <button class="lights-toggle-btn" id="lightsToggleBtn" onclick="toggleHeadlights(event)">
-              <span>💡 Faróis LED</span>
-              <span id="lightsStatus">OFF</span>
-            </button>
-          </div>
-
-          <!-- Carro com toque direto para acender/apagar faróis LED -->
-          <div class="car-stage">
-            <div class="car-box" id="carBox" onclick="toggleHeadlights(event)" title="Toque para acender/apagar os faróis LED">
-              <div class="car-water-floor"></div>
-              <img id="carReflection" class="car-reflection" src="img/car-preto-verde.png" alt="" />
-              <div class="water-ripples"></div>
-              <div class="car-ground-shadow"></div>
-              <img id="carImg" class="car-img" src="img/car-preto-verde.png" alt="Hyundai i30" />
-              <img class="headlights-img" src="img/headlights-on.png" alt="" />
-            </div>
-          </div>
         </div>
 
-        <!-- MEIO: VELOCIMETRO (ESQ) + PLAYER REAL (DIR) -->
-        <div class="middle">
-          <div class="speedo-box" id="speedoBox" title="Toque para alternar RPM / Trip · Segure para zerar Trip">
-            <svg class="speedo-svg" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
-              <defs>
-                <radialGradient id="dialBg" cx="50%" cy="46%" r="54%">
-                  <stop offset="0%" stop-color="#051c42"/>
-                  <stop offset="68%" stop-color="#020c20"/>
-                  <stop offset="100%" stop-color="#010612"/>
-                </radialGradient>
-                <linearGradient id="outerBezel" x1="0" y1="0" x2="1" y2="1">
-                  <stop id="rimStop1" offset="0%" stop-color="#7dd3fc"/>
-                  <stop id="rimStop2" offset="40%" stop-color="#00b7ff"/>
-                  <stop id="rimStop3" offset="100%" stop-color="#0369a1"/>
-                </linearGradient>
-                <linearGradient id="needleGrad" x1="0" y1="0" x2="1" y2="0">
-                  <stop id="needleStop1" offset="0%" stop-color="#0284c7"/>
-                  <stop id="needleStop2" offset="70%" stop-color="#38e8ff"/>
-                  <stop offset="100%" stop-color="#ffffff"/>
-                </linearGradient>
-                <filter id="neonBlur" x="-30%" y="-30%" width="160%" height="160%">
-                  <feGaussianBlur stdDeviation="4" result="blur"/>
-                  <feMerge>
-                    <feMergeNode in="blur"/>
-                    <feMergeNode in="SourceGraphic"/>
-                  </feMerge>
-                </filter>
-              </defs>
-
-              <circle id="outerHalo" cx="150" cy="146" r="138" fill="none" stroke="rgba(0, 183, 255, 0.35)" stroke-width="6"/>
-              <circle cx="150" cy="146" r="133" fill="url(#dialBg)" stroke="url(#outerBezel)" stroke-width="5"/>
-              <circle id="innerRing" cx="150" cy="146" r="124" fill="none" stroke="rgba(56, 232, 255, 0.45)" stroke-width="2.5"/>
-
-              <path id="speedArcPath" fill="none" stroke="#38e8ff" stroke-width="7.5" stroke-linecap="round" filter="url(#neonBlur)" d=""/>
-
-              <g id="ticksGroup"></g>
-
-              <text id="gpsLabel" x="150" y="96" text-anchor="middle" fill="#60a5fa" font-size="14" font-weight="700" letter-spacing="1.5">GPS</text>
-
-              <g id="needleGroup" transform="rotate(160 150 146)" filter="url(#neonBlur)">
-                <polygon points="146,141 246,146 146,151 134,146" fill="url(#needleGrad)"/>
-                <circle id="hubOuter" cx="150" cy="146" r="16" fill="#03122b" stroke="#38e8ff" stroke-width="3.2"/>
-                <circle id="hubInner" cx="150" cy="146" r="7" fill="#0ea5e9"/>
-              </g>
-
-              <text x="150" y="203" text-anchor="middle" fill="#ffffff" font-size="31" font-weight="800" font-style="italic">
-                <tspan id="speedVal">0</tspan>
-                <tspan font-size="15" fill="#cbd5e1" font-weight="600" dx="3">km/h</tspan>
-              </text>
-
-              <!-- Módulo hexagonal inferior (alterna RPM <-> TRIP / MAX ao tocar) -->
-              <polygon id="hexFrame" points="62,216 238,216 256,248 232,282 68,282 44,248"
-                       fill="rgba(3, 14, 34, 0.95)" stroke="#00b7ff" stroke-width="2.8"/>
-
-              <g id="rpmModeGroup">
-                <g transform="translate(104, 253)">
-                  <circle cx="0" cy="0" r="24" fill="#041024" stroke="rgba(148,163,184,0.45)" stroke-width="1.5"/>
-                  <path d="M -18 10 A 20 20 0 1 1 18 10" fill="none" stroke="#475569" stroke-width="3"/>
-                  <path d="M 10 -17 A 20 20 0 0 1 18 10" fill="none" stroke="#ef4444" stroke-width="3"/>
-                  <line id="rpmNeedle" x1="0" y1="0" x2="-13" y2="7" stroke="#ef4444" stroke-width="2.2" stroke-linecap="round"/>
-                  <circle cx="0" cy="0" r="2.8" fill="#e2e8f0"/>
-                  <text x="0" y="16" text-anchor="middle" fill="#cbd5e1" font-size="7.5" font-weight="700">RPM</text>
-                </g>
-                <text x="172" y="238" text-anchor="middle" fill="#f1f5f9" font-size="15" font-weight="700" font-style="italic">RPM</text>
-                <rect id="rpmBar1" x="148" y="254" width="20" height="7" rx="3.5" fill="#38bdf8" filter="url(#neonBlur)"/>
-                <rect id="rpmBar2" x="175" y="254" width="20" height="7" rx="3.5" fill="#38bdf8" filter="url(#neonBlur)"/>
-              </g>
-
-              <g id="tripModeGroup" style="display:none;">
-                <text x="110" y="241" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="700">TRIP</text>
-                <text x="110" y="264" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="800" id="tripVal">0.0 km</text>
-                <line x1="154" y1="228" x2="154" y2="270" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/>
-                <text x="196" y="241" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="700">MAX</text>
-                <text x="196" y="264" text-anchor="middle" fill="#38e8ff" font-size="16" font-weight="800" id="maxSpeedVal">0 km/h</text>
-              </g>
-            </svg>
+        <div class="car-stage">
+          <div class="car-box" id="carBox" onclick="toggleHeadlights(event)" title="Toque para acender/apagar os faróis LED">
+            <div class="car-neon-underglow"></div>
+            <img id="carReflection" class="car-reflection" src="img/car-preto-verde.png" alt="" />
+            <div class="water-ripples"></div>
+            <img id="carImg" class="car-img" src="img/car-preto-verde.png" alt="Hyundai i30" />
+            <img class="headlights-img" src="img/headlights-on.png" alt="" />
           </div>
+        </div>
+      </div>
 
-          <!-- PLAYER DE MIDIA DINAMICO -->
+      <!-- MEIO: VELOCIMETRO (ESQ) + SLOT DINAMICO PLAYER / MINI-MAPA (DIR) -->
+      <div class="middle">
+        <div class="speedo-box" id="speedoBox" title="Toque para alternar RPM / Trip · Segure para zerar Trip">
+          <svg class="speedo-svg" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="dialBg" cx="50%" cy="46%" r="54%">
+                <stop offset="0%" stop-color="#051c42"/>
+                <stop offset="68%" stop-color="#020c20"/>
+                <stop offset="100%" stop-color="#010612"/>
+              </radialGradient>
+              <linearGradient id="outerBezel" x1="0" y1="0" x2="1" y2="1">
+                <stop id="rimStop1" offset="0%" stop-color="#7dd3fc"/>
+                <stop id="rimStop2" offset="40%" stop-color="#00b7ff"/>
+                <stop id="rimStop3" offset="100%" stop-color="#0369a1"/>
+              </linearGradient>
+              <linearGradient id="needleGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop id="needleStop1" offset="0%" stop-color="#0284c7"/>
+                <stop id="needleStop2" offset="70%" stop-color="#38e8ff"/>
+                <stop offset="100%" stop-color="#ffffff"/>
+              </linearGradient>
+              <filter id="neonBlur" x="-30%" y="-30%" width="160%" height="160%">
+                <feGaussianBlur stdDeviation="4" result="blur"/>
+                <feMerge>
+                  <feMergeNode in="blur"/>
+                  <feMergeNode in="SourceGraphic"/>
+                </feMerge>
+              </filter>
+            </defs>
+
+            <circle id="outerHalo" cx="150" cy="146" r="138" fill="none" stroke="rgba(0, 183, 255, 0.35)" stroke-width="6"/>
+            <circle cx="150" cy="146" r="133" fill="url(#dialBg)" stroke="url(#outerBezel)" stroke-width="5"/>
+            <circle id="innerRing" cx="150" cy="146" r="124" fill="none" stroke="rgba(56, 232, 255, 0.45)" stroke-width="2.5"/>
+
+            <path id="speedArcPath" fill="none" stroke="#38e8ff" stroke-width="7.5" stroke-linecap="round" filter="url(#neonBlur)" d=""/>
+            <g id="ticksGroup"></g>
+
+            <text id="gpsLabel" x="150" y="96" text-anchor="middle" fill="#60a5fa" font-size="14" font-weight="700" letter-spacing="1.5">GPS</text>
+
+            <g id="needleGroup" transform="rotate(160 150 146)" filter="url(#neonBlur)">
+              <polygon points="146,141 246,146 146,151 134,146" fill="url(#needleGrad)"/>
+              <circle id="hubOuter" cx="150" cy="146" r="16" fill="#03122b" stroke="#38e8ff" stroke-width="3.2"/>
+              <circle id="hubInner" cx="150" cy="146" r="7" fill="#0ea5e9"/>
+            </g>
+
+            <text x="150" y="203" text-anchor="middle" fill="#ffffff" font-size="31" font-weight="800" font-style="italic">
+              <tspan id="speedVal">0</tspan>
+              <tspan font-size="15" fill="#cbd5e1" font-weight="600" dx="3">km/h</tspan>
+            </text>
+
+            <polygon id="hexFrame" points="62,216 238,216 256,248 232,282 68,282 44,248"
+                     fill="rgba(3, 14, 34, 0.95)" stroke="#00b7ff" stroke-width="2.8"/>
+
+            <g id="rpmModeGroup">
+              <g transform="translate(104, 253)">
+                <circle cx="0" cy="0" r="24" fill="#041024" stroke="rgba(148,163,184,0.45)" stroke-width="1.5"/>
+                <path d="M -18 10 A 20 20 0 1 1 18 10" fill="none" stroke="#475569" stroke-width="3"/>
+                <path d="M 10 -17 A 20 20 0 0 1 18 10" fill="none" stroke="#ef4444" stroke-width="3"/>
+                <line id="rpmNeedle" x1="0" y1="0" x2="-13" y2="7" stroke="#ef4444" stroke-width="2.2" stroke-linecap="round"/>
+                <circle cx="0" cy="0" r="2.8" fill="#e2e8f0"/>
+                <text x="0" y="16" text-anchor="middle" fill="#cbd5e1" font-size="7.5" font-weight="700">RPM</text>
+              </g>
+              <text x="172" y="238" text-anchor="middle" fill="#f1f5f9" font-size="15" font-weight="700" font-style="italic">RPM</text>
+              <rect id="rpmBar1" x="148" y="254" width="20" height="7" rx="3.5" fill="#38bdf8" filter="url(#neonBlur)"/>
+              <rect id="rpmBar2" x="175" y="254" width="20" height="7" rx="3.5" fill="#38bdf8" filter="url(#neonBlur)"/>
+            </g>
+
+            <g id="tripModeGroup" style="display:none;">
+              <text x="110" y="241" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="700">TRIP</text>
+              <text x="110" y="264" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="800" id="tripVal">0.0 km</text>
+              <line x1="154" y1="228" x2="154" y2="270" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/>
+              <text x="196" y="241" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="700">MAX</text>
+              <text x="196" y="264" text-anchor="middle" fill="#38e8ff" font-size="16" font-weight="800" id="maxSpeedVal">0 km/h</text>
+            </g>
+          </svg>
+        </div>
+
+        <!-- SLOT DIREITO: PLAYER DE MIDIA <-> MINI-MAPA GPS -->
+        <div class="right-slot" id="rightSlot">
+
+          <!-- 1) PLAYER DE MIDIA DINAMICO (APENAS 1 BOTAO PLAY NO MEIO) -->
           <div class="media-card" id="mediaCard">
             <div class="media-bg-blur" id="mediaBgBlur"></div>
+
             <div class="media-header" onclick="onMediaHeaderTap()">
               <div class="media-art" id="mediaArtBox">
                 <img id="mediaArtImg" src="" alt="" />
@@ -1249,56 +1148,51 @@
               </div>
             </div>
 
+            <!-- Controles limpos e simetricos: Anterior · Play/Pause (meio) · Proxima · Mapa -->
             <div class="media-controls">
-              <button class="m-btn" onclick="media('play_pause')" title="Play">
-                <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
-              </button>
               <button class="m-btn" onclick="media('prev')" title="Anterior">
                 <svg viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="5" width="3" height="14"/><polygon points="20 5 9 12 20 19 20 5"/></svg>
               </button>
               <button class="m-btn play" onclick="media('play_pause')" title="Play / Pause">
                 <svg id="playPauseIcon" viewBox="0 0 24 24" fill="currentColor">
-                  <rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>
+                  <polygon points="6 4 20 12 6 20 6 4"/>
                 </svg>
               </button>
               <button class="m-btn" onclick="media('next')" title="Próxima">
                 <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="4 5 15 12 4 19 4 5"/><rect x="17" y="5" width="3" height="14"/></svg>
               </button>
-              <button class="m-btn" onclick="launch('com.spotify.music,com.google.android.apps.youtube.music')" title="Abrir Player">
+              <button class="m-btn" onclick="showMiniMap()" title="Mostrar Mini-Mapa GPS">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/>
-                  <polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/>
-                  <line x1="4" y1="4" x2="9" y2="9"/>
+                  <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/>
+                  <line x1="8" y1="2" x2="8" y2="18"/>
+                  <line x1="16" y1="6" x2="16" y2="22"/>
                 </svg>
               </button>
             </div>
           </div>
-        </div>
 
-        <!-- DOCK 2x4 (renderizada dinamicamente p/ suportar edição com toque longo) -->
-        <div class="dock" id="dockContainer"></div>
+          <!-- 2) MINI-MAPA GPS EM TEMPO REAL (SUBSTITUI O PLAYER SEM SAIR DO TEMA) -->
+          <div class="map-card" id="mapCard">
+            <div class="map-overlay-bar">
+              <button class="map-pill-btn" onclick="showMediaPlayer()">🎵 Player</button>
+              <button class="map-pill-btn waze-go" onclick="launch('com.waze,com.google.android.apps.maps')">🧭 Abrir Waze</button>
+            </div>
+            <div id="miniMap"></div>
+          </div>
 
-        <div class="page-dots">
-          <div class="dot active" id="dotHome"></div>
-          <div class="dot" id="dotApps"></div>
         </div>
       </div>
 
-      <!-- PAGINA 2: TODOS OS APPS -->
-      <div class="page apps-page" id="pageApps">
-        <div class="apps-header">
-          <span class="apps-title">Todos os Apps da Multimídia</span>
-          <button class="apps-refresh" onclick="refreshApps()">↻ Atualizar</button>
-        </div>
-        <div class="apps-grid" id="appsGrid">
-          <div class="apps-loading">Carregando aplicativos instalados...</div>
-        </div>
+      <!-- DOCK EM CARROSSEL HORIZONTAL (ARRASTA PRO LADO SEM SAIR DO TEMA) -->
+      <div class="dock-shell">
+        <div class="dock-carousel" id="dockCarousel"></div>
+        <div class="dock-dots" id="dockDots"></div>
       </div>
 
     </div>
   </div>
 
-  <!-- MODAL PARA EDITAR ATALHO DA DOCK -->
+  <!-- MODAL PARA EDITAR ATALHO DA DOCK (TOQUE LONGO) -->
   <div class="picker-modal" id="pickerModal" onclick="closePicker()">
     <div class="picker-box" onclick="event.stopPropagation()">
       <div class="picker-head">
@@ -1308,12 +1202,11 @@
           <button class="close-btn" onclick="closePicker()">✕</button>
         </div>
       </div>
-      <div class="picker-grid" id="pickerGrid">
-        <div class="apps-loading">Carregando apps...</div>
-      </div>
+      <div class="picker-grid" id="pickerGrid"></div>
     </div>
   </div>
 
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
     // ================= RELOGIO E DATA =================
     function updateClock() {
@@ -1328,10 +1221,9 @@
     setInterval(updateClock, 1000);
     updateClock();
 
-    // ================= MODO NOTURNO (DIMMER NA BARRA) =================
+    // ================= MODO NOTURNO =================
     const NIGHT_LEVELS = [0, 0.35, 0.6];
     let nightIdx = parseInt(localStorage.getItem('i30_night_idx') || '0', 10) % NIGHT_LEVELS.length;
-
     function applyNightMode() {
       document.getElementById('nightOverlay').style.opacity = NIGHT_LEVELS[nightIdx];
       document.getElementById('nightBtn').classList.toggle('night-active', nightIdx > 0);
@@ -1343,34 +1235,77 @@
     }
     applyNightMode();
 
-    // ================= NAVEGACAO HOME / APPS =================
-    const viewport = document.getElementById('pagesViewport');
-    const dotHome = document.getElementById('dotHome');
-    const dotApps = document.getElementById('dotApps');
-    let currentPageIndex = 0;
+    // ================= MINI-MAPA GPS EM TEMPO REAL (NO LUGAR DO PLAYER) =================
+    let leafletMap = null;
+    let gpsMarker = null;
+    let lastLat = -3.7319;
+    let lastLng = -38.5267;
 
+    function initMiniMapIfNeeded() {
+      if (leafletMap || typeof L === 'undefined') return;
+      try {
+        leafletMap = L.map('miniMap', {
+          center: [lastLat, lastLng],
+          zoom: 16,
+          zoomControl: false,
+          attributionControl: false
+        });
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+          maxZoom: 19
+        }).addTo(leafletMap);
+        const icon = L.divIcon({
+          className: '',
+          html: '<div class="gps-pulse-dot"></div>',
+          iconSize: [16, 16],
+          iconAnchor: [8, 8]
+        });
+        gpsMarker = L.marker([lastLat, lastLng], { icon }).addTo(leafletMap);
+      } catch (_e) {}
+    }
+
+    function showMiniMap() {
+      closePanel();
+      document.getElementById('rightSlot').classList.add('map-mode');
+      initMiniMapIfNeeded();
+      setTimeout(() => {
+        if (leafletMap) {
+          leafletMap.invalidateSize();
+          leafletMap.setView([lastLat, lastLng], 16, { animate: false });
+        }
+      }, 60);
+    }
+
+    function showMediaPlayer() {
+      document.getElementById('rightSlot').classList.remove('map-mode');
+    }
+
+    window.updateMapPos = function (lat, lng) {
+      if (typeof lat !== 'number' || typeof lng !== 'number' || (lat === 0 && lng === 0)) return;
+      lastLat = lat;
+      lastLng = lng;
+      if (leafletMap && gpsMarker) {
+        gpsMarker.setLatLng([lat, lng]);
+        leafletMap.panTo([lat, lng], { animate: true, duration: 0.4 });
+      }
+    };
+
+    // ================= NAVEGACAO HOME / DOCK =================
     window.goToHome = function () {
       closePanel();
       closePicker();
-      viewport.scrollTo({ left: 0, behavior: 'smooth' });
+      showMediaPlayer();
+      const carousel = document.getElementById('dockCarousel');
+      if (carousel) carousel.scrollTo({ left: 0, behavior: 'smooth' });
     };
 
-    function goToApps() {
-      closePanel();
-      viewport.scrollTo({ left: viewport.clientWidth, behavior: 'smooth' });
+    function nextDockPage() {
+      const carousel = document.getElementById('dockCarousel');
+      if (!carousel || dockTotalPages <= 1) return;
+      const nextIdx = (currentDockPage + 1) % dockTotalPages;
+      carousel.scrollTo({ left: nextIdx * carousel.clientWidth, behavior: 'smooth' });
     }
 
-    viewport.addEventListener('scroll', () => {
-      currentPageIndex = viewport.scrollLeft > viewport.clientWidth * 0.45 ? 1 : 0;
-      dotHome.classList.toggle('active', currentPageIndex === 0);
-      dotApps.classList.toggle('active', currentPageIndex === 1);
-    });
-
-    window.addEventListener('resize', () => {
-      viewport.scrollTo({ left: currentPageIndex * viewport.clientWidth, behavior: 'auto' });
-    });
-
-    // ================= VELOCIMETRO + SWEEP DE INICIALIZACAO + TRIP =================
+    // ================= VELOCIMETRO + SWEEP + TRIP =================
     const CX = 150, CY = 146;
     const START_DEG = 160;
     const SWEEP_DEG = 220;
@@ -1388,10 +1323,8 @@
         const deg = START_DEG + (v / 240) * SWEEP_DEG;
         const isMajor = (v % 30 === 0);
         const isRed = (v >= 200);
-        const rOuter = 117;
-        const rInner = isMajor ? 103 : 109;
-        const p1 = polar(CX, CY, rOuter, deg);
-        const p2 = polar(CX, CY, rInner, deg);
+        const p1 = polar(CX, CY, 117, deg);
+        const p2 = polar(CX, CY, isMajor ? 103 : 109, deg);
 
         const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
         line.setAttribute('x1', p1.x.toFixed(1));
@@ -1430,49 +1363,39 @@
     function renderSpeedDial(kmh) {
       const clamped = Math.max(0, Math.min(240, kmh));
       document.getElementById('speedVal').textContent = Math.round(clamped);
-
       const deg = START_DEG + (clamped / 240) * SWEEP_DEG;
       document.getElementById('needleGroup').setAttribute('transform', `rotate(${deg.toFixed(1)} ${CX} ${CY})`);
       document.getElementById('speedArcPath').setAttribute('d', describeArc(CX, CY, 120, START_DEG, deg));
 
       const rpmRatio = Math.min(1, clamped / 180);
-      const rpmAngle = 150 + rpmRatio * 220;
-      const pRpm = polar(0, 0, 15, rpmAngle);
+      const pRpm = polar(0, 0, 15, 150 + rpmRatio * 220);
       const rpmNeedle = document.getElementById('rpmNeedle');
       rpmNeedle.setAttribute('x2', pRpm.x.toFixed(1));
       rpmNeedle.setAttribute('y2', pRpm.y.toFixed(1));
     }
 
-    window.updateSpeed = function (kmh, maxKmh, tripKm) {
-      latestGps = {
-        kmh: kmh || 0,
-        maxKmh: maxKmh || 0,
-        tripKm: tripKm || 0.0
-      };
+    window.updateSpeed = function (kmh, maxKmh, tripKm, lat, lng) {
+      latestGps = { kmh: kmh || 0, maxKmh: maxKmh || 0, tripKm: tripKm || 0.0 };
       document.getElementById('tripVal').textContent = `${Number(latestGps.tripKm).toFixed(1)} km`;
       document.getElementById('maxSpeedVal').textContent = `${latestGps.maxKmh} km/h`;
-      if (!isSweeping) {
-        renderSpeedDial(latestGps.kmh);
+      if (!isSweeping) renderSpeedDial(latestGps.kmh);
+      if (typeof lat === 'number' && typeof lng === 'number') {
+        window.updateMapPos(lat, lng);
       }
     };
 
-    // Animação de varredura (Sweep 0 -> 240 -> 0) ao abrir o painel
     function runStartupSweep() {
       isSweeping = true;
       const startTime = performance.now();
-      const upDur = 680;
-      const downDur = 760;
-
+      const upDur = 680, downDur = 760;
       function step(now) {
         const elapsed = now - startTime;
         if (elapsed < upDur) {
-          const t = elapsed / upDur;
-          const eased = 1 - Math.pow(1 - t, 3);
+          const eased = 1 - Math.pow(1 - elapsed / upDur, 3);
           renderSpeedDial(eased * 240);
           requestAnimationFrame(step);
         } else if (elapsed < upDur + downDur) {
-          const t = (elapsed - upDur) / downDur;
-          const eased = 1 - Math.pow(1 - t, 3);
+          const eased = 1 - Math.pow(1 - (elapsed - upDur) / downDur, 3);
           renderSpeedDial((1 - eased) * 240);
           requestAnimationFrame(step);
         } else {
@@ -1484,19 +1407,13 @@
     }
     setTimeout(runStartupSweep, 180);
 
-    // Toque no velocímetro alterna RPM / Trip; segurar zera Trip
-    let showingTrip = false;
-    let speedoPressTimer = null;
-    let speedoLongPressed = false;
+    let showingTrip = false, speedoPressTimer = null, speedoLongPressed = false;
     const speedoBox = document.getElementById('speedoBox');
-
     speedoBox.addEventListener('pointerdown', () => {
       speedoLongPressed = false;
       speedoPressTimer = setTimeout(() => {
         speedoLongPressed = true;
-        if (window.AndroidBridge && window.AndroidBridge.resetTrip) {
-          window.AndroidBridge.resetTrip();
-        }
+        if (window.AndroidBridge && window.AndroidBridge.resetTrip) window.AndroidBridge.resetTrip();
       }, 750);
     });
     speedoBox.addEventListener('pointerup', () => {
@@ -1511,30 +1428,24 @@
 
     // ================= PERSONALIZAR: CARRO, PINCAS, NEON E FAROIS LED =================
     const NEON_THEMES = {
-      azul:     { neon: '#00b7ff', bright: '#38e8ff', dark: '#0369a1', glow: 'rgba(0, 183, 255, 0.7)',   bgFilter: 'none' },
-      vermelho: { neon: '#ff2a4b', bright: '#ff6b81', dark: '#9f1239', glow: 'rgba(255, 42, 75, 0.72)',  bgFilter: 'hue-rotate(150deg) saturate(1.25)' },
-      verde:    { neon: '#22c55e', bright: '#4ade80', dark: '#15803d', glow: 'rgba(34, 197, 94, 0.7)',   bgFilter: 'hue-rotate(-78deg) saturate(1.15)' },
-      roxo:     { neon: '#a855f7', bright: '#d8b4fe', dark: '#6b21a8', glow: 'rgba(168, 85, 247, 0.72)', bgFilter: 'hue-rotate(68deg) saturate(1.2)' },
-      branco:   { neon: '#cbd5e1', bright: '#f8fafc', dark: '#64748b', glow: 'rgba(226, 244, 255, 0.65)',bgFilter: 'saturate(0.12) brightness(1.08)' }
+      azul:     { neon: '#00b7ff', bright: '#38e8ff', dark: '#0369a1', glow: 'rgba(0, 183, 255, 0.72)',   bgFilter: 'none' },
+      vermelho: { neon: '#ff2a4b', bright: '#ff6b81', dark: '#9f1239', glow: 'rgba(255, 42, 75, 0.74)',   bgFilter: 'hue-rotate(150deg) saturate(1.25)' },
+      verde:    { neon: '#22c55e', bright: '#4ade80', dark: '#15803d', glow: 'rgba(34, 197, 94, 0.72)',   bgFilter: 'hue-rotate(-78deg) saturate(1.15)' },
+      roxo:     { neon: '#a855f7', bright: '#d8b4fe', dark: '#6b21a8', glow: 'rgba(168, 85, 247, 0.74)',  bgFilter: 'hue-rotate(68deg) saturate(1.2)' },
+      branco:   { neon: '#cbd5e1', bright: '#f8fafc', dark: '#64748b', glow: 'rgba(226, 244, 255, 0.68)', bgFilter: 'saturate(0.12) brightness(1.08)' }
     };
 
     let currentCar = localStorage.getItem('i30_car_color') || 'preto';
     let currentCaliper = localStorage.getItem('i30_caliper_color') || 'verde';
     let currentTheme = localStorage.getItem('i30_neon_theme') || 'azul';
-    // Faróis LED vêm LIGADOS por padrão (só ficam desligados se o usuário desligar)
     let headlightsOn = localStorage.getItem('i30_headlights') !== '0';
 
     function applyCarVisual() {
       const src = `img/car-${currentCar}-${currentCaliper}.png`;
       document.getElementById('carImg').src = src;
-      const refl = document.getElementById('carReflection');
-      if (refl) refl.src = src;
-      document.querySelectorAll('[data-car]').forEach(el => {
-        el.classList.toggle('active', el.dataset.car === currentCar);
-      });
-      document.querySelectorAll('[data-caliper]').forEach(el => {
-        el.classList.toggle('active', el.dataset.caliper === currentCaliper);
-      });
+      document.getElementById('carReflection').src = src;
+      document.querySelectorAll('[data-car]').forEach(el => el.classList.toggle('active', el.dataset.car === currentCar));
+      document.querySelectorAll('[data-caliper]').forEach(el => el.classList.toggle('active', el.dataset.caliper === currentCaliper));
     }
 
     function applyNeonTheme() {
@@ -1561,57 +1472,35 @@
       document.getElementById('rpmBar1').setAttribute('fill', t.bright);
       document.getElementById('rpmBar2').setAttribute('fill', t.bright);
       document.getElementById('maxSpeedVal').setAttribute('fill', t.bright);
-
-      document.querySelectorAll('[data-theme]').forEach(el => {
-        el.classList.toggle('active', el.dataset.theme === currentTheme);
-      });
+      document.querySelectorAll('[data-theme]').forEach(el => el.classList.toggle('active', el.dataset.theme === currentTheme));
     }
 
     function applyHeadlights() {
       document.getElementById('carBox').classList.toggle('lights-on', headlightsOn);
-      const btn = document.getElementById('lightsToggleBtn');
-      btn.classList.toggle('on', headlightsOn);
+      document.getElementById('lightsToggleBtn').classList.toggle('on', headlightsOn);
       document.getElementById('lightsStatus').textContent = headlightsOn ? 'ON' : 'OFF';
     }
 
-    function setCarColor(color) {
-      currentCar = color;
-      localStorage.setItem('i30_car_color', color);
-      applyCarVisual();
-    }
-    function setCaliper(caliper) {
-      currentCaliper = caliper;
-      localStorage.setItem('i30_caliper_color', caliper);
-      applyCarVisual();
-    }
-    function setNeonTheme(theme) {
-      currentTheme = theme;
-      localStorage.setItem('i30_neon_theme', theme);
-      applyNeonTheme();
-    }
+    function setCarColor(c) { currentCar = c; localStorage.setItem('i30_car_color', c); applyCarVisual(); }
+    function setCaliper(c) { currentCaliper = c; localStorage.setItem('i30_caliper_color', c); applyCarVisual(); }
+    function setNeonTheme(t) { currentTheme = t; localStorage.setItem('i30_neon_theme', t); applyNeonTheme(); }
     function toggleHeadlights(e) {
       if (e) e.stopPropagation();
       headlightsOn = !headlightsOn;
       localStorage.setItem('i30_headlights', headlightsOn ? '1' : '0');
-      // Efeito de ignição dos faróis LED ao ligar o painel
-    if (headlightsOn) {
-      document.getElementById('carBox').classList.remove('lights-on');
-      setTimeout(() => applyHeadlights(), 350);
-    } else {
       applyHeadlights();
     }
-    }
-    function togglePanel(e) {
-      if (e) e.stopPropagation();
-      document.getElementById('customPanel').classList.toggle('open');
-    }
-    function closePanel() {
-      document.getElementById('customPanel').classList.remove('open');
-    }
+    function togglePanel(e) { if (e) e.stopPropagation(); document.getElementById('customPanel').classList.toggle('open'); }
+    function closePanel() { document.getElementById('customPanel').classList.remove('open'); }
 
     applyCarVisual();
     applyNeonTheme();
-    applyHeadlights();
+    if (headlightsOn) {
+      document.getElementById('carBox').classList.remove('lights-on');
+      setTimeout(() => applyHeadlights(), 320);
+    } else {
+      applyHeadlights();
+    }
 
     // ================= PLAYER DE MIDIA REAL =================
     let mediaNeedsPerm = false;
@@ -1640,13 +1529,10 @@
         }
 
         card.classList.toggle('playing', !!info.isPlaying);
-
         const icon = document.getElementById('playPauseIcon');
-        if (info.isPlaying) {
-          icon.innerHTML = '<rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>';
-        } else {
-          icon.innerHTML = '<polygon points="6 4 20 12 6 20 6 4"/>';
-        }
+        icon.innerHTML = info.isPlaying
+          ? '<rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>'
+          : '<polygon points="6 4 20 12 6 20 6 4"/>';
       } catch (_e) {}
     };
 
@@ -1658,9 +1544,9 @@
       }
     }
 
-    // ================= DOCK EDITAVEL (TOQUE LONGO) + LISTA DE APPS =================
+    // ================= DOCK EM CARROSSEL HORIZONTAL (PAGINA 1 = FAVORITOS, PAGINAS 2+ = TODOS OS APPS) =================
     const DEFAULT_DOCK = [
-      { label: 'Waze', pkg: 'com.waze', svg: '<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#33ccff"/><path d="M48 33c0-9-7.5-15-16.5-15S15 24 15 33c0 4 1.5 7 3.5 9.2-1 1.5-2.6 2.5-4.5 2.8 1.5 2.8 5 4.2 9 4.2h16c5.8 0 9-4.5 9-16.2z" fill="#fff" stroke="#1e293b" stroke-width="2.5"/><circle cx="27" cy="30" r="2.3" fill="#1e293b"/><circle cx="38" cy="30" r="2.3" fill="#1e293b"/><path d="M27 36c2 2.4 7.5 2.4 9.5 0" fill="none" stroke="#1e293b" stroke-width="2.3" stroke-linecap="round"/><circle cx="24" cy="49" r="3.6" fill="#1e293b"/><circle cx="39" cy="49" r="3.6" fill="#1e293b"/></svg>' },
+      { label: 'Waze', pkg: 'com.waze', isMapTrigger: true, svg: '<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#33ccff"/><path d="M48 33c0-9-7.5-15-16.5-15S15 24 15 33c0 4 1.5 7 3.5 9.2-1 1.5-2.6 2.5-4.5 2.8 1.5 2.8 5 4.2 9 4.2h16c5.8 0 9-4.5 9-16.2z" fill="#fff" stroke="#1e293b" stroke-width="2.5"/><circle cx="27" cy="30" r="2.3" fill="#1e293b"/><circle cx="38" cy="30" r="2.3" fill="#1e293b"/><path d="M27 36c2 2.4 7.5 2.4 9.5 0" fill="none" stroke="#1e293b" stroke-width="2.3" stroke-linecap="round"/><circle cx="24" cy="49" r="3.6" fill="#1e293b"/><circle cx="39" cy="49" r="3.6" fill="#1e293b"/></svg>' },
       { label: 'YouTube', pkg: 'com.google.android.youtube', svg: '<svg viewBox="0 0 64 64"><rect x="4" y="12" width="56" height="40" rx="12" fill="#ff0000"/><polygon points="26,22 44,32 26,42" fill="#ffffff"/></svg>' },
       { label: 'Spotify', pkg: 'com.spotify.music', svg: '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#1db954"/><path d="M18 25c9-2.8 21-2.2 29 2.2" fill="none" stroke="#081c0f" stroke-width="4.2" stroke-linecap="round"/><path d="M20 33.5c7.5-2.2 17.5-1.6 24.2 2" fill="none" stroke="#081c0f" stroke-width="3.6" stroke-linecap="round"/><path d="M22.5 41.5c6-1.6 13.8-1.2 19.2 1.6" fill="none" stroke="#081c0f" stroke-width="3" stroke-linecap="round"/></svg>' },
       { label: 'Netflix', pkg: 'com.netflix.mediaclient', svg: '<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#0b0b0b"/><path d="M20 12h7.5v40H20z" fill="#b91c1c"/><path d="M36.5 12H44v40h-7.5z" fill="#b91c1c"/><polygon points="20,12 27.5,12 44,52 36.5,52" fill="#e50914"/></svg>' },
@@ -1671,69 +1557,135 @@
     ];
 
     let customDock = {};
-    try {
-      customDock = JSON.parse(localStorage.getItem('i30_custom_dock') || '{}');
-    } catch (_e) { customDock = {}; }
+    try { customDock = JSON.parse(localStorage.getItem('i30_custom_dock') || '{}'); } catch (_e) { customDock = {}; }
 
     let installedAppsCache = [];
     let editingSlot = -1;
+    let dockTotalPages = 1;
+    let currentDockPage = 0;
 
-    function renderDock() {
-      const container = document.getElementById('dockContainer');
-      container.innerHTML = '';
+    function buildDockButton(item, defSvg, slotIdxForEdit) {
+      const btn = document.createElement('button');
+      btn.className = 'app-btn';
 
+      const iconDiv = document.createElement('div');
+      iconDiv.className = 'app-icon';
+      if (item.icon) {
+        const img = document.createElement('img');
+        img.src = `data:image/png;base64,${item.icon}`;
+        img.alt = item.label;
+        iconDiv.appendChild(img);
+      } else if (defSvg) {
+        iconDiv.innerHTML = defSvg;
+      }
+
+      const lbl = document.createElement('span');
+      lbl.className = 'app-label';
+      lbl.textContent = item.label;
+      btn.appendChild(iconDiv);
+      btn.appendChild(lbl);
+
+      let pressTimer = null, wasLong = false, startX = 0, moved = false;
+      btn.addEventListener('pointerdown', (e) => {
+        wasLong = false;
+        moved = false;
+        startX = e.clientX;
+        if (slotIdxForEdit >= 0) {
+          pressTimer = setTimeout(() => {
+            if (!moved) {
+              wasLong = true;
+              openPickerForSlot(slotIdxForEdit);
+            }
+          }, 620);
+        }
+      });
+      btn.addEventListener('pointermove', (e) => {
+        if (Math.abs(e.clientX - startX) > 12) {
+          moved = true;
+          clearTimeout(pressTimer);
+        }
+      });
+      btn.addEventListener('pointerup', () => {
+        clearTimeout(pressTimer);
+        if (!wasLong && !moved) {
+          // Se clicar em Waze/Maps, abre o Mini-Mapa no lugar do Player sem sair do tema!
+          const pkgLower = (item.pkg || '').toLowerCase();
+          if (item.isMapTrigger || pkgLower === 'com.waze' || pkgLower === 'com.google.android.apps.maps') {
+            showMiniMap();
+          } else {
+            launch(item.pkg);
+          }
+        }
+      });
+      btn.addEventListener('pointercancel', () => clearTimeout(pressTimer));
+      return btn;
+    }
+
+    function renderDockCarousel() {
+      const carousel = document.getElementById('dockCarousel');
+      const dotsEl = document.getElementById('dockDots');
+      carousel.innerHTML = '';
+
+      // Página 1: os 8 atalhos principais (editáveis com toque longo)
+      const slide1 = document.createElement('div');
+      slide1.className = 'dock-slide';
       DEFAULT_DOCK.forEach((def, idx) => {
         const saved = customDock[idx];
         const item = saved || def;
-
-        const btn = document.createElement('button');
-        btn.className = 'app-btn';
-
-        const iconDiv = document.createElement('div');
-        iconDiv.className = 'app-icon';
-        if (saved && saved.icon) {
-          const img = document.createElement('img');
-          img.src = `data:image/png;base64,${saved.icon}`;
-          img.alt = item.label;
-          iconDiv.appendChild(img);
-        } else {
-          iconDiv.innerHTML = def.svg;
-        }
-
-        const lbl = document.createElement('span');
-        lbl.className = 'app-label';
-        lbl.textContent = item.label;
-
-        btn.appendChild(iconDiv);
-        btn.appendChild(lbl);
-
-        // Toque curto abre o app · Toque longo (600ms) edita o atalho
-        let pressTimer = null;
-        let wasLong = false;
-        btn.addEventListener('pointerdown', () => {
-          wasLong = false;
-          pressTimer = setTimeout(() => {
-            wasLong = true;
-            openPickerForSlot(idx);
-          }, 600);
-        });
-        btn.addEventListener('pointerup', () => {
-          clearTimeout(pressTimer);
-          if (!wasLong) launch(item.pkg);
-        });
-        btn.addEventListener('pointercancel', () => clearTimeout(pressTimer));
-        btn.addEventListener('pointerleave', () => clearTimeout(pressTimer));
-
-        container.appendChild(btn);
+        slide1.appendChild(buildDockButton(item, saved ? null : def.svg, idx));
       });
+      carousel.appendChild(slide1);
+
+      // Páginas 2+: todos os outros aplicativos da multimídia em blocos de 8
+      const perPage = 8;
+      for (let i = 0; i < installedAppsCache.length; i += perPage) {
+        const chunk = installedAppsCache.slice(i, i + perPage);
+        const slide = document.createElement('div');
+        slide.className = 'dock-slide';
+        chunk.forEach(app => {
+          slide.appendChild(buildDockButton(app, null, -1));
+        });
+        carousel.appendChild(slide);
+      }
+
+      dockTotalPages = carousel.children.length;
+      dotsEl.innerHTML = '';
+      for (let p = 0; p < dockTotalPages; p++) {
+        const d = document.createElement('div');
+        d.className = 'dock-dot' + (p === currentDockPage ? ' active' : '');
+        dotsEl.appendChild(d);
+      }
     }
-    renderDock();
+
+    const dockCarouselEl = document.getElementById('dockCarousel');
+    dockCarouselEl.addEventListener('scroll', () => {
+      if (!dockCarouselEl.clientWidth) return;
+      const idx = Math.round(dockCarouselEl.scrollLeft / dockCarouselEl.clientWidth);
+      if (idx !== currentDockPage) {
+        currentDockPage = idx;
+        document.querySelectorAll('.dock-dot').forEach((d, i) => d.classList.toggle('active', i === idx));
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      dockCarouselEl.scrollTo({ left: currentDockPage * dockCarouselEl.clientWidth, behavior: 'auto' });
+      if (leafletMap) setTimeout(() => leafletMap.invalidateSize(), 100);
+    });
+
+    renderDockCarousel();
+
+    window.renderInstalledApps = function (jsonString) {
+      try {
+        installedAppsCache = JSON.parse(jsonString) || [];
+        renderDockCarousel();
+      } catch (_e) {}
+    };
 
     function openPickerForSlot(slotIdx) {
       editingSlot = slotIdx;
       const grid = document.getElementById('pickerGrid');
       if (!installedAppsCache.length) {
-        grid.innerHTML = '<div class="apps-loading">Carregando apps instalados...</div>';
+        grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:#94a3b8;padding:24px;">Carregando apps...</div>';
       } else {
         grid.innerHTML = '';
         installedAppsCache.forEach(app => {
@@ -1742,7 +1694,7 @@
           b.onclick = () => {
             customDock[editingSlot] = { label: app.label, pkg: app.pkg, icon: app.icon };
             localStorage.setItem('i30_custom_dock', JSON.stringify(customDock));
-            renderDock();
+            renderDockCarousel();
             closePicker();
           };
           const img = document.createElement('img');
@@ -1761,7 +1713,7 @@
       if (editingSlot >= 0) {
         delete customDock[editingSlot];
         localStorage.setItem('i30_custom_dock', JSON.stringify(customDock));
-        renderDock();
+        renderDockCarousel();
         closePicker();
       }
     }
@@ -1771,57 +1723,11 @@
       editingSlot = -1;
     }
 
-    function refreshApps() {
-      if (window.AndroidBridge && window.AndroidBridge.reloadApps) {
-        document.getElementById('appsGrid').innerHTML = '<div class="apps-loading">Atualizando lista...</div>';
-        window.AndroidBridge.reloadApps();
-      }
-    }
-
-    window.renderInstalledApps = function (jsonString) {
-      const grid = document.getElementById('appsGrid');
-      try {
-        const apps = JSON.parse(jsonString);
-        installedAppsCache = apps || [];
-        if (!installedAppsCache.length) {
-          grid.innerHTML = '<div class="apps-loading">Nenhum aplicativo encontrado.</div>';
-          return;
-        }
-        grid.innerHTML = '';
-        installedAppsCache.forEach(app => {
-          const btn = document.createElement('button');
-          btn.className = 'drawer-item';
-          btn.onclick = () => launch(app.pkg);
-          const img = document.createElement('img');
-          img.src = app.icon ? `data:image/png;base64,${app.icon}` : '';
-          img.alt = app.label;
-          const lbl = document.createElement('span');
-          lbl.textContent = app.label;
-          btn.appendChild(img);
-          btn.appendChild(lbl);
-          grid.appendChild(btn);
-        });
-      } catch (e) {
-        grid.innerHTML = '<div class="apps-loading">Erro ao listar aplicativos.</div>';
-      }
-    };
-
     // ================= PONTE ANDROID =================
-    function launch(pkgs) {
-      if (window.AndroidBridge) window.AndroidBridge.launchApp(pkgs);
-    }
-    function media(action) {
-      if (window.AndroidBridge) window.AndroidBridge.mediaControl(action);
-    }
-    function openSettings() {
-      if (window.AndroidBridge) window.AndroidBridge.openSettings();
-    }
-    function exitLauncher() {
-      if (window.AndroidBridge && window.AndroidBridge.exitApp) {
-        window.AndroidBridge.exitApp();
-      }
-    }
-
+    function launch(pkgs) { if (window.AndroidBridge) window.AndroidBridge.launchApp(pkgs); }
+    function media(action) { if (window.AndroidBridge) window.AndroidBridge.mediaControl(action); }
+    function openSettings() { if (window.AndroidBridge) window.AndroidBridge.openSettings(); }
+    function exitLauncher() { if (window.AndroidBridge && window.AndroidBridge.exitApp) window.AndroidBridge.exitApp(); }
   </script>
 </body>
 </html>

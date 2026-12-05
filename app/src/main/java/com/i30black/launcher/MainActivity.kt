@@ -342,6 +342,17 @@ class MainActivity : Activity(), LocationListener {
             return
         }
         try {
+            val last = locationManager.getLastKnownLocation(LocationManager.GPS_PROVIDER)
+                ?: locationManager.getLastKnownLocation(LocationManager.NETWORK_PROVIDER)
+            if (last != null) {
+                val latStr = String.format(java.util.Locale.US, "%.6f", last.latitude)
+                val lngStr = String.format(java.util.Locale.US, "%.6f", last.longitude)
+                mainHandler.postDelayed({
+                    if (pageLoaded) {
+                        webView.evaluateJavascript("if (window.updateMapPos) window.updateMapPos($latStr, $lngStr);", null)
+                    }
+                }, 900L)
+            }
             locationManager.requestLocationUpdates(
                 LocationManager.GPS_PROVIDER,
                 400L,
@@ -382,8 +393,10 @@ class MainActivity : Activity(), LocationListener {
         }
 
         val tripKmStr = String.format(java.util.Locale.US, "%.1f", tripMeters / 1000.0)
+        val latStr = String.format(java.util.Locale.US, "%.6f", location.latitude)
+        val lngStr = String.format(java.util.Locale.US, "%.6f", location.longitude)
         runOnUiThread {
-            webView.evaluateJavascript("if (window.updateSpeed) window.updateSpeed($speedKmh, $maxSpeedKmh, $tripKmStr);", null)
+            webView.evaluateJavascript("if (window.updateSpeed) window.updateSpeed($speedKmh, $maxSpeedKmh, $tripKmStr, $latStr, $lngStr);", null)
         }
     }
 
