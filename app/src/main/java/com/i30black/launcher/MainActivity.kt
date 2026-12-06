@@ -31,6 +31,7 @@ import android.provider.Settings
 import android.util.Base64
 import android.view.KeyEvent
 import android.view.View
+import android.view.WindowManager
 import android.webkit.JavascriptInterface
 import android.webkit.WebSettings
 import android.webkit.WebView
@@ -46,6 +47,7 @@ class MainActivity : Activity(), LocationListener {
 
     private lateinit var webView: WebView
     private lateinit var locationManager: LocationManager
+    private lateinit var obd2Manager: Obd2Manager
     private val mainHandler = Handler(Looper.getMainLooper())
 
     // GPS Trip Computer
@@ -59,7 +61,6 @@ class MainActivity : Activity(), LocationListener {
     private var sessionsListener: MediaSessionManager.OnActiveSessionsChangedListener? = null
     private var pageLoaded = false
 
-    // Fallback track info received via BroadcastReceiver (works without Notification Access)
     private var bcTitle: String = ""
     private var bcArtist: String = ""
     private var bcIsPlaying: Boolean = false
@@ -89,13 +90,8 @@ class MainActivity : Activity(), LocationListener {
     }
 
     private val controllerCallback = object : MediaController.Callback() {
-        override fun onMetadataChanged(metadata: MediaMetadata?) {
-            pushMediaState()
-        }
-
-        override fun onPlaybackStateChanged(state: PlaybackState?) {
-            pushMediaState()
-        }
+        override fun onMetadataChanged(metadata: MediaMetadata?) { pushMediaState() }
+        override fun onPlaybackStateChanged(state: PlaybackState?) { pushMediaState() }
     }
 
     private val progressUpdater = object : Runnable {
@@ -107,18 +103,48 @@ class MainActivity : Activity(), LocationListener {
         }
     }
 
-    @SuppressLint("SetJavaScriptEnabled", "UnspecifiedRegisterReceiverFlag")
+    @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         hideSystemUI()
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+
+        obd2Manager = Obd2Manager(
+            context = this,
+            onStatus = { connected, msg ->
+                val payload = JSONObject.quote(msg)
+                runOnUiThread {
+                    if (pageLoaded) {
+                        webView.evaluateJavascript("if (window.onObdStatus) window.onObdStatus($connected, $payload);", null)
+                    }
+                }
+            },
+            onData = { jsonStr ->
+                val payload = JSONObject.quote(jsonStr)
+                runOnUiThread {
+                    if (pageLoaded) {
+                        webView.evaluateJavascript("if (window.onObdData) window.onObdData($payload);", null)
+                    }
+                }
+            },
+            onDtcResult = { codesJson, msg ->
+                val pCodes = JSONObject.quote(codesJson)
+                val pMsg = JSONObject.quote(msg)
+                runOnUiThread {
+                    if (pageLoaded) {
+                        webView.evaluateJavascript("if (window.onObdDtc) window.onObdDtc($pCodes, $pMsg);", null)
+                    }
+                }
+            }
+        )
 
         webView = WebView(this).apply {
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
             settings.allowFileAccess = true
             settings.cacheMode = WebSettings.LOAD_DEFAULT
-            settings.userAgentString = "I30BlackLauncher/10.0 (Linux; Android) AppleWebKit/537.36"
+            settings.userAgentString = "AngeloI30Monster/11.0 (Linux; Android) AppleWebKit/537.36"
             webViewClient = object : WebViewClient() {
                 override fun onPageFinished(view: WebView?, url: String?) {
                     super.onPageFinished(view, url)
@@ -166,21 +192,17 @@ class MainActivity : Activity(), LocationListener {
     override fun onResume() {
         super.onResume()
         hideSystemUI()
-        if (pageLoaded) {
-            setupMediaSession()
-        }
+        if (pageLoaded) setupMediaSession()
     }
 
     override fun onDestroy() {
         super.onDestroy()
         mainHandler.removeCallbacks(progressUpdater)
+        obd2Manager.disconnect()
         try { unregisterReceiver(mediaBroadcastReceiver) } catch (_: Exception) {}
         detachMediaController()
         sessionsListener?.let {
-            try {
-                mediaSessionManager?.removeOnActiveSessionsChangedListener(it)
-            } catch (_: Exception) {
-            }
+            try { mediaSessionManager?.removeOnActiveSessionsChangedListener(it) } catch (_: Exception) {}
         }
     }
 
@@ -207,10 +229,7 @@ class MainActivity : Activity(), LocationListener {
     }
 
     private fun detachMediaController() {
-        try {
-            activeController?.unregisterCallback(controllerCallback)
-        } catch (_: Exception) {
-        }
+        try { activeController?.unregisterCallback(controllerCallback) } catch (_: Exception) {}
         activeController = null
     }
 
@@ -231,8 +250,6 @@ class MainActivity : Activity(), LocationListener {
             sessionsListener = listener
             msm.addOnActiveSessionsChangedListener(listener, component, mainHandler)
             selectActiveController(msm.getActiveSessions(component))
-        } catch (_: SecurityException) {
-            pushMediaState()
         } catch (_: Exception) {
             pushMediaState()
         }
@@ -248,10 +265,7 @@ class MainActivity : Activity(), LocationListener {
             it.playbackState?.state == PlaybackState.STATE_PLAYING
         } ?: controllers.first()
         activeController = playing
-        try {
-            playing.registerCallback(controllerCallback, mainHandler)
-        } catch (_: Exception) {
-        }
+        try { playing.registerCallback(controllerCallback, mainHandler) } catch (_: Exception) {}
         pushMediaState()
     }
 
@@ -298,8 +312,7 @@ class MainActivity : Activity(), LocationListener {
                         contentResolver.openInputStream(Uri.parse(artUriStr))?.use { stream ->
                             artBmp = BitmapFactory.decodeStream(stream)
                         }
-                    } catch (_: Exception) {
-                    }
+                    } catch (_: Exception) {}
                 }
             }
             if (artBmp != null) {
@@ -354,50 +367,47 @@ class MainActivity : Activity(), LocationListener {
                     }
                 }, 900L)
             }
-            locationManager.requestLocationUpdates(
-                LocationManager.GPS_PROVIDER,
-                400L,
-                0f,
-                this
-            )
-        } catch (_: Exception) {
-        }
+            locationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 400L, 0f, this)
+        } catch (_: Exception) {}
     }
 
-    override fun onRequestPermissionsResult(
-        requestCode: Int,
-        permissions: Array<out String>,
-        grantResults: IntArray
-    ) {
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == 1001 && grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
             initGps()
+        } else if (requestCode == 1002 && grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+            obd2Manager.connect()
         }
     }
 
     override fun onLocationChanged(location: Location) {
         val rawKmh = (location.speed * 3.6f).roundToInt().coerceIn(0, 240)
-        // Filtro anti-ruído GPS: parado não fica pulando entre 0, 1 e 3 km/h
         val speedKmh = if (rawKmh < 3 || location.accuracy > 35f) 0 else rawKmh
 
         if (speedKmh > maxSpeedKmh) maxSpeedKmh = speedKmh
 
         val prev = lastValidLocation
+        var deltaKm = 0.0
         if (prev != null && location.accuracy < 35f && speedKmh >= 3) {
             val delta = prev.distanceTo(location)
             if (delta in 2f..500f) {
                 tripMeters += delta
+                deltaKm = delta / 1000.0
             }
         }
         if (location.accuracy < 35f) {
             lastValidLocation = location
         }
 
-        val tripKmStr = String.format(java.util.Locale.US, "%.1f", tripMeters / 1000.0)
+        val tripKmStr = String.format(java.util.Locale.US, "%.2f", tripMeters / 1000.0)
+        val deltaKmStr = String.format(java.util.Locale.US, "%.5f", deltaKm)
         val latStr = String.format(java.util.Locale.US, "%.6f", location.latitude)
         val lngStr = String.format(java.util.Locale.US, "%.6f", location.longitude)
         runOnUiThread {
-            webView.evaluateJavascript("if (window.updateSpeed) window.updateSpeed($speedKmh, $maxSpeedKmh, $tripKmStr, $latStr, $lngStr);", null)
+            webView.evaluateJavascript(
+                "if (window.updateGps) window.updateGps($speedKmh, $maxSpeedKmh, $tripKmStr, $deltaKmStr, $latStr, $lngStr);",
+                null
+            )
         }
     }
 
@@ -444,14 +454,9 @@ class MainActivity : Activity(), LocationListener {
                     val pkg = ri.activityInfo.packageName ?: continue
                     if (pkg == packageName || !seen.add(pkg)) continue
                     val label = ri.loadLabel(pm)?.toString()?.trim() ?: pkg
-                    val iconB64 = try {
-                        drawableToBase64(ri.loadIcon(pm))
-                    } catch (_: Exception) {
-                        ""
-                    }
+                    val iconB64 = try { drawableToBase64(ri.loadIcon(pm)) } catch (_: Exception) { "" }
                     list.add(Triple(label, pkg, iconB64))
                 }
-
                 list.sortBy { it.first.lowercase() }
 
                 val jsonArr = JSONArray()
@@ -467,8 +472,7 @@ class MainActivity : Activity(), LocationListener {
                 runOnUiThread {
                     webView.evaluateJavascript("if (window.renderInstalledApps) window.renderInstalledApps($payload);", null)
                 }
-            } catch (_: Exception) {
-            }
+            } catch (_: Exception) {}
         }
     }
 
@@ -486,7 +490,7 @@ class MainActivity : Activity(), LocationListener {
                 }
             }
             runOnUiThread {
-                Toast.makeText(context, "App nao instalado nesta multimidia", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, "App não instalado nesta multimídia", Toast.LENGTH_SHORT).show()
             }
         }
 
@@ -497,18 +501,14 @@ class MainActivity : Activity(), LocationListener {
                 try {
                     when (action) {
                         "play_pause" -> {
-                            if (ctrl.playbackState?.state == PlaybackState.STATE_PLAYING) {
-                                ctrl.transportControls.pause()
-                            } else {
-                                ctrl.transportControls.play()
-                            }
+                            if (ctrl.playbackState?.state == PlaybackState.STATE_PLAYING) ctrl.transportControls.pause()
+                            else ctrl.transportControls.play()
                         }
                         "next" -> ctrl.transportControls.skipToNext()
                         "prev" -> ctrl.transportControls.skipToPrevious()
                     }
                     return
-                } catch (_: Exception) {
-                }
+                } catch (_: Exception) {}
             }
             val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
             val keyCode = when (action) {
@@ -524,19 +524,49 @@ class MainActivity : Activity(), LocationListener {
         @JavascriptInterface
         fun openNotificationAccess() {
             runOnUiThread {
-                Toast.makeText(
-                    context,
-                    "Ative 'i30 Black Midia' em Acesso a Notificacoes para mostrar capas",
-                    Toast.LENGTH_LONG
-                ).show()
+                Toast.makeText(context, "Ative 'Angelo i30 Monster Midia' em Acesso a Notificações", Toast.LENGTH_LONG).show()
             }
             try {
                 val intent = Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).apply {
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 }
                 context.startActivity(intent)
-            } catch (_: Exception) {
-                openSettings()
+            } catch (_: Exception) { openSettings() }
+        }
+
+        @JavascriptInterface
+        fun connectObd2() {
+            runOnUiThread {
+                if (Build.VERSION.SDK_INT >= 31 &&
+                    checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED
+                ) {
+                    requestPermissions(arrayOf(Manifest.permission.BLUETOOTH_CONNECT), 1002)
+                } else {
+                    obd2Manager.connect()
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun disconnectObd2() {
+            obd2Manager.disconnect()
+        }
+
+        @JavascriptInterface
+        fun readObd2Dtc() {
+            obd2Manager.readDtcs()
+        }
+
+        @JavascriptInterface
+        fun clearObd2Dtc() {
+            obd2Manager.clearDtcs()
+        }
+
+        @JavascriptInterface
+        fun setKeepScreenOn(enabled: Boolean) {
+            runOnUiThread {
+                if (enabled) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
             }
         }
 
@@ -546,8 +576,7 @@ class MainActivity : Activity(), LocationListener {
             maxSpeedKmh = 0
             lastValidLocation = null
             runOnUiThread {
-                webView.evaluateJavascript("if (window.updateSpeed) window.updateSpeed(0, 0, 0.0);", null)
-                Toast.makeText(context, "Trip e Vel. Maxima zerados", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, "Viagem zerada", Toast.LENGTH_SHORT).show()
             }
         }
 

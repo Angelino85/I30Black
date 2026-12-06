@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>i30 Black Launcher v9</title>
+  <title>Angelo i30 Monster</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
     * {
@@ -31,7 +31,7 @@
       font-family: 'Segoe UI', Roboto, Arial, sans-serif;
     }
 
-    /* ================= FUNDO NEON COM PULSO ELETRICO ================= */
+    /* ================= FUNDO NEON PULSANTE ================= */
     .bg-layer {
       position: fixed;
       inset: 0;
@@ -78,7 +78,7 @@
       opacity: 0;
       pointer-events: none;
       z-index: 200;
-      transition: opacity 0.25s ease;
+      transition: opacity 0.2s ease;
     }
 
     .app-shell {
@@ -91,23 +91,70 @@
       overflow: hidden;
     }
 
-    /* ================= BARRA SUPERIOR FIXA ================= */
+    /* ================= BARRA SUPERIOR FIXA (COM LOGO ANGELO i30 MONSTER) ================= */
     .topbar {
       flex: 0 0 auto;
-      height: clamp(38px, 5.2vh, 52px);
+      height: clamp(42px, 5.6vh, 56px);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 clamp(10px, 2.2vw, 20px);
-      background: linear-gradient(180deg, rgba(0, 5, 16, 0.92) 0%, rgba(0, 6, 20, 0.65) 100%);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-      z-index: 60;
+      padding: 0 clamp(8px, 1.8vw, 18px);
+      background: linear-gradient(180deg, rgba(2, 8, 24, 0.96) 0%, rgba(4, 16, 44, 0.84) 100%);
+      border-bottom: 1.5px solid rgba(56, 232, 255, 0.28);
+      box-shadow: 0 2px 14px rgba(0, 0, 0, 0.65);
+      z-index: 80;
+      gap: 6px;
     }
 
     .top-left, .top-right {
       display: flex;
       align-items: center;
-      gap: clamp(9px, 2vw, 18px);
+      gap: clamp(6px, 1.4vw, 14px);
+      flex-shrink: 0;
+    }
+
+    /* Logo central estilo "i30 Maikão Edition" -> "Angelo i30 Monster" */
+    .top-brand {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(5px, 1vw, 10px);
+      cursor: pointer;
+      min-width: 0;
+      padding: 2px 6px;
+      border-radius: 10px;
+    }
+    .top-brand-text {
+      font-size: clamp(13px, 2.3vw, 24px);
+      font-weight: 900;
+      font-style: italic;
+      letter-spacing: 0.4px;
+      white-space: nowrap;
+      line-height: 1;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+    }
+    .brand-angelo {
+      background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 55%, #94a3b8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .brand-i30 {
+      background: linear-gradient(180deg, #ffffff 0%, #7dd3fc 65%, #38bdf8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin: 0 3px;
+    }
+    .brand-monster {
+      background: linear-gradient(180deg, #ffb347 0%, #ff6a00 45%, #ef233c 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 8px rgba(255, 94, 0, 0.55));
+    }
+    .top-hyundai-svg {
+      width: clamp(26px, 4.2vw, 44px);
+      height: auto;
+      flex-shrink: 0;
+      filter: drop-shadow(0 0 6px var(--neon-glow));
     }
 
     .nav-btn {
@@ -117,54 +164,83 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      width: clamp(24px, 3.3vh, 32px);
-      height: clamp(24px, 3.3vh, 32px);
+      width: clamp(24px, 3.2vh, 32px);
+      height: clamp(24px, 3.2vh, 32px);
       cursor: pointer;
       opacity: 0.92;
-      transition: transform 0.12s ease, opacity 0.12s ease, color 0.2s ease;
+      transition: transform 0.12s ease, color 0.2s ease;
     }
-    .nav-btn:active { transform: scale(0.86); opacity: 1; }
+    .nav-btn:active { transform: scale(0.86); }
     .nav-btn svg { width: 100%; height: 100%; }
 
-    .nav-btn.night-active {
-      color: #fde047;
-      filter: drop-shadow(0 0 6px rgba(253, 224, 71, 0.7));
-    }
-
+    .nav-btn.night-active { color: #fde047; filter: drop-shadow(0 0 6px rgba(253, 224, 71, 0.7)); }
+    .nav-btn.obd-on { color: #4ade80; filter: drop-shadow(0 0 8px rgba(74, 222, 128, 0.8)); }
     .nav-btn.exit-btn {
       color: #fca5a5;
-      background: rgba(239, 68, 68, 0.16);
+      background: rgba(239, 68, 68, 0.18);
       border: 1px solid rgba(248, 113, 113, 0.55);
       border-radius: 8px;
       padding: 4px;
-      width: clamp(28px, 3.7vh, 36px);
-      height: clamp(28px, 3.7vh, 36px);
+      width: clamp(26px, 3.5vh, 34px);
+      height: clamp(26px, 3.5vh, 34px);
     }
-    .nav-btn.exit-btn:active { background: rgba(239, 68, 68, 0.35); }
 
-    .datetime {
-      display: flex;
-      align-items: baseline;
-      gap: 8px;
+    .time-text {
+      font-size: clamp(13px, 2vw, 19px);
+      color: #ffffff;
+      font-weight: 700;
       white-space: nowrap;
-      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
     }
-    .date-text { font-size: clamp(11px, 1.7vw, 16px); color: #cbd5e1; font-weight: 500; }
-    .time-text { font-size: clamp(15px, 2.3vw, 22px); color: #ffffff; font-weight: 700; }
 
-    /* ================= CONTEUDO PRINCIPAL (SEMPRE NO TEMA) ================= */
-    .home-page {
+    /* ================= CORPO PRINCIPAL (ALTERNA VIEWS MANTENDO TOPBAR FIXA) ================= */
+    .app-body {
       flex: 1 1 0;
       min-height: 0;
       width: 100%;
-      display: flex;
-      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .view-screen {
+      display: none;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+    .view-screen.active { display: flex; flex-direction: column; }
+
+    /* Alerta visual de excesso de velocidade */
+    .speed-alert-banner {
+      position: absolute;
+      top: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 95;
+      background: rgba(220, 38, 38, 0.94);
+      border: 2px solid #fecaca;
+      box-shadow: 0 0 24px rgba(239, 68, 68, 0.9);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: clamp(12px, 1.8vw, 16px);
+      padding: 6px 16px;
+      border-radius: 999px;
+      display: none;
+      animation: alertBlink 0.7s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+    .speed-alert-banner.show { display: block; }
+    @keyframes alertBlink {
+      0% { opacity: 0.72; transform: translateX(-50%) scale(0.98); }
+      100% { opacity: 1; transform: translateX(-50%) scale(1.04); }
+    }
+
+    /* ================= VIEW 1: HOME ================= */
+    .home-view {
       justify-content: space-between;
       padding: clamp(4px, 0.8vh, 10px) clamp(10px, 2vw, 20px) clamp(6px, 1.2vh, 14px);
       gap: clamp(4px, 0.9vh, 10px);
     }
 
-    /* ================= HERO: LOGO + CARRO + REFLEXO NEON + PERSONALIZAR ================= */
     .hero {
       position: relative;
       flex: 1.05 1 0;
@@ -179,7 +255,7 @@
       position: absolute;
       top: clamp(0px, 0.4vh, 6px);
       left: clamp(4px, 1.4vw, 18px);
-      width: clamp(92px, 21vw, 168px);
+      width: clamp(82px, 19vw, 152px);
       z-index: 10;
       pointer-events: none;
       filter: drop-shadow(0 0 14px var(--neon-glow));
@@ -191,7 +267,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: clamp(10px, 2vh, 22px) clamp(4px, 1.5vw, 14px) clamp(14px, 2.4vh, 26px);
+      padding: clamp(8px, 1.8vh, 20px) clamp(4px, 1.5vw, 14px) clamp(12px, 2.2vh, 24px);
     }
 
     .car-box {
@@ -204,7 +280,6 @@
       cursor: pointer;
     }
 
-    /* Brilho neon no piso na MESMA COR do tema (sem fundo cinza!) */
     .car-neon-underglow {
       position: absolute;
       bottom: -8%;
@@ -216,10 +291,9 @@
       mix-blend-mode: screen;
       pointer-events: none;
       z-index: 1;
-      opacity: 0.75;
+      opacity: 0.78;
     }
 
-    /* Reflexo na agua tingido com o brilho do fundo (sem mancha cinza) */
     .car-reflection {
       position: absolute;
       top: 86%;
@@ -243,7 +317,6 @@
       100% { transform: scaleY(-0.50) skewX(-0.5deg); opacity: 0.52; }
     }
 
-    /* Ondinhas de agua luminosas na cor do tema neon */
     .water-ripples {
       position: absolute;
       top: 88%;
@@ -252,13 +325,7 @@
       height: 36%;
       z-index: 2;
       pointer-events: none;
-      background: repeating-linear-gradient(
-        to bottom,
-        transparent 0px,
-        transparent 4px,
-        var(--neon-glow) 5px,
-        transparent 7px
-      );
+      background: repeating-linear-gradient(to bottom, transparent 0px, transparent 4px, var(--neon-glow) 5px, transparent 7px);
       mix-blend-mode: screen;
       -webkit-mask-image: radial-gradient(ellipse at 50% 18%, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0.25) 55%, rgba(0,0,0,0) 85%);
       mask-image: radial-gradient(ellipse at 50% 18%, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0.25) 55%, rgba(0,0,0,0) 85%);
@@ -277,9 +344,7 @@
       height: 100%;
       z-index: 3;
       display: block;
-      filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.75))
-              drop-shadow(0 0 14px var(--neon-glow));
-      transition: opacity 0.2s ease, filter 0.35s ease;
+      filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.75)) drop-shadow(0 0 14px var(--neon-glow));
     }
 
     .headlights-img {
@@ -295,18 +360,18 @@
     }
     .car-box.lights-on .headlights-img { opacity: 1; }
 
-    /* Botao Personalizar recolhivel */
+    /* Botão Personalizar recolhível */
     .custom-toggle {
       position: absolute;
       top: clamp(2px, 0.6vh, 8px);
       right: clamp(2px, 0.8vw, 10px);
       z-index: 35;
-      width: clamp(44px, 5.8vh, 60px);
-      height: clamp(44px, 5.8vh, 60px);
+      width: clamp(42px, 5.6vh, 58px);
+      height: clamp(42px, 5.6vh, 58px);
       border-radius: 50%;
       background: radial-gradient(circle at 35% 30%, var(--neon-glow), rgba(3, 18, 45, 0.92));
       border: 2px solid var(--neon-bright);
-      box-shadow: 0 0 18px var(--neon-glow), inset 0 0 10px var(--neon-glow);
+      box-shadow: 0 0 18px var(--neon-glow);
       color: #ffffff;
       display: flex;
       align-items: center;
@@ -318,7 +383,7 @@
 
     .custom-panel {
       position: absolute;
-      top: clamp(50px, 7vh, 72px);
+      top: clamp(48px, 6.8vh, 70px);
       right: clamp(2px, 0.8vw, 10px);
       z-index: 45;
       width: clamp(190px, 34vw, 238px);
@@ -373,13 +438,8 @@
       border-radius: 50%;
       border: 2px solid rgba(255, 255, 255, 0.45);
       cursor: pointer;
-      transition: transform 0.14s ease, box-shadow 0.14s ease;
     }
-    .swatch.active {
-      border-color: #ffffff;
-      transform: scale(1.16);
-      box-shadow: 0 0 12px var(--neon-bright);
-    }
+    .swatch.active { border-color: #ffffff; transform: scale(1.16); box-shadow: 0 0 12px var(--neon-bright); }
 
     .lights-toggle-btn {
       display: flex;
@@ -395,13 +455,9 @@
       font-weight: 600;
       cursor: pointer;
     }
-    .lights-toggle-btn.on {
-      background: rgba(56, 232, 255, 0.22);
-      border-color: var(--neon-bright);
-      color: #ffffff;
-    }
+    .lights-toggle-btn.on { background: rgba(56, 232, 255, 0.22); border-color: var(--neon-bright); }
 
-    /* ================= MIDDLE: VELOCIMETRO (ESQ) + CARD DINAMICO PLAYER/MAPA (DIR) ================= */
+    /* ================= MIDDLE HOME: VELOCIMETRO + PLAYER/MAPA ================= */
     .middle {
       flex: 1.0 1 0;
       min-height: 0;
@@ -415,31 +471,24 @@
 
     .speedo-box {
       flex: 0 0 auto;
-      width: min(49vw, 31.5vh);
-      height: min(49vw, 31.5vh);
+      width: min(49vw, 31vh);
+      height: min(49vw, 31vh);
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
     }
-    .speedo-svg {
-      width: 100%;
-      height: 100%;
-      display: block;
-      filter: drop-shadow(0 0 16px var(--neon-glow));
-    }
+    .speedo-svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 0 16px var(--neon-glow)); }
 
-    /* Container direito: alterna perfeitamente entre Player de Musica e Mini-Mapa GPS */
     .right-slot {
       flex: 1 1 0;
       min-width: 0;
-      height: min(44vw, 27.5vh);
+      height: min(44vw, 27vh);
       max-height: 100%;
       position: relative;
       display: flex;
     }
 
-    /* ----- CARD PLAYER DE MIDIA DINAMICO (1 PLAY CENTRAL) ----- */
     .media-card {
       position: relative;
       overflow: hidden;
@@ -470,19 +519,12 @@
       pointer-events: none;
     }
     .media-card.has-art .media-bg-blur { opacity: 0.85; }
-
     .media-header, .progress-wrap, .media-controls { position: relative; z-index: 1; }
 
-    .media-header {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-      cursor: pointer;
-    }
+    .media-header { display: flex; align-items: center; gap: 10px; min-width: 0; cursor: pointer; }
     .media-art {
-      width: clamp(46px, 6.6vh, 62px);
-      height: clamp(46px, 6.6vh, 62px);
+      width: clamp(44px, 6.2vh, 60px);
+      height: clamp(44px, 6.2vh, 60px);
       border-radius: 12px;
       background: rgba(255, 255, 255, 0.08);
       border: 1.5px solid var(--neon-bright);
@@ -494,16 +536,11 @@
       justify-content: center;
       color: var(--neon-bright);
     }
-    .media-card.playing .media-art { animation: artGlowPulse 2.4s ease-in-out infinite alternate; }
-    @keyframes artGlowPulse {
-      0%   { box-shadow: 0 4px 12px rgba(0,0,0,0.6), 0 0 10px var(--neon-glow); }
-      100% { box-shadow: 0 4px 16px rgba(0,0,0,0.6), 0 0 22px var(--neon-bright); }
-    }
     .media-art img { width: 100%; height: 100%; object-fit: cover; display: none; }
     .media-art.has-art img { display: block; }
     .media-art.has-art svg { display: none; }
 
-    .media-meta { flex: 1 1 0; min-width: 0; text-align: left; }
+    .media-meta { flex: 1 1 0; min-width: 0; }
     .media-track {
       font-size: clamp(12px, 1.75vw, 16px);
       font-weight: 800;
@@ -511,7 +548,6 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85);
     }
     .media-sub {
       font-size: clamp(10px, 1.35vw, 13px);
@@ -522,33 +558,16 @@
       text-overflow: ellipsis;
     }
 
-    .eq-bars { display: flex; align-items: flex-end; gap: 3px; height: 16px; margin-top: 4px; }
-    .eq-bar {
-      width: 3.5px;
-      height: 4px;
-      border-radius: 99px;
-      background: linear-gradient(to top, var(--neon), var(--neon-bright));
-      box-shadow: 0 0 6px var(--neon-glow);
-    }
-    .media-card.playing .eq-bar { animation: eqBounce 0.75s ease-in-out infinite alternate; }
-    .media-card.playing .eq-bar:nth-child(1) { animation-duration: 0.62s; animation-delay: 0.05s; }
-    .media-card.playing .eq-bar:nth-child(2) { animation-duration: 0.48s; animation-delay: 0.18s; }
-    .media-card.playing .eq-bar:nth-child(3) { animation-duration: 0.70s; animation-delay: 0.08s; }
-    .media-card.playing .eq-bar:nth-child(4) { animation-duration: 0.54s; animation-delay: 0.25s; }
-    .media-card.playing .eq-bar:nth-child(5) { animation-duration: 0.66s; animation-delay: 0.12s; }
-    @keyframes eqBounce {
-      0%   { height: 4px; opacity: 0.65; }
-      100% { height: 16px; opacity: 1; }
-    }
+    .eq-bars { display: flex; align-items: flex-end; gap: 3px; height: 15px; margin-top: 4px; }
+    .eq-bar { width: 3.5px; height: 4px; border-radius: 99px; background: linear-gradient(to top, var(--neon), var(--neon-bright)); }
+    .media-card.playing .eq-bar { animation: eqBounce 0.72s ease-in-out infinite alternate; }
+    .media-card.playing .eq-bar:nth-child(2) { animation-duration: 0.48s; animation-delay: 0.15s; }
+    .media-card.playing .eq-bar:nth-child(3) { animation-duration: 0.65s; animation-delay: 0.08s; }
+    .media-card.playing .eq-bar:nth-child(4) { animation-duration: 0.52s; animation-delay: 0.22s; }
+    @keyframes eqBounce { 0% { height: 4px; opacity: 0.65; } 100% { height: 15px; opacity: 1; } }
 
     .progress-wrap { width: 100%; padding: 2px 0; }
-    .progress-bar {
-      position: relative;
-      width: 100%;
-      height: 5px;
-      background: rgba(255, 255, 255, 0.18);
-      border-radius: 999px;
-    }
+    .progress-bar { position: relative; width: 100%; height: 5px; background: rgba(255, 255, 255, 0.18); border-radius: 999px; }
     .progress-fill {
       width: 0%;
       height: 100%;
@@ -568,48 +587,33 @@
       height: 11px;
       border-radius: 50%;
       background: #ffffff;
-      box-shadow: 0 0 12px var(--neon-bright), 0 0 4px #ffffff;
+      box-shadow: 0 0 12px var(--neon-bright);
     }
 
-    /* Controles limpos: Anterior — Play/Pause (unico no meio) — Proxima — Mapa */
-    .media-controls {
-      display: flex;
-      align-items: center;
-      justify-content: space-evenly;
-      gap: 6px;
-    }
-
+    .media-controls { display: flex; align-items: center; justify-content: space-evenly; gap: 6px; }
     .m-btn {
       background: rgba(255, 255, 255, 0.1);
       border: 1px solid rgba(255, 255, 255, 0.18);
       color: #f1f5f9;
-      width: clamp(32px, 4.4vh, 42px);
-      height: clamp(32px, 4.4vh, 42px);
+      width: clamp(30px, 4.2vh, 40px);
+      height: clamp(30px, 4.2vh, 40px);
       border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: transform 0.12s ease, background 0.15s ease;
     }
-    .m-btn:active { transform: scale(0.86); background: rgba(255, 255, 255, 0.24); }
+    .m-btn:active { transform: scale(0.86); }
     .m-btn svg { width: 58%; height: 58%; }
-
     .m-btn.play {
-      width: clamp(44px, 5.8vh, 56px);
-      height: clamp(44px, 5.8vh, 56px);
+      width: clamp(42px, 5.5vh, 54px);
+      height: clamp(42px, 5.5vh, 54px);
       background: radial-gradient(circle at 35% 30%, var(--neon-bright) 0%, var(--neon) 55%, rgba(6, 20, 48, 0.95) 100%);
       border: 2px solid #ffffff;
-      box-shadow: 0 0 20px var(--neon-glow);
-      color: #ffffff;
-    }
-    .media-card.playing .m-btn.play { animation: playOrbPulse 1.8s ease-in-out infinite alternate; }
-    @keyframes playOrbPulse {
-      0%   { box-shadow: 0 0 14px var(--neon-glow); }
-      100% { box-shadow: 0 0 26px var(--neon-bright); }
+      box-shadow: 0 0 18px var(--neon-glow);
     }
 
-    /* ----- CARD MINI-MAPA GPS EM TEMPO REAL (SUBSTITUI O PLAYER SEM SAIR DO TEMA) ----- */
+    /* Mini-Mapa GPS */
     .map-card {
       display: none;
       position: relative;
@@ -622,18 +626,9 @@
       border-radius: clamp(16px, 2vh, 22px);
     }
     .right-slot.map-mode .map-card { display: block; }
-
-    #miniMap {
-      width: 100%;
-      height: 100%;
-      background: #071224;
-      z-index: 1;
-    }
-    #miniMap .leaflet-tile-pane {
-      filter: invert(100%) hue-rotate(192deg) brightness(92%) contrast(102%) saturate(85%);
-    }
+    #miniMap { width: 100%; height: 100%; background: #071224; z-index: 1; }
+    #miniMap .leaflet-tile-pane { filter: invert(100%) hue-rotate(192deg) brightness(92%) contrast(102%) saturate(85%); }
     .leaflet-control-attribution, .leaflet-control-zoom { display: none !important; }
-
     .map-overlay-bar {
       position: absolute;
       top: 8px;
@@ -642,7 +637,6 @@
       z-index: 400;
       display: flex;
       justify-content: space-between;
-      align-items: center;
       pointer-events: none;
     }
     .map-pill-btn {
@@ -651,84 +645,44 @@
       border: 1px solid var(--neon-bright);
       color: #ffffff;
       border-radius: 999px;
-      padding: 5px 11px;
-      font-size: 11.5px;
+      padding: 5px 10px;
+      font-size: 11px;
       font-weight: 700;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
       cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 5px;
     }
-    .map-pill-btn:active { transform: scale(0.92); }
-    .map-pill-btn.waze-go {
-      background: rgba(51, 204, 255, 0.92);
-      color: #020817;
-      border-color: #ffffff;
-    }
+    .map-pill-btn.waze-go { background: rgba(51, 204, 255, 0.94); color: #020817; border-color: #ffffff; }
+    .gps-pulse-dot { width: 16px; height: 16px; border-radius: 50%; background: #38e8ff; border: 3px solid #ffffff; box-shadow: 0 0 16px #00b7ff; }
 
-    /* Marcador GPS pulsante no mapa */
-    .gps-pulse-dot {
-      width: 16px;
-      height: 16px;
-      border-radius: 50%;
-      background: #38e8ff;
-      border: 3px solid #ffffff;
-      box-shadow: 0 0 16px #00b7ff, 0 0 26px #38e8ff;
-    }
-
-    /* ================= DOCK EM CARROSSEL HORIZONTAL (ARRASTA PRO LADO SEM SAIR DO TEMA) ================= */
-    .dock-shell {
+    /* ================= DOCK INFERIOR ESTILO TRAPEZOIDE NEON (IGUAL AO VIDEO) ================= */
+    .dock-bar {
       flex: 0 0 auto;
       border: 2px solid var(--neon-bright);
-      box-shadow: 0 0 20px var(--neon-glow), inset 0 0 14px var(--neon-glow);
-      background: linear-gradient(180deg, rgba(4, 16, 42, 0.78) 0%, rgba(2, 8, 22, 0.92) 100%);
-      border-radius: clamp(14px, 2vh, 22px);
-      padding: clamp(7px, 1.1vh, 13px) 0 clamp(6px, 0.9vh, 10px);
-      backdrop-filter: blur(6px);
-      overflow: hidden;
-    }
-
-    .dock-carousel {
-      display: flex;
-      flex-direction: row;
-      overflow-x: auto;
-      overflow-y: hidden;
-      scroll-snap-type: x mandatory;
-      scroll-behavior: smooth;
-      -webkit-overflow-scrolling: touch;
-      scrollbar-width: none;
-    }
-    .dock-carousel::-webkit-scrollbar { display: none; }
-
-    .dock-slide {
-      flex: 0 0 100%;
-      width: 100%;
-      scroll-snap-align: start;
-      scroll-snap-stop: always;
-      padding: 0 clamp(6px, 1.4vw, 14px);
+      box-shadow: 0 0 22px var(--neon-glow), inset 0 0 16px var(--neon-glow);
+      background: linear-gradient(180deg, rgba(6, 26, 68, 0.84) 0%, rgba(2, 10, 28, 0.94) 100%);
+      border-radius: 22px 22px 14px 14px;
+      padding: clamp(8px, 1.2vh, 13px) clamp(8px, 1.4vw, 14px);
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       gap: clamp(6px, 1vh, 12px) clamp(4px, 1vw, 10px);
+      backdrop-filter: blur(8px);
     }
 
     .app-btn {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: clamp(3px, 0.5vh, 6px);
+      gap: clamp(3px, 0.45vh, 5px);
       background: none;
       border: none;
       color: #ffffff;
       cursor: pointer;
-      touch-action: pan-x;
     }
-    .app-btn:active { transform: scale(0.92); }
+    .app-btn:active { transform: scale(0.9); }
 
     .app-icon {
-      width: clamp(38px, 5.2vh, 60px);
-      height: clamp(38px, 5.2vh, 60px);
-      border-radius: clamp(10px, 1.3vh, 15px);
+      width: clamp(36px, 5vh, 56px);
+      height: clamp(36px, 5vh, 56px);
+      border-radius: clamp(10px, 1.3vh, 14px);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -738,161 +692,456 @@
     .app-icon svg, .app-icon img { width: 100%; height: 100%; display: block; object-fit: cover; }
 
     .app-label {
-      font-size: clamp(10px, 1.5vw, 14px);
+      font-size: clamp(9.5px, 1.35vw, 13px);
       color: #f1f5f9;
-      font-weight: 500;
+      font-weight: 600;
       max-width: 100%;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
     }
 
-    .dock-dots {
+    /* ================= VIEW 2: GAVETA DE APPS (BARRA SUPERIOR FIXA) ================= */
+    .drawer-view {
+      background: rgba(2, 10, 26, 0.88);
+      backdrop-filter: blur(12px);
+      padding: 12px 16px 16px;
+      gap: 12px;
+    }
+    .drawer-header {
+      flex: 0 0 auto;
       display: flex;
-      justify-content: center;
-      gap: 7px;
-      margin-top: clamp(5px, 0.8vh, 9px);
-    }
-    .dock-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.28);
-      transition: all 0.2s ease;
-    }
-    .dock-dot.active {
-      width: 18px;
-      border-radius: 999px;
-      background: var(--neon-bright);
-      box-shadow: 0 0 8px var(--neon-bright);
-    }
-
-    /* ================= MODAL SELETOR DE APP (TOQUE LONGO NA DOCK) ================= */
-    .picker-modal {
-      position: fixed;
-      inset: 0;
-      z-index: 120;
-      background: rgba(0, 4, 14, 0.86);
-      backdrop-filter: blur(8px);
-      display: none;
       align-items: center;
-      justify-content: center;
-      padding: 18px;
-    }
-    .picker-modal.open { display: flex; }
-    .picker-box {
-      width: min(94vw, 560px);
-      max-height: 82vh;
-      background: rgba(6, 18, 42, 0.96);
-      border: 1.5px solid var(--neon-bright);
-      box-shadow: 0 0 28px var(--neon-glow);
-      border-radius: 18px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .picker-head {
-      display: flex;
       justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.16);
-      padding-bottom: 8px;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(56, 232, 255, 0.25);
     }
-    .picker-head h3 { font-size: 15px; color: #f8fafc; }
-    .picker-actions { display: flex; gap: 8px; align-items: center; }
-    .picker-reset {
-      background: rgba(255, 255, 255, 0.1);
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      color: #e2e8f0;
-      border-radius: 8px;
-      padding: 4px 10px;
-      font-size: 11.5px;
+    .drawer-title { font-size: clamp(15px, 2.2vw, 20px); font-weight: 800; color: #e0f2fe; }
+    .drawer-search {
+      flex: 1 1 auto;
+      max-width: 260px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(56, 232, 255, 0.4);
+      border-radius: 999px;
+      padding: 6px 14px;
+      color: #ffffff;
+      font-size: 13px;
+      outline: none;
+    }
+    .pill-action {
+      background: rgba(0, 183, 255, 0.22);
+      border: 1px solid var(--neon-bright);
+      color: #ffffff;
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
       cursor: pointer;
     }
-    .picker-grid {
+    .drawer-grid {
+      flex: 1 1 0;
+      min-height: 0;
       overflow-y: auto;
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
-      padding: 4px 0;
+      align-content: start;
+      gap: 14px 10px;
+      padding-bottom: 20px;
     }
     .drawer-item {
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 6px;
-      background: rgba(15, 23, 42, 0.55);
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(15, 23, 42, 0.56);
+      border: 1px solid rgba(56, 232, 255, 0.2);
       border-radius: 14px;
-      padding: 9px 6px;
+      padding: 10px 6px;
       color: #ffffff;
       cursor: pointer;
     }
-    .drawer-item img { width: 46px; height: 46px; border-radius: 11px; object-fit: contain; }
+    .drawer-item:active { transform: scale(0.94); border-color: var(--neon-bright); }
+    .drawer-item img { width: clamp(44px, 6vh, 58px); height: clamp(44px, 6vh, 58px); border-radius: 12px; object-fit: contain; }
     .drawer-item span {
-      font-size: 11.5px;
+      font-size: clamp(10.5px, 1.45vw, 13px);
       color: #e2e8f0;
-      width: 100%;
       text-align: center;
+      width: 100%;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
+    /* ================= VIEW 3: CENTRAL PROFISSIONAL (4 ABAS + VOLTAR) ================= */
+    .central-view {
+      background: linear-gradient(180deg, rgba(3, 12, 32, 0.86) 0%, rgba(2, 8, 22, 0.94) 100%);
+      backdrop-filter: blur(8px);
+      justify-content: space-between;
+    }
+
+    .central-content {
+      flex: 1 1 0;
+      min-height: 0;
+      width: 100%;
+      padding: clamp(8px, 1.4vh, 16px) clamp(10px, 2vw, 22px);
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .central-tab { display: none; width: 100%; height: 100%; flex: 1 1 0; }
+    .central-tab.active { display: flex; flex-direction: column; }
+
+    /* ----- ABA 1: DIAGNOSTICO (RPM GIGANTE + i30 + 6 CARDS DE TELEMETRIA) ----- */
+    .diag-layout {
+      flex: 1 1 0;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: auto 1fr;
+      gap: clamp(8px, 1.4vh, 14px);
+      align-items: center;
+    }
+
+    .diag-center {
+      grid-column: 1 / -1;
+      grid-row: 1;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .rpm-dial-wrap {
+      width: min(58vw, 31vh);
+      height: min(58vw, 31vh);
+      position: relative;
+    }
+    .rpm-dial-wrap svg { width: 100%; height: 100%; filter: drop-shadow(0 0 18px var(--neon-glow)); }
+
+    .diag-car-overlay {
+      width: min(52vw, 28vh);
+      margin-top: calc(min(58vw, 31vh) * -0.22);
+      z-index: 4;
+      pointer-events: none;
+      filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.85)) drop-shadow(0 0 12px var(--neon-glow));
+    }
+
+    .diag-cards-col {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(6px, 1.1vh, 12px);
+      justify-content: center;
+    }
+
+    .t-card {
+      background: linear-gradient(180deg, rgba(10, 32, 74, 0.72) 0%, rgba(4, 15, 38, 0.88) 100%);
+      border: 1.5px solid rgba(56, 232, 255, 0.45);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      padding: clamp(8px, 1.3vh, 13px) clamp(10px, 1.6vw, 14px);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .t-card.clickable { cursor: pointer; }
+    .t-card.clickable:active { transform: scale(0.97); border-color: var(--neon-bright); }
+    .t-card.warn { border-color: #f87171; box-shadow: 0 0 14px rgba(239, 68, 68, 0.45); }
+
+    .t-icon {
+      width: clamp(28px, 4vh, 38px);
+      height: clamp(28px, 4vh, 38px);
+      border-radius: 10px;
+      background: rgba(0, 183, 255, 0.16);
+      border: 1px solid rgba(56, 232, 255, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(15px, 2.2vh, 20px);
+      flex-shrink: 0;
+    }
+    .t-info { min-width: 0; flex: 1; }
+    .t-label { font-size: clamp(10px, 1.4vw, 13px); color: #94a3b8; font-weight: 600; }
+    .t-val { font-size: clamp(15px, 2.3vw, 22px); font-weight: 800; color: #ffffff; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .t-sub { font-size: 10.5px; color: #7dd3fc; }
+
+    /* ----- ABA 2: GRAFICOS AO VIVO ----- */
+    .chart-header {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .chart-title { font-size: clamp(13px, 2vw, 18px); font-weight: 800; color: #ffffff; }
+    .chart-title span { font-weight: 400; color: #94a3b8; font-size: 0.8em; }
+    .chart-filters { display: flex; flex-wrap: wrap; gap: 8px; }
+    .c-pill {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      background: rgba(15, 23, 42, 0.65);
+      color: #94a3b8;
+      cursor: pointer;
+    }
+    .c-pill.on[data-series="rpm"]     { background: rgba(239, 68, 68, 0.25); border-color: #ef4444; color: #fecaca; }
+    .c-pill.on[data-series="speed"]   { background: rgba(56, 189, 248, 0.25); border-color: #38bdf8; color: #e0f2fe; }
+    .c-pill.on[data-series="coolant"] { background: rgba(249, 115, 22, 0.25); border-color: #f97316; color: #ffedd5; }
+    .c-pill.on[data-series="battery"] { background: rgba(34, 197, 94, 0.25); border-color: #22c55e; color: #dcfce7; }
+
+    .chart-box {
+      flex: 1 1 0;
+      min-height: 200px;
+      background: rgba(3, 12, 30, 0.82);
+      border: 1.5px solid rgba(56, 232, 255, 0.35);
+      border-radius: 16px;
+      padding: 10px;
+      position: relative;
+    }
+    #liveChartCanvas { width: 100%; height: 100%; display: block; }
+
+    /* ----- ABA 3: MEU CARRO ----- */
+    .mycar-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: clamp(8px, 1.4vh, 14px);
+    }
+    .mycar-card {
+      background: linear-gradient(180deg, rgba(10, 32, 74, 0.72) 0%, rgba(4, 15, 38, 0.88) 100%);
+      border: 1.5px solid rgba(56, 232, 255, 0.4);
+      border-radius: 16px;
+      padding: clamp(10px, 1.6vh, 16px);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .mycar-card.span2 { grid-column: 1 / -1; }
+    .mycar-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .mycar-big { font-size: clamp(20px, 3.2vw, 30px); font-weight: 900; color: #ffffff; }
+    .oil-bar { width: 100%; height: 8px; background: rgba(255,255,255,0.14); border-radius: 999px; overflow: hidden; margin-top: 4px; }
+    .oil-fill { height: 100%; background: linear-gradient(90deg, #22c55e, #38bdf8); border-radius: 999px; transition: width 0.3s ease; }
+    .danger-btn {
+      background: rgba(239, 68, 68, 0.22);
+      border: 1.5px solid #ef4444;
+      color: #fecaca;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* ----- ABA 4: CONFIGURACOES (FIEL AO VIDEO) ----- */
+    .cfg-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-bottom: 12px;
+    }
+    .cfg-row {
+      background: linear-gradient(180deg, rgba(10, 32, 74, 0.68) 0%, rgba(4, 15, 38, 0.86) 100%);
+      border: 1px solid rgba(56, 232, 255, 0.32);
+      border-radius: 14px;
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .cfg-text { min-width: 0; flex: 1; }
+    .cfg-title { font-size: clamp(13px, 1.8vw, 16px); font-weight: 700; color: #ffffff; }
+    .cfg-desc { font-size: clamp(10.5px, 1.35vw, 12.5px); color: #94a3b8; margin-top: 2px; }
+    .cfg-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+    .btn-blue {
+      background: linear-gradient(180deg, #0ea5e9 0%, #0284c7 100%);
+      border: 1px solid #7dd3fc;
+      color: #ffffff;
+      border-radius: 10px;
+      padding: 7px 13px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-dark {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #e2e8f0;
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-red {
+      background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%);
+      border: 1px solid #fca5a5;
+      color: #ffffff;
+      border-radius: 10px;
+      padding: 7px 13px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Toggle Switch estilo iOS/Android */
+    .switch {
+      position: relative;
+      width: 48px;
+      height: 26px;
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.2s ease;
+      flex-shrink: 0;
+    }
+    .switch::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #ffffff;
+      transition: transform 0.2s ease;
+    }
+    .switch.on { background: var(--neon); box-shadow: 0 0 12px var(--neon-glow); }
+    .switch.on::after { transform: translateX(22px); }
+
+    .speed-stepper { display: flex; align-items: center; gap: 6px; }
+    .step-val {
+      min-width: 48px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 14px;
+      color: var(--neon-bright);
+    }
+
+    /* ----- BARRA INFERIOR DE 5 ABAS DA CENTRAL (ESTILO TRAPEZOIDE AZUL DO VIDEO) ----- */
+    .central-nav {
+      flex: 0 0 auto;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      padding: 8px 10px 10px;
+      background: linear-gradient(180deg, rgba(4, 16, 44, 0.85) 0%, rgba(2, 8, 22, 0.98) 100%);
+      border-top: 1.5px solid rgba(56, 232, 255, 0.38);
+    }
+    .c-tab-btn {
+      background: linear-gradient(180deg, rgba(14, 48, 110, 0.72) 0%, rgba(6, 22, 58, 0.9) 100%);
+      border: 1.5px solid rgba(56, 232, 255, 0.42);
+      border-radius: 12px;
+      padding: clamp(6px, 1vh, 10px) 4px;
+      color: #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      font-size: clamp(9.5px, 1.35vw, 12.5px);
+      font-weight: 700;
+    }
+    .c-tab-btn.active {
+      background: linear-gradient(180deg, #0095ff 0%, #025bb5 100%);
+      border-color: #ffffff;
+      color: #ffffff;
+      box-shadow: 0 0 16px var(--neon-glow);
+    }
+    .c-tab-btn svg { width: clamp(18px, 2.6vh, 24px); height: clamp(18px, 2.6vh, 24px); }
+
+    /* ================= MODAIS (PICKER DOCK / FALHAS DTC / ODOMETRO) ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 150;
+      background: rgba(0, 4, 14, 0.86);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: min(94vw, 540px);
+      max-height: 82vh;
+      background: rgba(6, 18, 44, 0.97);
+      border: 1.5px solid var(--neon-bright);
+      box-shadow: 0 0 28px var(--neon-glow);
+      border-radius: 18px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255,255,255,0.16);
+      padding-bottom: 8px;
+    }
+    .picker-grid { overflow-y: auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .dtc-list {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 13px;
+      color: #e2e8f0;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
     /* ================= MODO HORIZONTAL (16:9 / 16:10 / TABLETS) ================= */
     @media (orientation: landscape) {
-      .topbar { height: clamp(34px, 7.2vh, 48px); padding: 0 clamp(12px, 2vw, 24px); }
-      .date-text { font-size: clamp(11px, 1.3vw, 15px); }
-      .time-text { font-size: clamp(14px, 1.8vw, 20px); }
-
-      .home-page {
-        display: grid;
+      .topbar { height: clamp(36px, 7.6vh, 48px); }
+      .home-view {
+        display: grid !important;
         grid-template-columns: 42% 1fr;
         grid-template-rows: 1fr auto;
-        column-gap: clamp(10px, 2vw, 24px);
-        row-gap: clamp(6px, 1.4vh, 12px);
-        padding: clamp(4px, 1vh, 10px) clamp(12px, 2vw, 24px) clamp(6px, 1.4vh, 12px);
+        column-gap: clamp(10px, 2vw, 22px);
+        row-gap: clamp(6px, 1.2vh, 10px);
+        padding: clamp(4px, 1vh, 10px) clamp(12px, 2vw, 22px) clamp(6px, 1.2vh, 10px);
       }
+      .home-view:not(.active) { display: none !important; }
 
-      .middle {
-        grid-column: 1;
-        grid-row: 1;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-        gap: clamp(6px, 1.4vh, 12px);
-        height: 100%;
-      }
-
-      .speedo-box {
-        width: min(30vw, 44vh);
-        height: min(30vw, 44vh);
-      }
-
-      .right-slot {
-        flex: 0 0 auto;
-        width: 100%;
-        max-width: 390px;
-        height: clamp(104px, 26vh, 156px);
-      }
-      .media-card { padding: 8px 12px; gap: 6px; border-radius: 14px; }
-      .media-art { width: clamp(36px, 8vh, 46px); height: clamp(36px, 8vh, 46px); }
-      .m-btn { width: clamp(26px, 5.2vh, 36px); height: clamp(26px, 5.2vh, 36px); }
-      .m-btn.play { width: clamp(34px, 6.6vh, 44px); height: clamp(34px, 6.6vh, 44px); }
+      .middle { grid-column: 1; grid-row: 1; flex-direction: column; justify-content: center; gap: 8px; height: 100%; }
+      .speedo-box { width: min(30vw, 43vh); height: min(30vw, 43vh); }
+      .right-slot { flex: 0 0 auto; width: 100%; max-width: 390px; height: clamp(100px, 25vh, 148px); }
+      .media-card { padding: 8px 12px; gap: 5px; }
+      .media-art { width: clamp(34px, 7.5vh, 46px); height: clamp(34px, 7.5vh, 46px); }
 
       .hero { grid-column: 2; grid-row: 1; height: 100%; }
-      .brand-logo { width: clamp(86px, 13vw, 150px); left: clamp(6px, 1vw, 16px); top: 0; }
-      .car-stage { padding: clamp(14px, 3.2vh, 30px) clamp(4px, 1vw, 12px) clamp(12px, 2.5vh, 22px); }
-      .car-box { width: min(50vw, 80vh); max-width: 94%; max-height: 76%; margin-left: 0; }
-      .custom-toggle { width: clamp(40px, 8vh, 54px); height: clamp(40px, 8vh, 54px); }
-      .custom-panel { top: clamp(46px, 9.5vh, 64px); }
+      .brand-logo { width: clamp(82px, 12vw, 140px); top: 0; }
+      .car-box { width: min(50vw, 78vh); max-width: 94%; max-height: 76%; margin-left: 0; }
 
-      .dock-shell { grid-column: 1 / -1; grid-row: 2; border-radius: clamp(14px, 2.5vh, 20px); }
-      .dock-slide { grid-template-columns: repeat(8, 1fr); gap: clamp(4px, 0.8vw, 10px); }
-      .app-icon { width: clamp(34px, 7.6vh, 52px); height: clamp(34px, 7.6vh, 52px); border-radius: clamp(9px, 1.8vh, 13px); }
-      .app-label { font-size: clamp(9.5px, 1.1vw, 13px); }
+      .dock-bar {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        grid-template-columns: repeat(10, 1fr);
+        padding: clamp(5px, 1.1vh, 9px) clamp(8px, 1.4vw, 14px);
+      }
+      .app-icon { width: clamp(32px, 7vh, 48px); height: clamp(32px, 7vh, 48px); }
+
+      .drawer-grid { grid-template-columns: repeat(6, 1fr); }
+
+      /* Diagnóstico em 3 colunas igualzinho ao vídeo no modo horizontal! */
+      .diag-layout {
+        grid-template-columns: 28% 1fr 28%;
+        grid-template-rows: 1fr;
+      }
+      .diag-center { grid-column: 2; grid-row: 1; }
+      .diag-col-left { grid-column: 1; grid-row: 1; }
+      .diag-col-right { grid-column: 3; grid-row: 1; }
+      .rpm-dial-wrap { width: min(32vw, 54vh); height: min(32vw, 54vh); }
+      .diag-car-overlay { width: min(30vw, 50vh); margin-top: calc(min(32vw, 54vh) * -0.24); }
     }
   </style>
 </head>
@@ -916,38 +1165,41 @@
             <polyline points="15 18 9 12 15 6"/>
           </svg>
         </button>
-        <button class="nav-btn" onclick="nextDockPage()" title="Próxima página de Apps">
+        <button class="nav-btn" id="obdTopBtn" onclick="openCentral('diag')" title="Central de Diagnóstico">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="4" y="6" width="12" height="12" rx="2"/>
-            <path d="M8 4h10a2 2 0 0 1 2 2v10"/>
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 12l4-3"/>
+            <circle cx="12" cy="12" r="1.5" fill="currentColor"/>
           </svg>
         </button>
       </div>
 
+      <!-- LOGO NO TOPO: Angelo i30 Monster + Hyundai -->
+      <div class="top-brand" id="topBrandBtn" title="Toque para abrir Central · Segure 2s para Modo Demo">
+        <span class="top-brand-text">
+          <span class="brand-angelo">Angelo</span><span class="brand-i30">i30</span><span class="brand-monster">Monster</span>
+        </span>
+        <svg class="top-hyundai-svg" viewBox="0 0 120 64" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="topChrome" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="50%" stop-color="#cbd5e1"/>
+              <stop offset="100%" stop-color="#f8fafc"/>
+            </linearGradient>
+          </defs>
+          <ellipse cx="60" cy="32" rx="52" ry="26" fill="none" stroke="url(#topChrome)" stroke-width="6"/>
+          <path d="M28 49 C36 30, 44 15, 52 13 C48 27, 46 32, 63 28 C77 25, 83 20, 89 14 C82 32, 76 45, 69 50 C73 38, 73 33, 57 36 C43 39, 36 44, 28 49 Z" fill="url(#topChrome)"/>
+        </svg>
+      </div>
+
       <div class="top-right">
-        <div class="datetime">
-          <span class="date-text" id="dateText">Qui, 3 Dez</span>
-          <span class="time-text" id="timeText">16:23</span>
-        </div>
+        <span class="time-text" id="timeText">21:34</span>
         <button class="nav-btn" id="nightBtn" onclick="cycleNightMode()" title="Modo Noturno">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
           </svg>
         </button>
-        <button class="nav-btn" onclick="launch('com.android.bluetooth,com.syu.bt,com.ts.MainUI')" title="Bluetooth">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5"/>
-          </svg>
-        </button>
-        <button class="nav-btn" onclick="openSettings()" title="Wi-Fi">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M5 12.55a11 11 0 0 1 14.08 0"/>
-            <path d="M1.42 9a16 16 0 0 1 21.16 0"/>
-            <path d="M8.53 16.11a6 6 0 0 1 6.95 0"/>
-            <circle cx="12" cy="20" r="1" fill="currentColor"/>
-          </svg>
-        </button>
-        <button class="nav-btn" onclick="openSettings()" title="Configurações">
+        <button class="nav-btn" onclick="openCentral('config')" title="Configurações da Central">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="3"/>
             <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
@@ -963,245 +1215,473 @@
       </div>
     </div>
 
-    <!-- ================= TELA INICIAL FIXA (CARRO + VELOCIMETRO + PLAYER/MAPA + DOCK CARROSSEL) ================= -->
-    <div class="home-page" id="pageHome" onclick="closePanel()">
+    <!-- ================= CORPO PRINCIPAL ================= -->
+    <div class="app-body">
 
-      <!-- HERO -->
-      <div class="hero">
-        <svg class="brand-logo" viewBox="0 0 220 140" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <linearGradient id="chrome" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#ffffff"/>
-              <stop offset="45%" stop-color="#cbd5e1"/>
-              <stop offset="55%" stop-color="#64748b"/>
-              <stop offset="100%" stop-color="#f8fafc"/>
-            </linearGradient>
-          </defs>
-          <ellipse cx="105" cy="36" rx="56" ry="28" fill="none" stroke="url(#chrome)" stroke-width="6.5"/>
-          <path d="M72 54 C80 34, 88 18, 96 16 C92 31, 90 36, 108 32 C122 29, 128 24, 134 17 C127 36, 121 50, 114 55 C118 42, 118 37, 102 40 C88 43, 80 48, 72 54 Z" fill="url(#chrome)"/>
-          <text x="105" y="118" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="66" font-weight="900" font-style="italic" fill="url(#chrome)" stroke="#0f172a" stroke-width="2" letter-spacing="2">i30</text>
-        </svg>
+      <div class="speed-alert-banner" id="speedAlertBanner">⚠️ LIMITE DE VELOCIDADE EXCEDIDO</div>
 
-        <button class="custom-toggle" onclick="togglePanel(event)" title="Personalizar">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 2a10 10 0 0 0 0 20c1.4 0 2.5-1.1 2.5-2.5 0-.6-.2-1.2-.6-1.6-.4-.4-.6-.9-.6-1.4 0-1.1.9-2 2-2h2.2A4.5 4.5 0 0 0 22 10c0-4.4-4.5-8-10-8z"/>
-            <circle cx="7.5" cy="10.5" r="1.2" fill="currentColor"/>
-            <circle cx="10.5" cy="7" r="1.2" fill="currentColor"/>
-            <circle cx="15" cy="7.5" r="1.2" fill="currentColor"/>
-            <circle cx="17.5" cy="11" r="1.2" fill="currentColor"/>
+      <!-- ==================== VIEW 1: HOME ==================== -->
+      <div class="view-screen home-view active" id="viewHome" onclick="closePanel()">
+
+        <!-- HERO -->
+        <div class="hero">
+          <svg class="brand-logo" viewBox="0 0 220 140" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="chrome" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#ffffff"/>
+                <stop offset="45%" stop-color="#cbd5e1"/>
+                <stop offset="55%" stop-color="#64748b"/>
+                <stop offset="100%" stop-color="#f8fafc"/>
+              </linearGradient>
+            </defs>
+            <ellipse cx="105" cy="36" rx="56" ry="28" fill="none" stroke="url(#chrome)" stroke-width="6.5"/>
+            <path d="M72 54 C80 34, 88 18, 96 16 C92 31, 90 36, 108 32 C122 29, 128 24, 134 17 C127 36, 121 50, 114 55 C118 42, 118 37, 102 40 C88 43, 80 48, 72 54 Z" fill="url(#chrome)"/>
+            <text x="105" y="118" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="66" font-weight="900" font-style="italic" fill="url(#chrome)" stroke="#0f172a" stroke-width="2" letter-spacing="2">i30</text>
           </svg>
-        </button>
 
-        <div class="custom-panel" id="customPanel" onclick="event.stopPropagation()">
-          <div class="panel-header">
-            <span>Personalizar</span>
-            <button class="close-btn" onclick="closePanel()">✕</button>
-          </div>
-          <div>
-            <div class="option-label">Cor do Carro</div>
-            <div class="swatch-pill">
-              <div class="swatch" data-car="preto" style="background:#111827;" onclick="setCarColor('preto')"></div>
-              <div class="swatch" data-car="prata" style="background:#cbd5e1;" onclick="setCarColor('prata')"></div>
-              <div class="swatch" data-car="branco" style="background:#ffffff;" onclick="setCarColor('branco')"></div>
-            </div>
-          </div>
-          <div>
-            <div class="option-label">Pinças de Freio</div>
-            <div class="swatch-pill">
-              <div class="swatch" data-caliper="vermelho" style="background:#ef4444;" onclick="setCaliper('vermelho')"></div>
-              <div class="swatch" data-caliper="azul" style="background:#2563eb;" onclick="setCaliper('azul')"></div>
-              <div class="swatch" data-caliper="verde" style="background:#22c55e;" onclick="setCaliper('verde')"></div>
-            </div>
-          </div>
-          <div>
-            <div class="option-label">Cor do Neon</div>
-            <div class="swatch-pill">
-              <div class="swatch" data-theme="azul" style="background:#00b7ff;" onclick="setNeonTheme('azul')"></div>
-              <div class="swatch" data-theme="vermelho" style="background:#ff2a4b;" onclick="setNeonTheme('vermelho')"></div>
-              <div class="swatch" data-theme="verde" style="background:#22ff66;" onclick="setNeonTheme('verde')"></div>
-              <div class="swatch" data-theme="roxo" style="background:#a855f7;" onclick="setNeonTheme('roxo')"></div>
-              <div class="swatch" data-theme="branco" style="background:#e2f4ff;" onclick="setNeonTheme('branco')"></div>
-            </div>
-          </div>
-          <button class="lights-toggle-btn" id="lightsToggleBtn" onclick="toggleHeadlights(event)">
-            <span>💡 Faróis LED</span>
-            <span id="lightsStatus">ON</span>
+          <button class="custom-toggle" onclick="togglePanel(event)" title="Personalizar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2a10 10 0 0 0 0 20c1.4 0 2.5-1.1 2.5-2.5 0-.6-.2-1.2-.6-1.6-.4-.4-.6-.9-.6-1.4 0-1.1.9-2 2-2h2.2A4.5 4.5 0 0 0 22 10c0-4.4-4.5-8-10-8z"/>
+              <circle cx="7.5" cy="10.5" r="1.2" fill="currentColor"/>
+              <circle cx="10.5" cy="7" r="1.2" fill="currentColor"/>
+              <circle cx="15" cy="7.5" r="1.2" fill="currentColor"/>
+              <circle cx="17.5" cy="11" r="1.2" fill="currentColor"/>
+            </svg>
           </button>
-        </div>
 
-        <div class="car-stage">
-          <div class="car-box" id="carBox" onclick="toggleHeadlights(event)" title="Toque para acender/apagar os faróis LED">
-            <div class="car-neon-underglow"></div>
-            <img id="carReflection" class="car-reflection" src="img/car-preto-verde.png" alt="" />
-            <div class="water-ripples"></div>
-            <img id="carImg" class="car-img" src="img/car-preto-verde.png" alt="Hyundai i30" />
-            <img class="headlights-img" src="img/headlights-on.png" alt="" />
+          <div class="custom-panel" id="customPanel" onclick="event.stopPropagation()">
+            <div class="panel-header">
+              <span>Personalizar</span>
+              <button class="close-btn" onclick="closePanel()">✕</button>
+            </div>
+            <div>
+              <div class="option-label">Cor do Carro</div>
+              <div class="swatch-pill">
+                <div class="swatch" data-car="preto" style="background:#111827;" onclick="setCarColor('preto')"></div>
+                <div class="swatch" data-car="prata" style="background:#cbd5e1;" onclick="setCarColor('prata')"></div>
+                <div class="swatch" data-car="branco" style="background:#ffffff;" onclick="setCarColor('branco')"></div>
+              </div>
+            </div>
+            <div>
+              <div class="option-label">Pinças de Freio</div>
+              <div class="swatch-pill">
+                <div class="swatch" data-caliper="vermelho" style="background:#ef4444;" onclick="setCaliper('vermelho')"></div>
+                <div class="swatch" data-caliper="azul" style="background:#2563eb;" onclick="setCaliper('azul')"></div>
+                <div class="swatch" data-caliper="verde" style="background:#22c55e;" onclick="setCaliper('verde')"></div>
+              </div>
+            </div>
+            <div>
+              <div class="option-label">Cor do Neon</div>
+              <div class="swatch-pill">
+                <div class="swatch" data-theme="azul" style="background:#00b7ff;" onclick="setNeonTheme('azul')"></div>
+                <div class="swatch" data-theme="vermelho" style="background:#ff2a4b;" onclick="setNeonTheme('vermelho')"></div>
+                <div class="swatch" data-theme="verde" style="background:#22ff66;" onclick="setNeonTheme('verde')"></div>
+                <div class="swatch" data-theme="roxo" style="background:#a855f7;" onclick="setNeonTheme('roxo')"></div>
+                <div class="swatch" data-theme="branco" style="background:#e2f4ff;" onclick="setNeonTheme('branco')"></div>
+              </div>
+            </div>
+            <button class="lights-toggle-btn" id="lightsToggleBtn" onclick="toggleHeadlights(event)">
+              <span>💡 Faróis LED</span>
+              <span id="lightsStatus">ON</span>
+            </button>
+          </div>
+
+          <div class="car-stage">
+            <div class="car-box" id="carBox" onclick="toggleHeadlights(event)" title="Toque para acender/apagar os faróis LED">
+              <div class="car-neon-underglow"></div>
+              <img id="carReflection" class="car-reflection" src="img/car-preto-verde.png" alt="" />
+              <div class="water-ripples"></div>
+              <img id="carImg" class="car-img" src="img/car-preto-verde.png" alt="Hyundai i30" />
+              <img class="headlights-img" src="img/headlights-on.png" alt="" />
+            </div>
           </div>
         </div>
+
+        <!-- MEIO: VELOCIMETRO + PLAYER/MAPA -->
+        <div class="middle">
+          <div class="speedo-box" id="speedoBox" title="Toque para alternar RPM / Trip · Segure para zerar Trip">
+            <svg class="speedo-svg" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <radialGradient id="dialBg" cx="50%" cy="46%" r="54%">
+                  <stop offset="0%" stop-color="#051c42"/>
+                  <stop offset="68%" stop-color="#020c20"/>
+                  <stop offset="100%" stop-color="#010612"/>
+                </radialGradient>
+                <linearGradient id="outerBezel" x1="0" y1="0" x2="1" y2="1">
+                  <stop id="rimStop1" offset="0%" stop-color="#7dd3fc"/>
+                  <stop id="rimStop2" offset="40%" stop-color="#00b7ff"/>
+                  <stop id="rimStop3" offset="100%" stop-color="#0369a1"/>
+                </linearGradient>
+                <linearGradient id="needleGrad" x1="0" y1="0" x2="1" y2="0">
+                  <stop id="needleStop1" offset="0%" stop-color="#0284c7"/>
+                  <stop id="needleStop2" offset="70%" stop-color="#38e8ff"/>
+                  <stop offset="100%" stop-color="#ffffff"/>
+                </linearGradient>
+                <filter id="neonBlur" x="-30%" y="-30%" width="160%" height="160%">
+                  <feGaussianBlur stdDeviation="4" result="blur"/>
+                  <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                </filter>
+              </defs>
+
+              <circle id="outerHalo" cx="150" cy="146" r="138" fill="none" stroke="rgba(0, 183, 255, 0.35)" stroke-width="6"/>
+              <circle cx="150" cy="146" r="133" fill="url(#dialBg)" stroke="url(#outerBezel)" stroke-width="5"/>
+              <circle id="innerRing" cx="150" cy="146" r="124" fill="none" stroke="rgba(56, 232, 255, 0.45)" stroke-width="2.5"/>
+              <path id="speedArcPath" fill="none" stroke="#38e8ff" stroke-width="7.5" stroke-linecap="round" filter="url(#neonBlur)" d=""/>
+              <g id="ticksGroup"></g>
+
+              <text id="gpsLabel" x="150" y="96" text-anchor="middle" fill="#60a5fa" font-size="14" font-weight="700" letter-spacing="1.5">GPS</text>
+
+              <g id="needleGroup" transform="rotate(160 150 146)" filter="url(#neonBlur)">
+                <polygon points="146,141 246,146 146,151 134,146" fill="url(#needleGrad)"/>
+                <circle id="hubOuter" cx="150" cy="146" r="16" fill="#03122b" stroke="#38e8ff" stroke-width="3.2"/>
+                <circle id="hubInner" cx="150" cy="146" r="7" fill="#0ea5e9"/>
+              </g>
+
+              <text x="150" y="203" text-anchor="middle" fill="#ffffff" font-size="31" font-weight="800" font-style="italic">
+                <tspan id="speedVal">0</tspan>
+                <tspan font-size="15" fill="#cbd5e1" font-weight="600" dx="3">km/h</tspan>
+              </text>
+
+              <polygon id="hexFrame" points="62,216 238,216 256,248 232,282 68,282 44,248"
+                       fill="rgba(3, 14, 34, 0.95)" stroke="#00b7ff" stroke-width="2.8"/>
+
+              <g id="rpmModeGroup">
+                <g transform="translate(104, 253)">
+                  <circle cx="0" cy="0" r="24" fill="#041024" stroke="rgba(148,163,184,0.45)" stroke-width="1.5"/>
+                  <path d="M -18 10 A 20 20 0 1 1 18 10" fill="none" stroke="#475569" stroke-width="3"/>
+                  <path d="M 10 -17 A 20 20 0 0 1 18 10" fill="none" stroke="#ef4444" stroke-width="3"/>
+                  <line id="rpmNeedle" x1="0" y1="0" x2="-13" y2="7" stroke="#ef4444" stroke-width="2.2" stroke-linecap="round"/>
+                  <circle cx="0" cy="0" r="2.8" fill="#e2e8f0"/>
+                  <text x="0" y="16" text-anchor="middle" fill="#cbd5e1" font-size="7.5" font-weight="700">RPM</text>
+                </g>
+                <text x="172" y="238" text-anchor="middle" fill="#f1f5f9" font-size="15" font-weight="700" font-style="italic">RPM</text>
+                <text id="homeRpmDigital" x="172" y="264" text-anchor="middle" fill="#38e8ff" font-size="15" font-weight="800">--</text>
+              </g>
+
+              <g id="tripModeGroup" style="display:none;">
+                <text x="110" y="241" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="700">TRIP</text>
+                <text x="110" y="264" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="800" id="tripVal">0.0 km</text>
+                <line x1="154" y1="228" x2="154" y2="270" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/>
+                <text x="196" y="241" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="700">MAX</text>
+                <text x="196" y="264" text-anchor="middle" fill="#38e8ff" font-size="16" font-weight="800" id="maxSpeedVal">0 km/h</text>
+              </g>
+            </svg>
+          </div>
+
+          <div class="right-slot" id="rightSlot">
+            <div class="media-card" id="mediaCard">
+              <div class="media-bg-blur" id="mediaBgBlur"></div>
+              <div class="media-header" onclick="onMediaHeaderTap()">
+                <div class="media-art" id="mediaArtBox">
+                  <img id="mediaArtImg" src="" alt="" />
+                  <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
+                  </svg>
+                </div>
+                <div class="media-meta">
+                  <div class="media-track" id="mediaTrack">Mídia Conectada</div>
+                  <div class="media-sub" id="mediaSub">Spotify / Bluetooth</div>
+                  <div class="eq-bars" aria-hidden="true">
+                    <span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span>
+                  </div>
+                </div>
+              </div>
+              <div class="progress-wrap"><div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div></div>
+              <div class="media-controls">
+                <button class="m-btn" onclick="media('prev')" title="Anterior">
+                  <svg viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="5" width="3" height="14"/><polygon points="20 5 9 12 20 19 20 5"/></svg>
+                </button>
+                <button class="m-btn play" onclick="media('play_pause')" title="Play / Pause">
+                  <svg id="playPauseIcon" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                </button>
+                <button class="m-btn" onclick="media('next')" title="Próxima">
+                  <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="4 5 15 12 4 19 4 5"/><rect x="17" y="5" width="3" height="14"/></svg>
+                </button>
+                <button class="m-btn" onclick="showMiniMap()" title="Mini-Mapa GPS">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="map-card" id="mapCard">
+              <div class="map-overlay-bar">
+                <button class="map-pill-btn" onclick="showMediaPlayer()">🎵 Player</button>
+                <button class="map-pill-btn waze-go" onclick="launch('com.waze,com.google.android.apps.maps')">🧭 Abrir Waze</button>
+              </div>
+              <div id="miniMap"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- DOCK INFERIOR (IGUAL AO VIDEO + BOTAO PAINEL + BOTAO APPS) -->
+        <div class="dock-bar" id="dockBar"></div>
       </div>
 
-      <!-- MEIO: VELOCIMETRO (ESQ) + SLOT DINAMICO PLAYER / MINI-MAPA (DIR) -->
-      <div class="middle">
-        <div class="speedo-box" id="speedoBox" title="Toque para alternar RPM / Trip · Segure para zerar Trip">
-          <svg class="speedo-svg" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <radialGradient id="dialBg" cx="50%" cy="46%" r="54%">
-                <stop offset="0%" stop-color="#051c42"/>
-                <stop offset="68%" stop-color="#020c20"/>
-                <stop offset="100%" stop-color="#010612"/>
-              </radialGradient>
-              <linearGradient id="outerBezel" x1="0" y1="0" x2="1" y2="1">
-                <stop id="rimStop1" offset="0%" stop-color="#7dd3fc"/>
-                <stop id="rimStop2" offset="40%" stop-color="#00b7ff"/>
-                <stop id="rimStop3" offset="100%" stop-color="#0369a1"/>
-              </linearGradient>
-              <linearGradient id="needleGrad" x1="0" y1="0" x2="1" y2="0">
-                <stop id="needleStop1" offset="0%" stop-color="#0284c7"/>
-                <stop id="needleStop2" offset="70%" stop-color="#38e8ff"/>
-                <stop offset="100%" stop-color="#ffffff"/>
-              </linearGradient>
-              <filter id="neonBlur" x="-30%" y="-30%" width="160%" height="160%">
-                <feGaussianBlur stdDeviation="4" result="blur"/>
-                <feMerge>
-                  <feMergeNode in="blur"/>
-                  <feMergeNode in="SourceGraphic"/>
-                </feMerge>
-              </filter>
-            </defs>
-
-            <circle id="outerHalo" cx="150" cy="146" r="138" fill="none" stroke="rgba(0, 183, 255, 0.35)" stroke-width="6"/>
-            <circle cx="150" cy="146" r="133" fill="url(#dialBg)" stroke="url(#outerBezel)" stroke-width="5"/>
-            <circle id="innerRing" cx="150" cy="146" r="124" fill="none" stroke="rgba(56, 232, 255, 0.45)" stroke-width="2.5"/>
-
-            <path id="speedArcPath" fill="none" stroke="#38e8ff" stroke-width="7.5" stroke-linecap="round" filter="url(#neonBlur)" d=""/>
-            <g id="ticksGroup"></g>
-
-            <text id="gpsLabel" x="150" y="96" text-anchor="middle" fill="#60a5fa" font-size="14" font-weight="700" letter-spacing="1.5">GPS</text>
-
-            <g id="needleGroup" transform="rotate(160 150 146)" filter="url(#neonBlur)">
-              <polygon points="146,141 246,146 146,151 134,146" fill="url(#needleGrad)"/>
-              <circle id="hubOuter" cx="150" cy="146" r="16" fill="#03122b" stroke="#38e8ff" stroke-width="3.2"/>
-              <circle id="hubInner" cx="150" cy="146" r="7" fill="#0ea5e9"/>
-            </g>
-
-            <text x="150" y="203" text-anchor="middle" fill="#ffffff" font-size="31" font-weight="800" font-style="italic">
-              <tspan id="speedVal">0</tspan>
-              <tspan font-size="15" fill="#cbd5e1" font-weight="600" dx="3">km/h</tspan>
-            </text>
-
-            <polygon id="hexFrame" points="62,216 238,216 256,248 232,282 68,282 44,248"
-                     fill="rgba(3, 14, 34, 0.95)" stroke="#00b7ff" stroke-width="2.8"/>
-
-            <g id="rpmModeGroup">
-              <g transform="translate(104, 253)">
-                <circle cx="0" cy="0" r="24" fill="#041024" stroke="rgba(148,163,184,0.45)" stroke-width="1.5"/>
-                <path d="M -18 10 A 20 20 0 1 1 18 10" fill="none" stroke="#475569" stroke-width="3"/>
-                <path d="M 10 -17 A 20 20 0 0 1 18 10" fill="none" stroke="#ef4444" stroke-width="3"/>
-                <line id="rpmNeedle" x1="0" y1="0" x2="-13" y2="7" stroke="#ef4444" stroke-width="2.2" stroke-linecap="round"/>
-                <circle cx="0" cy="0" r="2.8" fill="#e2e8f0"/>
-                <text x="0" y="16" text-anchor="middle" fill="#cbd5e1" font-size="7.5" font-weight="700">RPM</text>
-              </g>
-              <text x="172" y="238" text-anchor="middle" fill="#f1f5f9" font-size="15" font-weight="700" font-style="italic">RPM</text>
-              <rect id="rpmBar1" x="148" y="254" width="20" height="7" rx="3.5" fill="#38bdf8" filter="url(#neonBlur)"/>
-              <rect id="rpmBar2" x="175" y="254" width="20" height="7" rx="3.5" fill="#38bdf8" filter="url(#neonBlur)"/>
-            </g>
-
-            <g id="tripModeGroup" style="display:none;">
-              <text x="110" y="241" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="700">TRIP</text>
-              <text x="110" y="264" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="800" id="tripVal">0.0 km</text>
-              <line x1="154" y1="228" x2="154" y2="270" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/>
-              <text x="196" y="241" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="700">MAX</text>
-              <text x="196" y="264" text-anchor="middle" fill="#38e8ff" font-size="16" font-weight="800" id="maxSpeedVal">0 km/h</text>
-            </g>
-          </svg>
+      <!-- ==================== VIEW 2: GAVETA DE APPS ==================== -->
+      <div class="view-screen drawer-view" id="viewDrawer">
+        <div class="drawer-header">
+          <span class="drawer-title">📱 Apps</span>
+          <input type="text" class="drawer-search" id="appSearchInput" placeholder="Buscar aplicativo..." oninput="filterDrawerApps()" />
+          <button class="pill-action" onclick="refreshApps()">↻</button>
+          <button class="pill-action" onclick="goToHome()">Voltar</button>
         </div>
+        <div class="drawer-grid" id="drawerGrid"></div>
+      </div>
 
-        <!-- SLOT DIREITO: PLAYER DE MIDIA <-> MINI-MAPA GPS -->
-        <div class="right-slot" id="rightSlot">
+      <!-- ==================== VIEW 3: CENTRAL PROFISSIONAL (4 ABAS + VOLTAR) ==================== -->
+      <div class="view-screen central-view" id="viewCentral">
+        <div class="central-content">
 
-          <!-- 1) PLAYER DE MIDIA DINAMICO (APENAS 1 BOTAO PLAY NO MEIO) -->
-          <div class="media-card" id="mediaCard">
-            <div class="media-bg-blur" id="mediaBgBlur"></div>
-
-            <div class="media-header" onclick="onMediaHeaderTap()">
-              <div class="media-art" id="mediaArtBox">
-                <img id="mediaArtImg" src="" alt="" />
-                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M9 18V5l12-2v13"/>
-                  <circle cx="6" cy="18" r="3"/>
-                  <circle cx="18" cy="16" r="3"/>
-                </svg>
+          <!-- ABA 1: DIAGNOSTICO -->
+          <div class="central-tab active" id="tabDiag">
+            <div class="diag-layout">
+              <div class="diag-cards-col diag-col-left">
+                <div class="t-card">
+                  <div class="t-icon">🌡️</div>
+                  <div class="t-info">
+                    <div class="t-label">Temp. Motor</div>
+                    <div class="t-val" id="diagCoolant">-- °C</div>
+                  </div>
+                </div>
+                <div class="t-card">
+                  <div class="t-icon">🏎️</div>
+                  <div class="t-info">
+                    <div class="t-label">Velocidade</div>
+                    <div class="t-val" id="diagSpeed">0 km/h</div>
+                  </div>
+                </div>
+                <div class="t-card clickable" id="diagDtcCard" onclick="openDtcModal()">
+                  <div class="t-icon">⚠️</div>
+                  <div class="t-info">
+                    <div class="t-label">Falhas do Motor</div>
+                    <div class="t-val" id="diagDtcVal" style="font-size:clamp(12px,1.7vw,16px);">Sem OBD2</div>
+                    <div class="t-sub">Toque para ler / limpar</div>
+                  </div>
+                </div>
               </div>
-              <div class="media-meta">
-                <div class="media-track" id="mediaTrack">Mídia Conectada</div>
-                <div class="media-sub" id="mediaSub">Spotify / Bluetooth</div>
-                <div class="eq-bars" aria-hidden="true">
-                  <span class="eq-bar"></span>
-                  <span class="eq-bar"></span>
-                  <span class="eq-bar"></span>
-                  <span class="eq-bar"></span>
-                  <span class="eq-bar"></span>
+
+              <div class="diag-center">
+                <div class="rpm-dial-wrap">
+                  <svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                      <radialGradient id="rpmDialBg" cx="50%" cy="48%" r="52%">
+                        <stop offset="0%" stop-color="#06204a"/>
+                        <stop offset="72%" stop-color="#020c22"/>
+                        <stop offset="100%" stop-color="#010510"/>
+                      </radialGradient>
+                    </defs>
+                    <circle cx="150" cy="150" r="136" fill="url(#rpmDialBg)" stroke="var(--neon-bright)" stroke-width="5"/>
+                    <circle cx="150" cy="150" r="126" fill="none" stroke="rgba(56, 232, 255, 0.35)" stroke-width="2"/>
+                    <g id="diagRpmTicks"></g>
+                    <text x="150" y="96" text-anchor="middle" fill="#ffffff" font-size="17" font-weight="800">RPM</text>
+                    <text x="150" y="114" text-anchor="middle" fill="#7dd3fc" font-size="12" font-weight="600">x1000</text>
+                    <text id="diagRpmVal" x="150" y="192" text-anchor="middle" fill="#38e8ff" font-size="24" font-weight="900">0</text>
+                    <g id="diagRpmNeedle" transform="rotate(140 150 150)">
+                      <polygon points="146,144 256,150 146,156 134,150" fill="#ff2a4b"/>
+                      <circle cx="150" cy="150" r="15" fill="#03122b" stroke="#ff4d6d" stroke-width="3"/>
+                      <circle cx="150" cy="150" r="6" fill="#ff2a4b"/>
+                    </g>
+                  </svg>
+                </div>
+                <img id="diagCarImg" class="diag-car-overlay" src="img/car-preto-verde.png" alt="Hyundai i30" />
+              </div>
+
+              <div class="diag-cards-col diag-col-right">
+                <div class="t-card">
+                  <div class="t-icon">🔋</div>
+                  <div class="t-info">
+                    <div class="t-label">Bateria</div>
+                    <div class="t-val" id="diagBattery">-- V</div>
+                  </div>
+                </div>
+                <div class="t-card">
+                  <div class="t-icon">⛽</div>
+                  <div class="t-info">
+                    <div class="t-label">Combustível</div>
+                    <div class="t-val" id="diagFuel">-- %</div>
+                  </div>
+                </div>
+                <div class="t-card">
+                  <div class="t-icon">❄️</div>
+                  <div class="t-info">
+                    <div class="t-label">Temp. Externa</div>
+                    <div class="t-val" id="diagAmbient">-- °C</div>
+                  </div>
                 </div>
               </div>
             </div>
+          </div>
 
-            <div class="progress-wrap">
-              <div class="progress-bar">
-                <div class="progress-fill" id="progressFill"></div>
+          <!-- ABA 2: GRAFICOS AO VIVO -->
+          <div class="central-tab" id="tabGraficos">
+            <div class="chart-header">
+              <div class="chart-title">Gráficos ao vivo <span>— últimos 2 minutos (cada linha na própria escala)</span></div>
+              <div class="chart-filters">
+                <button class="c-pill on" data-series="rpm" onclick="toggleSeries('rpm')">RPM</button>
+                <button class="c-pill on" data-series="speed" onclick="toggleSeries('speed')">Velocidade</button>
+                <button class="c-pill on" data-series="coolant" onclick="toggleSeries('coolant')">Temp. motor</button>
+                <button class="c-pill on" data-series="battery" onclick="toggleSeries('battery')">Bateria</button>
               </div>
             </div>
-
-            <!-- Controles limpos e simetricos: Anterior · Play/Pause (meio) · Proxima · Mapa -->
-            <div class="media-controls">
-              <button class="m-btn" onclick="media('prev')" title="Anterior">
-                <svg viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="5" width="3" height="14"/><polygon points="20 5 9 12 20 19 20 5"/></svg>
-              </button>
-              <button class="m-btn play" onclick="media('play_pause')" title="Play / Pause">
-                <svg id="playPauseIcon" viewBox="0 0 24 24" fill="currentColor">
-                  <polygon points="6 4 20 12 6 20 6 4"/>
-                </svg>
-              </button>
-              <button class="m-btn" onclick="media('next')" title="Próxima">
-                <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="4 5 15 12 4 19 4 5"/><rect x="17" y="5" width="3" height="14"/></svg>
-              </button>
-              <button class="m-btn" onclick="showMiniMap()" title="Mostrar Mini-Mapa GPS">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/>
-                  <line x1="8" y1="2" x2="8" y2="18"/>
-                  <line x1="16" y1="6" x2="16" y2="22"/>
-                </svg>
-              </button>
+            <div class="chart-box">
+              <canvas id="liveChartCanvas"></canvas>
             </div>
           </div>
 
-          <!-- 2) MINI-MAPA GPS EM TEMPO REAL (SUBSTITUI O PLAYER SEM SAIR DO TEMA) -->
-          <div class="map-card" id="mapCard">
-            <div class="map-overlay-bar">
-              <button class="map-pill-btn" onclick="showMediaPlayer()">🎵 Player</button>
-              <button class="map-pill-btn waze-go" onclick="launch('com.waze,com.google.android.apps.maps')">🧭 Abrir Waze</button>
+          <!-- ABA 3: MEU CARRO -->
+          <div class="central-tab" id="tabMeuCarro">
+            <div class="mycar-grid">
+              <div class="mycar-card span2">
+                <div class="mycar-head">
+                  <div>
+                    <div class="t-label">Odômetro do i30</div>
+                    <div class="mycar-big" id="odoDisplay">120.000 km</div>
+                  </div>
+                  <button class="btn-blue" onclick="editOdometer()">Editar km</button>
+                </div>
+              </div>
+
+              <div class="mycar-card span2">
+                <div class="mycar-head">
+                  <div>
+                    <div class="t-label">Troca de óleo (intervalo 10.000 km)</div>
+                    <div class="t-val" id="oilRemaining">Faltam 10.000 km</div>
+                  </div>
+                  <button class="btn-blue" onclick="resetOilChange()">Registrar troca</button>
+                </div>
+                <div class="oil-bar"><div class="oil-fill" id="oilBarFill" style="width:100%;"></div></div>
+              </div>
+
+              <div class="mycar-card">
+                <div class="t-label">Viagem atual</div>
+                <div class="t-val" id="mcTripKm">0.0 km</div>
+              </div>
+              <div class="mycar-card">
+                <div class="t-label">Tempo em movimento</div>
+                <div class="t-val" id="mcMovingTime">00:00:00</div>
+              </div>
+              <div class="mycar-card">
+                <div class="t-label">Velocidade máxima</div>
+                <div class="t-val" id="mcMaxSpeed">0 km/h</div>
+              </div>
+              <div class="mycar-card">
+                <div class="t-label">Velocidade média</div>
+                <div class="t-val" id="mcAvgSpeed">0 km/h</div>
+              </div>
+
+              <div class="mycar-card span2" style="align-items:flex-end;">
+                <button class="danger-btn" onclick="resetTripStats()">🗑️ Zerar viagem</button>
+              </div>
             </div>
-            <div id="miniMap"></div>
+          </div>
+
+          <!-- ABA 4: CONFIGURACOES -->
+          <div class="central-tab" id="tabConfig">
+            <div class="cfg-list">
+              <div class="cfg-row">
+                <div class="cfg-text">
+                  <div class="cfg-title">Scanner OBD2 (Bluetooth ELM327)</div>
+                  <div class="cfg-desc" id="obdStatusText">Desconectado — RPM, temperatura, bateria, combustível e falhas reais</div>
+                </div>
+                <div class="cfg-actions">
+                  <button class="btn-blue" onclick="connectObd2()">Conectar</button>
+                  <button class="btn-dark" onclick="disconnectObd2()">Desconectar</button>
+                </div>
+              </div>
+
+              <div class="cfg-row">
+                <div class="cfg-text">
+                  <div class="cfg-title">Velocidade por GPS</div>
+                  <div class="cfg-desc">Usa o GPS da multimídia quando não houver OBD2 conectado</div>
+                </div>
+                <div class="switch on" id="swGps" onclick="toggleSetting('useGps')"></div>
+              </div>
+
+              <div class="cfg-row">
+                <div class="cfg-text">
+                  <div class="cfg-title">Modo demonstração</div>
+                  <div class="cfg-desc">Simula RPM, velocidade, temperatura e gráficos ao vivo (segure a logo no topo por 2s)</div>
+                </div>
+                <div class="switch" id="swDemo" onclick="toggleSetting('demoMode')"></div>
+              </div>
+
+              <div class="cfg-row">
+                <div class="cfg-text">
+                  <div class="cfg-title">Manter tela ligada</div>
+                  <div class="cfg-desc">Impede a tela de apagar enquanto a launcher está aberta</div>
+                </div>
+                <div class="switch on" id="swKeepScreen" onclick="toggleSetting('keepScreen')"></div>
+              </div>
+
+              <div class="cfg-row">
+                <div class="cfg-text">
+                  <div class="cfg-title">Alerta de velocidade</div>
+                  <div class="cfg-desc">Velocímetro alerta em vermelho acima do limite (0 = desligado)</div>
+                </div>
+                <div class="speed-stepper">
+                  <button class="btn-dark" onclick="adjustSpeedLimit(-10)">-10</button>
+                  <span class="step-val" id="speedLimitVal">80</span>
+                  <button class="btn-dark" onclick="adjustSpeedLimit(10)">+10</button>
+                </div>
+              </div>
+
+              <div class="cfg-row">
+                <div class="cfg-text">
+                  <div class="cfg-title">Brilho do app</div>
+                  <div class="cfg-desc">Ajuste rápido de luminosidade da interface (<span id="brightnessPct">100%</span>)</div>
+                </div>
+                <input type="range" id="brightnessSlider" min="30" max="100" value="100" oninput="setAppBrightness(this.value)" style="width:130px; accent-color:var(--neon-bright);" />
+              </div>
+
+              <div class="cfg-row">
+                <div class="cfg-text">
+                  <div class="cfg-title">Atalhos da barra inferior</div>
+                  <div class="cfg-desc">Para trocar o app de um ícone da Home, segure o ícone por 1 segundo</div>
+                </div>
+                <button class="btn-red" onclick="restoreDefaultDock()">Restaurar atalhos</button>
+              </div>
+            </div>
           </div>
 
         </div>
-      </div>
 
-      <!-- DOCK EM CARROSSEL HORIZONTAL (ARRASTA PRO LADO SEM SAIR DO TEMA) -->
-      <div class="dock-shell">
-        <div class="dock-carousel" id="dockCarousel"></div>
-        <div class="dock-dots" id="dockDots"></div>
+        <!-- BARRA INFERIOR DE 5 ABAS (IGUAL AO VIDEO) -->
+        <div class="central-nav">
+          <button class="c-tab-btn active" data-tab="diag" onclick="switchCentralTab('diag')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 12l4-3"/></svg>
+            <span>Diagnóstico</span>
+          </button>
+          <button class="c-tab-btn" data-tab="graficos" onclick="switchCentralTab('graficos')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="17 7 21 7 21 11"/></svg>
+            <span>Gráficos</span>
+          </button>
+          <button class="c-tab-btn" data-tab="meucarro" onclick="switchCentralTab('meucarro')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 17h14v-5l-2-5H7l-2 5z"/><circle cx="7.5" cy="17.5" r="1.5"/><circle cx="16.5" cy="17.5" r="1.5"/></svg>
+            <span>Meu Carro</span>
+          </button>
+          <button class="c-tab-btn" data-tab="config" onclick="switchCentralTab('config')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span>Configurações</span>
+          </button>
+          <button class="c-tab-btn" onclick="goToHome()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
+            <span>Voltar</span>
+          </button>
+        </div>
       </div>
 
     </div>
   </div>
 
-  <!-- MODAL PARA EDITAR ATALHO DA DOCK (TOQUE LONGO) -->
-  <div class="picker-modal" id="pickerModal" onclick="closePicker()">
-    <div class="picker-box" onclick="event.stopPropagation()">
-      <div class="picker-head">
+  <!-- MODAL: SELETOR DE APP DA DOCK -->
+  <div class="modal-backdrop" id="pickerModal" onclick="closePicker()">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="modal-head">
         <h3>Escolher App para o Atalho</h3>
-        <div class="picker-actions">
-          <button class="picker-reset" onclick="resetCurrentDockSlot()">Restaurar padrão</button>
+        <div style="display:flex;gap:8px;">
+          <button class="btn-dark" onclick="resetCurrentDockSlot()">Padrão</button>
           <button class="close-btn" onclick="closePicker()">✕</button>
         </div>
       </div>
@@ -1209,59 +1689,148 @@
     </div>
   </div>
 
+  <!-- MODAL: FALHAS DO MOTOR (OBD2 DTC) -->
+  <div class="modal-backdrop" id="dtcModal" onclick="closeDtcModal()">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="modal-head">
+        <h3>⚠️ Falhas do Motor (OBD2)</h3>
+        <button class="close-btn" onclick="closeDtcModal()">✕</button>
+      </div>
+      <div class="dtc-list" id="dtcListBox">Toque em "Ler Falhas" com o scanner OBD2 conectado (ou ative o Modo Demonstração).</div>
+      <div style="display:flex;justify-content:flex-end;gap:10px;">
+        <button class="btn-blue" onclick="requestReadDtcs()">🔍 Ler Falhas</button>
+        <button class="btn-red" onclick="requestClearDtcs()">🧹 Limpar Falhas</button>
+      </div>
+    </div>
+  </div>
+
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
-    // ================= RELOGIO E DATA =================
+    // ================= ESTADO GLOBAL & CONFIGURACOES =================
+    const cfg = {
+      useGps: localStorage.getItem('i30_use_gps') !== '0',
+      demoMode: localStorage.getItem('i30_demo_mode') === '1',
+      keepScreen: localStorage.getItem('i30_keep_screen') !== '0',
+      speedLimit: parseInt(localStorage.getItem('i30_speed_limit') || '80', 10),
+      brightness: parseInt(localStorage.getItem('i30_brightness') || '100', 10),
+      odometerKm: parseFloat(localStorage.getItem('i30_odometer_km') || '120000'),
+      oilLastKm: parseFloat(localStorage.getItem('i30_oil_last_km') || '120000')
+    };
+
+    const telemetry = {
+      obdConnected: false,
+      speed: 0,
+      rpm: 0,
+      coolant: null,
+      battery: null,
+      fuel: null,
+      ambient: null,
+      maxSpeed: 0,
+      tripKm: 0,
+      movingSec: 0,
+      dtcs: []
+    };
+
+    const chartHistory = {
+      rpm: [],
+      speed: [],
+      coolant: [],
+      battery: []
+    };
+    const chartEnabled = { rpm: true, speed: true, coolant: true, battery: true };
+
+    // ================= RELOGIO =================
     function updateClock() {
       const now = new Date();
-      const dias = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
-      const meses = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
       const hh = String(now.getHours()).padStart(2, '0');
       const mm = String(now.getMinutes()).padStart(2, '0');
-      document.getElementById('dateText').textContent = `${dias[now.getDay()]}, ${now.getDate()} ${meses[now.getMonth()]}`;
       document.getElementById('timeText').textContent = `${hh}:${mm}`;
     }
     setInterval(updateClock, 1000);
     updateClock();
 
-    // ================= MODO NOTURNO =================
-    const NIGHT_LEVELS = [0, 0.35, 0.6];
-    let nightIdx = parseInt(localStorage.getItem('i30_night_idx') || '0', 10) % NIGHT_LEVELS.length;
-    function applyNightMode() {
-      document.getElementById('nightOverlay').style.opacity = NIGHT_LEVELS[nightIdx];
-      document.getElementById('nightBtn').classList.toggle('night-active', nightIdx > 0);
+    // ================= NAVEGACAO ENTRE VIEWS (TOPBAR SEMPRE FIXA) =================
+    function showView(viewId) {
+      closePanel();
+      closePicker();
+      document.querySelectorAll('.view-screen').forEach(v => v.classList.remove('active'));
+      document.getElementById(viewId).classList.add('active');
+      if (viewId === 'viewCentral') {
+        setTimeout(drawLiveChart, 80);
+      }
+    }
+
+    window.goToHome = function () {
+      showMediaPlayer();
+      showView('viewHome');
+    };
+
+    function openDrawer() {
+      showView('viewDrawer');
+      renderDrawerApps();
+    }
+
+    function openCentral(tabName) {
+      showView('viewCentral');
+      switchCentralTab(tabName || 'diag');
+    }
+
+    function switchCentralTab(tabName) {
+      document.querySelectorAll('.central-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.c-tab-btn[data-tab]').forEach(b => {
+        b.classList.toggle('active', b.dataset.tab === tabName);
+      });
+      const map = { diag: 'tabDiag', graficos: 'tabGraficos', meucarro: 'tabMeuCarro', config: 'tabConfig' };
+      const el = document.getElementById(map[tabName] || 'tabDiag');
+      if (el) el.classList.add('active');
+      if (tabName === 'graficos') setTimeout(drawLiveChart, 60);
+      if (tabName === 'meucarro') updateMyCarUI();
+    }
+
+    // Logo no topo: toque abre Central · segurar 2s alterna Modo Demonstração
+    let brandTimer = null, brandLong = false;
+    const topBrandBtn = document.getElementById('topBrandBtn');
+    topBrandBtn.addEventListener('pointerdown', () => {
+      brandLong = false;
+      brandTimer = setTimeout(() => {
+        brandLong = true;
+        toggleSetting('demoMode');
+      }, 1800);
+    });
+    topBrandBtn.addEventListener('pointerup', () => {
+      clearTimeout(brandTimer);
+      if (!brandLong) openCentral('diag');
+    });
+    topBrandBtn.addEventListener('pointercancel', () => clearTimeout(brandTimer));
+
+    // ================= BRILHO & MODO NOTURNO =================
+    function applyBrightness() {
+      const dimOpacity = Math.max(0, Math.min(0.75, (100 - cfg.brightness) / 100));
+      document.getElementById('nightOverlay').style.opacity = dimOpacity;
+      document.getElementById('nightBtn').classList.toggle('night-active', cfg.brightness < 85);
+      document.getElementById('brightnessSlider').value = cfg.brightness;
+      document.getElementById('brightnessPct').textContent = `${cfg.brightness}%`;
+    }
+    function setAppBrightness(val) {
+      cfg.brightness = parseInt(val, 10);
+      localStorage.setItem('i30_brightness', String(cfg.brightness));
+      applyBrightness();
     }
     function cycleNightMode() {
-      nightIdx = (nightIdx + 1) % NIGHT_LEVELS.length;
-      localStorage.setItem('i30_night_idx', String(nightIdx));
-      applyNightMode();
+      const next = cfg.brightness > 75 ? 60 : (cfg.brightness > 45 ? 38 : 100);
+      setAppBrightness(next);
     }
-    applyNightMode();
 
-    // ================= MINI-MAPA GPS EM TEMPO REAL (NO LUGAR DO PLAYER) =================
-    let leafletMap = null;
-    let gpsMarker = null;
-    let lastLat = -3.7319;
-    let lastLng = -38.5267;
+    // ================= MINI-MAPA GPS (OPENSTREETMAP ESCURO) =================
+    let leafletMap = null, gpsMarker = null;
+    let lastLat = -3.7319, lastLng = -38.5267;
 
     function initMiniMapIfNeeded() {
       if (leafletMap || typeof L === 'undefined') return;
       try {
-        leafletMap = L.map('miniMap', {
-          center: [lastLat, lastLng],
-          zoom: 16,
-          zoomControl: false,
-          attributionControl: false
-        });
-        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-          maxZoom: 19
-        }).addTo(leafletMap);
-        const icon = L.divIcon({
-          className: '',
-          html: '<div class="gps-pulse-dot"></div>',
-          iconSize: [16, 16],
-          iconAnchor: [8, 8]
-        });
+        leafletMap = L.map('miniMap', { center: [lastLat, lastLng], zoom: 16, zoomControl: false, attributionControl: false });
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(leafletMap);
+        const icon = L.divIcon({ className: '', html: '<div class="gps-pulse-dot"></div>', iconSize: [16, 16], iconAnchor: [8, 8] });
         gpsMarker = L.marker([lastLat, lastLng], { icon }).addTo(leafletMap);
       } catch (_e) {}
     }
@@ -1277,50 +1846,27 @@
         }
       }, 60);
     }
-
-    function showMediaPlayer() {
-      document.getElementById('rightSlot').classList.remove('map-mode');
-    }
+    function showMediaPlayer() { document.getElementById('rightSlot').classList.remove('map-mode'); }
 
     window.updateMapPos = function (lat, lng) {
       if (typeof lat !== 'number' || typeof lng !== 'number' || (lat === 0 && lng === 0)) return;
-      lastLat = lat;
-      lastLng = lng;
+      lastLat = lat; lastLng = lng;
       if (leafletMap && gpsMarker) {
         gpsMarker.setLatLng([lat, lng]);
         leafletMap.panTo([lat, lng], { animate: true, duration: 0.4 });
       }
     };
 
-    // ================= NAVEGACAO HOME / DOCK =================
-    window.goToHome = function () {
-      closePanel();
-      closePicker();
-      showMediaPlayer();
-      const carousel = document.getElementById('dockCarousel');
-      if (carousel) carousel.scrollTo({ left: 0, behavior: 'smooth' });
-    };
-
-    function nextDockPage() {
-      const carousel = document.getElementById('dockCarousel');
-      if (!carousel || dockTotalPages <= 1) return;
-      const nextIdx = (currentDockPage + 1) % dockTotalPages;
-      carousel.scrollTo({ left: nextIdx * carousel.clientWidth, behavior: 'smooth' });
-    }
-
-    // ================= VELOCIMETRO + SWEEP + TRIP =================
-    const CX = 150, CY = 146;
-    const START_DEG = 160;
-    const SWEEP_DEG = 220;
+    // ================= VELOCIMETRO HOME & CONTA-GIROS DIAGNOSTICO =================
+    const CX = 150, CY = 146, START_DEG = 160, SWEEP_DEG = 220;
     let isSweeping = true;
-    let latestGps = { kmh: 0, maxKmh: 0, tripKm: 0.0 };
 
     function polar(cx, cy, r, deg) {
       const rad = (deg * Math.PI) / 180;
       return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
     }
 
-    function buildTicks() {
+    function buildSpeedoTicks() {
       const g = document.getElementById('ticksGroup');
       for (let v = 0; v <= 240; v += 10) {
         const deg = START_DEG + (v / 240) * SWEEP_DEG;
@@ -1328,32 +1874,56 @@
         const isRed = (v >= 200);
         const p1 = polar(CX, CY, 117, deg);
         const p2 = polar(CX, CY, isMajor ? 103 : 109, deg);
-
         const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-        line.setAttribute('x1', p1.x.toFixed(1));
-        line.setAttribute('y1', p1.y.toFixed(1));
-        line.setAttribute('x2', p2.x.toFixed(1));
-        line.setAttribute('y2', p2.y.toFixed(1));
+        line.setAttribute('x1', p1.x.toFixed(1)); line.setAttribute('y1', p1.y.toFixed(1));
+        line.setAttribute('x2', p2.x.toFixed(1)); line.setAttribute('y2', p2.y.toFixed(1));
         line.setAttribute('stroke', isRed ? '#ef4444' : (isMajor ? '#ffffff' : '#94a3b8'));
         line.setAttribute('stroke-width', isMajor ? '3' : '1.7');
         line.setAttribute('stroke-linecap', 'round');
         g.appendChild(line);
-
         if (isMajor) {
           const pTxt = polar(CX, CY, 86, deg);
           const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-          txt.setAttribute('x', pTxt.x.toFixed(1));
-          txt.setAttribute('y', (pTxt.y + 5).toFixed(1));
-          txt.setAttribute('text-anchor', 'middle');
-          txt.setAttribute('fill', '#ffffff');
-          txt.setAttribute('font-size', '15');
-          txt.setAttribute('font-weight', '700');
+          txt.setAttribute('x', pTxt.x.toFixed(1)); txt.setAttribute('y', (pTxt.y + 5).toFixed(1));
+          txt.setAttribute('text-anchor', 'middle'); txt.setAttribute('fill', '#ffffff');
+          txt.setAttribute('font-size', '15'); txt.setAttribute('font-weight', '700');
           txt.textContent = String(v);
           g.appendChild(txt);
         }
       }
     }
-    buildTicks();
+    buildSpeedoTicks();
+
+    function buildDiagRpmTicks() {
+      const g = document.getElementById('diagRpmTicks');
+      const start = 140, sweep = 260;
+      for (let i = 0; i <= 32; i++) {
+        const rpmVal = i * 0.25;
+        const deg = start + (rpmVal / 8) * sweep;
+        const isMajor = (i % 4 === 0);
+        const isRed = (rpmVal >= 6.5);
+        const p1 = polar(150, 150, 119, deg);
+        const p2 = polar(150, 150, isMajor ? 103 : 111, deg);
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', p1.x.toFixed(1)); line.setAttribute('y1', p1.y.toFixed(1));
+        line.setAttribute('x2', p2.x.toFixed(1)); line.setAttribute('y2', p2.y.toFixed(1));
+        line.setAttribute('stroke', isRed ? '#ef4444' : (isMajor ? '#ffffff' : '#94a3b8'));
+        line.setAttribute('stroke-width', isMajor ? '3.2' : '1.6');
+        line.setAttribute('stroke-linecap', 'round');
+        g.appendChild(line);
+        if (isMajor) {
+          const pTxt = polar(150, 150, 86, deg);
+          const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          txt.setAttribute('x', pTxt.x.toFixed(1)); txt.setAttribute('y', (pTxt.y + 6).toFixed(1));
+          txt.setAttribute('text-anchor', 'middle');
+          txt.setAttribute('fill', isRed ? '#f87171' : '#ffffff');
+          txt.setAttribute('font-size', '18'); txt.setAttribute('font-weight', '800');
+          txt.textContent = String(Math.round(rpmVal));
+          g.appendChild(txt);
+        }
+      }
+    }
+    buildDiagRpmTicks();
 
     function describeArc(cx, cy, r, startDeg, endDeg) {
       if (endDeg <= startDeg + 0.5) return '';
@@ -1363,61 +1933,86 @@
       return `M ${start.x.toFixed(1)} ${start.y.toFixed(1)} A ${r} ${r} 0 ${largeArc} 1 ${end.x.toFixed(1)} ${end.y.toFixed(1)}`;
     }
 
-    function renderSpeedDial(kmh) {
-      const clamped = Math.max(0, Math.min(240, kmh));
-      document.getElementById('speedVal').textContent = Math.round(clamped);
-      const deg = START_DEG + (clamped / 240) * SWEEP_DEG;
-      document.getElementById('needleGroup').setAttribute('transform', `rotate(${deg.toFixed(1)} ${CX} ${CY})`);
-      document.getElementById('speedArcPath').setAttribute('d', describeArc(CX, CY, 120, START_DEG, deg));
+    function renderTelemetryUI() {
+      const spd = Math.max(0, Math.min(240, Math.round(telemetry.speed)));
+      const rpm = Math.max(0, Math.min(8000, Math.round(telemetry.rpm)));
 
-      const rpmRatio = Math.min(1, clamped / 180);
-      const pRpm = polar(0, 0, 15, 150 + rpmRatio * 220);
-      const rpmNeedle = document.getElementById('rpmNeedle');
-      rpmNeedle.setAttribute('x2', pRpm.x.toFixed(1));
-      rpmNeedle.setAttribute('y2', pRpm.y.toFixed(1));
-    }
-
-    window.updateSpeed = function (kmh, maxKmh, tripKm, lat, lng) {
-      latestGps = { kmh: kmh || 0, maxKmh: maxKmh || 0, tripKm: tripKm || 0.0 };
-      document.getElementById('tripVal').textContent = `${Number(latestGps.tripKm).toFixed(1)} km`;
-      document.getElementById('maxSpeedVal').textContent = `${latestGps.maxKmh} km/h`;
-      if (!isSweeping) renderSpeedDial(latestGps.kmh);
-      if (typeof lat === 'number' && typeof lng === 'number') {
-        window.updateMapPos(lat, lng);
+      // Home Speedometer
+      if (!isSweeping) {
+        document.getElementById('speedVal').textContent = spd;
+        const deg = START_DEG + (spd / 240) * SWEEP_DEG;
+        document.getElementById('needleGroup').setAttribute('transform', `rotate(${deg.toFixed(1)} ${CX} ${CY})`);
+        document.getElementById('speedArcPath').setAttribute('d', describeArc(CX, CY, 120, START_DEG, deg));
       }
-    };
+
+      // Alerta de velocidade
+      const overLimit = cfg.speedLimit > 0 && spd > cfg.speedLimit;
+      document.getElementById('speedAlertBanner').classList.toggle('show', overLimit);
+      document.getElementById('speedVal').setAttribute('fill', overLimit ? '#ff4d6d' : '#ffffff');
+
+      // Mini-RPM na Home
+      const pRpm = polar(0, 0, 15, 150 + (rpm / 8000) * 220);
+      document.getElementById('rpmNeedle').setAttribute('x2', pRpm.x.toFixed(1));
+      document.getElementById('rpmNeedle').setAttribute('y2', pRpm.y.toFixed(1));
+      document.getElementById('homeRpmDigital').textContent = rpm > 0 ? `${rpm}` : '--';
+
+      // Trip na Home
+      document.getElementById('tripVal').textContent = `${telemetry.tripKm.toFixed(1)} km`;
+      document.getElementById('maxSpeedVal').textContent = `${telemetry.maxSpeed} km/h`;
+
+      // Tela Diagnóstico
+      const rpmDeg = 140 + (rpm / 8000) * 260;
+      document.getElementById('diagRpmNeedle').setAttribute('transform', `rotate(${rpmDeg.toFixed(1)} 150 150)`);
+      document.getElementById('diagRpmVal').textContent = rpm;
+      document.getElementById('diagSpeed').textContent = `${spd} km/h`;
+      document.getElementById('diagCoolant').textContent = telemetry.coolant !== null ? `${telemetry.coolant} °C` : '-- °C';
+      document.getElementById('diagBattery').textContent = telemetry.battery !== null ? `${telemetry.battery.toFixed(1)} V` : '-- V';
+      document.getElementById('diagFuel').textContent = telemetry.fuel !== null ? `${telemetry.fuel} %` : '-- %';
+      document.getElementById('diagAmbient').textContent = telemetry.ambient !== null ? `${telemetry.ambient} °C` : '-- °C';
+
+      const dtcCard = document.getElementById('diagDtcCard');
+      const dtcVal = document.getElementById('diagDtcVal');
+      if (telemetry.dtcs.length > 0) {
+        dtcCard.classList.add('warn');
+        dtcVal.textContent = `${telemetry.dtcs.length} falha(s)`;
+      } else {
+        dtcCard.classList.remove('warn');
+        dtcVal.textContent = (telemetry.obdConnected || cfg.demoMode) ? 'Sem falhas (OK)' : 'Sem OBD2';
+      }
+    }
 
     function runStartupSweep() {
       isSweeping = true;
       const startTime = performance.now();
-      const upDur = 680, downDur = 760;
+      const upDur = 650, downDur = 720;
       function step(now) {
         const elapsed = now - startTime;
+        let v = 0;
         if (elapsed < upDur) {
-          const eased = 1 - Math.pow(1 - elapsed / upDur, 3);
-          renderSpeedDial(eased * 240);
-          requestAnimationFrame(step);
+          v = (1 - Math.pow(1 - elapsed / upDur, 3)) * 240;
         } else if (elapsed < upDur + downDur) {
-          const eased = 1 - Math.pow(1 - (elapsed - upDur) / downDur, 3);
-          renderSpeedDial((1 - eased) * 240);
-          requestAnimationFrame(step);
+          v = (1 - (1 - Math.pow(1 - (elapsed - upDur) / downDur, 3))) * 240;
         } else {
           isSweeping = false;
-          renderSpeedDial(latestGps.kmh);
+          renderTelemetryUI();
+          return;
         }
+        document.getElementById('speedVal').textContent = Math.round(v);
+        const deg = START_DEG + (v / 240) * SWEEP_DEG;
+        document.getElementById('needleGroup').setAttribute('transform', `rotate(${deg.toFixed(1)} ${CX} ${CY})`);
+        document.getElementById('speedArcPath').setAttribute('d', describeArc(CX, CY, 120, START_DEG, deg));
+        requestAnimationFrame(step);
       }
       requestAnimationFrame(step);
     }
     setTimeout(runStartupSweep, 180);
 
+    // Toque no velocímetro alterna RPM / Trip
     let showingTrip = false, speedoPressTimer = null, speedoLongPressed = false;
     const speedoBox = document.getElementById('speedoBox');
     speedoBox.addEventListener('pointerdown', () => {
       speedoLongPressed = false;
-      speedoPressTimer = setTimeout(() => {
-        speedoLongPressed = true;
-        if (window.AndroidBridge && window.AndroidBridge.resetTrip) window.AndroidBridge.resetTrip();
-      }, 750);
+      speedoPressTimer = setTimeout(() => { speedoLongPressed = true; resetTripStats(); }, 750);
     });
     speedoBox.addEventListener('pointerup', () => {
       clearTimeout(speedoPressTimer);
@@ -1429,7 +2024,262 @@
     });
     speedoBox.addEventListener('pointercancel', () => clearTimeout(speedoPressTimer));
 
-    // ================= PERSONALIZAR: CARRO, PINCAS, NEON E FAROIS LED =================
+    // ================= GPS + OBD2 + MODO DEMONSTRACAO + GRAFICOS =================
+    window.updateGps = function (kmh, maxKmh, tripKm, deltaKm, lat, lng) {
+      if (typeof lat === 'number' && typeof lng === 'number') window.updateMapPos(lat, lng);
+      if (cfg.demoMode) return;
+      if (cfg.useGps && !telemetry.obdConnected) {
+        telemetry.speed = kmh || 0;
+        if (telemetry.speed > telemetry.maxSpeed) telemetry.maxSpeed = telemetry.speed;
+      }
+      if (deltaKm > 0) {
+        telemetry.tripKm += deltaKm;
+        cfg.odometerKm += deltaKm;
+        localStorage.setItem('i30_odometer_km', cfg.odometerKm.toFixed(2));
+      }
+      renderTelemetryUI();
+    };
+
+    window.onObdStatus = function (connected, msg) {
+      telemetry.obdConnected = !!connected;
+      document.getElementById('obdStatusText').textContent = msg || (connected ? 'Conectado' : 'Desconectado');
+      document.getElementById('obdTopBtn').classList.toggle('obd-on', telemetry.obdConnected);
+      document.getElementById('gpsLabel').textContent = telemetry.obdConnected ? 'OBD2' : 'GPS';
+      renderTelemetryUI();
+    };
+
+    window.onObdData = function (jsonStr) {
+      if (cfg.demoMode) return;
+      try {
+        const d = JSON.parse(jsonStr);
+        if (d.rpm >= 0) telemetry.rpm = d.rpm;
+        if (d.speed >= 0) {
+          telemetry.speed = d.speed;
+          if (telemetry.speed > telemetry.maxSpeed) telemetry.maxSpeed = telemetry.speed;
+        }
+        if (d.coolant > -100) telemetry.coolant = d.coolant;
+        if (d.fuel >= 0) telemetry.fuel = d.fuel;
+        if (d.ambient > -100) telemetry.ambient = d.ambient;
+        if (d.voltage > 0) telemetry.battery = d.voltage;
+        renderTelemetryUI();
+      } catch (_e) {}
+    };
+
+    window.onObdDtc = function (codesJson, msg) {
+      try {
+        telemetry.dtcs = JSON.parse(codesJson) || [];
+      } catch (_e) { telemetry.dtcs = []; }
+      const box = document.getElementById('dtcListBox');
+      if (telemetry.dtcs.length > 0) {
+        box.innerHTML = `<div style="margin-bottom:8px;color:#fca5a5;font-weight:700;">${msg}</div>` +
+          telemetry.dtcs.map(c => `<div style="padding:6px 8px;border-bottom:1px solid rgba(255,255,255,0.1);">🔴 <b>${c}</b></div>`).join('');
+      } else {
+        box.innerHTML = `<div style="color:#4ade80;font-weight:700;">✅ ${msg || 'Nenhuma falha encontrada'}</div>`;
+      }
+      renderTelemetryUI();
+    };
+
+    // Loop de 1 segundo: atualiza Modo Demonstração, tempo em movimento e Gráficos ao vivo
+    let demoPhase = 0;
+    setInterval(() => {
+      if (cfg.demoMode) {
+        demoPhase += 0.14;
+        const spd = Math.max(0, Math.round(52 + 48 * Math.sin(demoPhase) + 18 * Math.sin(demoPhase * 2.3)));
+        const rpm = Math.round(900 + spd * 42 + 450 * Math.abs(Math.sin(demoPhase * 1.7)));
+        telemetry.speed = spd;
+        telemetry.rpm = Math.min(7200, rpm);
+        telemetry.coolant = Math.round(88 + 4 * Math.sin(demoPhase * 0.4));
+        telemetry.battery = 14.1 + 0.2 * Math.sin(demoPhase * 0.5);
+        telemetry.fuel = 68;
+        telemetry.ambient = 29;
+        if (spd > telemetry.maxSpeed) telemetry.maxSpeed = spd;
+        telemetry.tripKm += spd / 3600;
+        cfg.odometerKm += spd / 3600;
+        renderTelemetryUI();
+      }
+
+      if (telemetry.speed >= 3) {
+        telemetry.movingSec += 1;
+      }
+
+      // Grava 1 ponto por segundo (120 pontos = últimos 2 minutos)
+      chartHistory.rpm.push(telemetry.rpm || 0);
+      chartHistory.speed.push(telemetry.speed || 0);
+      chartHistory.coolant.push(telemetry.coolant !== null ? telemetry.coolant : 0);
+      chartHistory.battery.push(telemetry.battery !== null ? telemetry.battery : 0);
+      ['rpm', 'speed', 'coolant', 'battery'].forEach(k => {
+        if (chartHistory[k].length > 120) chartHistory[k].shift();
+      });
+
+      if (document.getElementById('tabGraficos').classList.contains('active')) drawLiveChart();
+      if (document.getElementById('tabMeuCarro').classList.contains('active')) updateMyCarUI();
+    }, 1000);
+
+    function toggleSeries(key) {
+      chartEnabled[key] = !chartEnabled[key];
+      document.querySelector(`.c-pill[data-series="${key}"]`).classList.toggle('on', chartEnabled[key]);
+      drawLiveChart();
+    }
+
+    function drawLiveChart() {
+      const canvas = document.getElementById('liveChartCanvas');
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width < 20 || rect.height < 20) return;
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      const W = rect.width, H = rect.height;
+      const padL = 10, padR = 10, padT = 14, padB = 22;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+
+      ctx.clearRect(0, 0, W, H);
+
+      // Grade de fundo
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const y = padT + (plotH / 4) * i;
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+      }
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '11px sans-serif';
+      ctx.fillText('-2:00', padL, H - 5);
+      ctx.fillText('-1:00', padL + plotW / 2 - 14, H - 5);
+      ctx.fillText('Agora', W - padR - 32, H - 5);
+
+      const defs = [
+        { key: 'rpm',     color: '#ef4444', max: 8000 },
+        { key: 'speed',   color: '#38bdf8', max: 200  },
+        { key: 'coolant', color: '#f97316', max: 130  },
+        { key: 'battery', color: '#22c55e', max: 16   }
+      ];
+
+      defs.forEach(s => {
+        if (!chartEnabled[s.key]) return;
+        const arr = chartHistory[s.key];
+        if (arr.length < 2) return;
+        ctx.strokeStyle = s.color;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        const stepX = plotW / 119;
+        const startIdx = Math.max(0, 120 - arr.length);
+        arr.forEach((val, idx) => {
+          const x = padL + (startIdx + idx) * stepX;
+          const norm = Math.max(0, Math.min(1, val / s.max));
+          const y = padT + plotH * (1 - norm);
+          if (idx === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+      });
+    }
+
+    // ================= MEU CARRO =================
+    function formatHMS(sec) {
+      const h = String(Math.floor(sec / 3600)).padStart(2, '0');
+      const m = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${h}:${m}:${s}`;
+    }
+
+    function updateMyCarUI() {
+      const odo = Math.round(cfg.odometerKm);
+      document.getElementById('odoDisplay').textContent = `${odo.toLocaleString('pt-BR')} km`;
+
+      const used = Math.max(0, cfg.odometerKm - cfg.oilLastKm);
+      const rem = Math.max(0, Math.round(10000 - used));
+      const pct = Math.max(0, Math.min(100, (rem / 10000) * 100));
+      document.getElementById('oilRemaining').textContent = rem > 0 ? `Faltam ${rem.toLocaleString('pt-BR')} km` : '⚠️ Troca de óleo vencida!';
+      document.getElementById('oilBarFill').style.width = `${pct}%`;
+
+      document.getElementById('mcTripKm').textContent = `${telemetry.tripKm.toFixed(1)} km`;
+      document.getElementById('mcMovingTime').textContent = formatHMS(telemetry.movingSec);
+      document.getElementById('mcMaxSpeed').textContent = `${telemetry.maxSpeed} km/h`;
+      const avg = telemetry.movingSec > 5 ? Math.round((telemetry.tripKm / (telemetry.movingSec / 3600))) : 0;
+      document.getElementById('mcAvgSpeed').textContent = `${avg} km/h`;
+    }
+
+    function editOdometer() {
+      const val = prompt('Informe a quilometragem atual do seu i30 (km):', String(Math.round(cfg.odometerKm)));
+      if (val !== null) {
+        const num = parseFloat(val.replace(/[^\d.]/g, ''));
+        if (!isNaN(num) && num >= 0) {
+          cfg.odometerKm = num;
+          localStorage.setItem('i30_odometer_km', String(num));
+          updateMyCarUI();
+        }
+      }
+    }
+
+    function resetOilChange() {
+      cfg.oilLastKm = cfg.odometerKm;
+      localStorage.setItem('i30_oil_last_km', String(cfg.oilLastKm));
+      updateMyCarUI();
+    }
+
+    function resetTripStats() {
+      telemetry.tripKm = 0;
+      telemetry.maxSpeed = 0;
+      telemetry.movingSec = 0;
+      if (window.AndroidBridge && window.AndroidBridge.resetTrip) window.AndroidBridge.resetTrip();
+      renderTelemetryUI();
+      updateMyCarUI();
+    }
+
+    // ================= CONFIGURACOES =================
+    function syncSettingsUI() {
+      document.getElementById('swGps').classList.toggle('on', cfg.useGps);
+      document.getElementById('swDemo').classList.toggle('on', cfg.demoMode);
+      document.getElementById('swKeepScreen').classList.toggle('on', cfg.keepScreen);
+      document.getElementById('speedLimitVal').textContent = cfg.speedLimit > 0 ? String(cfg.speedLimit) : 'OFF';
+      applyBrightness();
+      if (window.AndroidBridge && window.AndroidBridge.setKeepScreenOn) {
+        window.AndroidBridge.setKeepScreenOn(cfg.keepScreen);
+      }
+    }
+
+    function toggleSetting(key) {
+      cfg[key] = !cfg[key];
+      const storageKey = { useGps: 'i30_use_gps', demoMode: 'i30_demo_mode', keepScreen: 'i30_keep_screen' }[key];
+      localStorage.setItem(storageKey, cfg[key] ? '1' : '0');
+      if (key === 'demoMode' && !cfg.demoMode) {
+        telemetry.speed = 0; telemetry.rpm = 0; telemetry.coolant = null; telemetry.battery = null; telemetry.fuel = null; telemetry.ambient = null;
+        renderTelemetryUI();
+      }
+      syncSettingsUI();
+    }
+
+    function adjustSpeedLimit(delta) {
+      cfg.speedLimit = Math.max(0, Math.min(220, cfg.speedLimit + delta));
+      localStorage.setItem('i30_speed_limit', String(cfg.speedLimit));
+      syncSettingsUI();
+      renderTelemetryUI();
+    }
+
+    function connectObd2() { if (window.AndroidBridge && window.AndroidBridge.connectObd2) window.AndroidBridge.connectObd2(); }
+    function disconnectObd2() { if (window.AndroidBridge && window.AndroidBridge.disconnectObd2) window.AndroidBridge.disconnectObd2(); }
+
+    function openDtcModal() { document.getElementById('dtcModal').classList.add('open'); }
+    function closeDtcModal() { document.getElementById('dtcModal').classList.remove('open'); }
+    function requestReadDtcs() {
+      if (cfg.demoMode) {
+        window.onObdDtc(JSON.stringify(['P0420 - Eficiência do Catalisador (Demo)']), '1 falha simulada (Modo Demo)');
+      } else if (window.AndroidBridge && window.AndroidBridge.readObd2Dtc) {
+        window.AndroidBridge.readObd2Dtc();
+      }
+    }
+    function requestClearDtcs() {
+      if (cfg.demoMode) {
+        window.onObdDtc('[]', 'Falhas simuladas apagadas');
+      } else if (window.AndroidBridge && window.AndroidBridge.clearObd2Dtc) {
+        window.AndroidBridge.clearObd2Dtc();
+      }
+    }
+
+    // ================= PERSONALIZAR: CARRO, PINCAS, NEON, FAROIS =================
     const NEON_THEMES = {
       azul:     { neon: '#00b7ff', bright: '#38e8ff', dark: '#0369a1', glow: 'rgba(0, 183, 255, 0.72)',   bgFilter: 'none' },
       vermelho: { neon: '#ff2a4b', bright: '#ff6b81', dark: '#9f1239', glow: 'rgba(255, 42, 75, 0.74)',   bgFilter: 'hue-rotate(150deg) saturate(1.25)' },
@@ -1447,6 +2297,7 @@
       const src = `img/car-${currentCar}-${currentCaliper}.png`;
       document.getElementById('carImg').src = src;
       document.getElementById('carReflection').src = src;
+      document.getElementById('diagCarImg').src = src;
       document.querySelectorAll('[data-car]').forEach(el => el.classList.toggle('active', el.dataset.car === currentCar));
       document.querySelectorAll('[data-caliper]').forEach(el => el.classList.toggle('active', el.dataset.caliper === currentCaliper));
     }
@@ -1472,8 +2323,7 @@
       document.getElementById('hubOuter').setAttribute('stroke', t.bright);
       document.getElementById('hubInner').setAttribute('fill', t.neon);
       document.getElementById('hexFrame').setAttribute('stroke', t.neon);
-      document.getElementById('rpmBar1').setAttribute('fill', t.bright);
-      document.getElementById('rpmBar2').setAttribute('fill', t.bright);
+      document.getElementById('homeRpmDigital').setAttribute('fill', t.bright);
       document.getElementById('maxSpeedVal').setAttribute('fill', t.bright);
       document.querySelectorAll('[data-theme]').forEach(el => el.classList.toggle('active', el.dataset.theme === currentTheme));
     }
@@ -1495,15 +2345,6 @@
     }
     function togglePanel(e) { if (e) e.stopPropagation(); document.getElementById('customPanel').classList.toggle('open'); }
     function closePanel() { document.getElementById('customPanel').classList.remove('open'); }
-
-    applyCarVisual();
-    applyNeonTheme();
-    if (headlightsOn) {
-      document.getElementById('carBox').classList.remove('lights-on');
-      setTimeout(() => applyHeadlights(), 320);
-    } else {
-      applyHeadlights();
-    }
 
     // ================= PLAYER DE MIDIA REAL =================
     let mediaNeedsPerm = false;
@@ -1532,8 +2373,7 @@
         }
 
         card.classList.toggle('playing', !!info.isPlaying);
-        const icon = document.getElementById('playPauseIcon');
-        icon.innerHTML = info.isPlaying
+        document.getElementById('playPauseIcon').innerHTML = info.isPlaying
           ? '<rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>'
           : '<polygon points="6 4 20 12 6 20 6 4"/>';
       } catch (_e) {}
@@ -1547,190 +2387,165 @@
       }
     }
 
-    // ================= DOCK EM CARROSSEL HORIZONTAL (PAGINA 1 = FAVORITOS, PAGINAS 2+ = TODOS OS APPS) =================
+    // ================= DOCK INFERIOR (IGUAL AO VIDEO + BOTAO PAINEL + BOTAO APPS) =================
     const DEFAULT_DOCK = [
       { label: 'Waze', pkg: 'com.waze', isMapTrigger: true, svg: '<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#33ccff"/><path d="M48 33c0-9-7.5-15-16.5-15S15 24 15 33c0 4 1.5 7 3.5 9.2-1 1.5-2.6 2.5-4.5 2.8 1.5 2.8 5 4.2 9 4.2h16c5.8 0 9-4.5 9-16.2z" fill="#fff" stroke="#1e293b" stroke-width="2.5"/><circle cx="27" cy="30" r="2.3" fill="#1e293b"/><circle cx="38" cy="30" r="2.3" fill="#1e293b"/><path d="M27 36c2 2.4 7.5 2.4 9.5 0" fill="none" stroke="#1e293b" stroke-width="2.3" stroke-linecap="round"/><circle cx="24" cy="49" r="3.6" fill="#1e293b"/><circle cx="39" cy="49" r="3.6" fill="#1e293b"/></svg>' },
       { label: 'YouTube', pkg: 'com.google.android.youtube', svg: '<svg viewBox="0 0 64 64"><rect x="4" y="12" width="56" height="40" rx="12" fill="#ff0000"/><polygon points="26,22 44,32 26,42" fill="#ffffff"/></svg>' },
       { label: 'Spotify', pkg: 'com.spotify.music', svg: '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#1db954"/><path d="M18 25c9-2.8 21-2.2 29 2.2" fill="none" stroke="#081c0f" stroke-width="4.2" stroke-linecap="round"/><path d="M20 33.5c7.5-2.2 17.5-1.6 24.2 2" fill="none" stroke="#081c0f" stroke-width="3.6" stroke-linecap="round"/><path d="M22.5 41.5c6-1.6 13.8-1.2 19.2 1.6" fill="none" stroke="#081c0f" stroke-width="3" stroke-linecap="round"/></svg>' },
       { label: 'Netflix', pkg: 'com.netflix.mediaclient', svg: '<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#0b0b0b"/><path d="M20 12h7.5v40H20z" fill="#b91c1c"/><path d="M36.5 12H44v40h-7.5z" fill="#b91c1c"/><polygon points="20,12 27.5,12 44,52 36.5,52" fill="#e50914"/></svg>' },
+      { label: 'Painel', special: 'central', svg: '<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#0c4a6e"/><circle cx="32" cy="32" r="20" fill="none" stroke="#38e8ff" stroke-width="4"/><line x1="32" y1="32" x2="44" y2="22" stroke="#ff4d6d" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="32" r="4" fill="#ffffff"/></svg>' },
       { label: 'Bluetooth', pkg: 'com.android.bluetooth,com.syu.bt,com.ts.MainUI', svg: '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#2563eb"/><polyline points="22 22 42 42 32 51 32 13 42 22 22 42" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>' },
       { label: 'Vídeos', pkg: 'org.videolan.vlc,com.mxtech.videoplayer.ad,com.syu.video', svg: '<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#312e81"/><rect x="10" y="14" width="44" height="10" rx="2" fill="#e2e8f0"/><path d="M16 14l6 10M28 14l6 10M40 14l6 10" stroke="#1e1b4b" stroke-width="3.5"/><rect x="10" y="24" width="44" height="28" rx="4" fill="#4f46e5"/><polygon points="27,30 41,38 27,46" fill="#ffffff"/></svg>' },
       { label: 'Música', pkg: 'com.google.android.apps.youtube.music,com.maxmpz.audioplayer,com.syu.music', svg: '<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#7e22ce"/><path d="M26 44V20l20-4v24" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="21" cy="44" r="5.5" fill="#ffffff"/><circle cx="41" cy="40" r="5.5" fill="#ffffff"/></svg>' },
-      { label: 'Rádio', pkg: 'com.syu.radio,com.android.fmradio,com.ts.radio', svg: '<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#334155"/><line x1="16" y1="22" x2="46" y2="11" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/><rect x="11" y="22" width="42" height="28" rx="6" fill="#cbd5e1"/><circle cx="23" cy="36" r="7" fill="#1e293b"/><rect x="34" y="29" width="14" height="5" rx="2" fill="#0284c7"/><line x1="34" y1="39" x2="48" y2="39" stroke="#334155" stroke-width="2.5"/><line x1="34" y1="44" x2="48" y2="44" stroke="#334155" stroke-width="2.5"/></svg>' }
+      { label: 'Rádio', pkg: 'com.syu.radio,com.android.fmradio,com.ts.radio', svg: '<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#334155"/><line x1="16" y1="22" x2="46" y2="11" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/><rect x="11" y="22" width="42" height="28" rx="6" fill="#cbd5e1"/><circle cx="23" cy="36" r="7" fill="#1e293b"/><rect x="34" y="29" width="14" height="5" rx="2" fill="#0284c7"/><line x1="34" y1="39" x2="48" y2="39" stroke="#334155" stroke-width="2.5"/><line x1="34" y1="44" x2="48" y2="44" stroke="#334155" stroke-width="2.5"/></svg>' },
+      { label: 'Apps', special: 'drawer', svg: '<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#0f2952" stroke="#38e8ff" stroke-width="3"/><rect x="15" y="15" width="13" height="13" rx="3" fill="#ffffff"/><rect x="36" y="15" width="13" height="13" rx="3" fill="#ffffff"/><rect x="15" y="36" width="13" height="13" rx="3" fill="#ffffff"/><rect x="36" y="36" width="13" height="13" rx="3" fill="#ffffff"/></svg>' }
     ];
 
     let customDock = {};
     try { customDock = JSON.parse(localStorage.getItem('i30_custom_dock') || '{}'); } catch (_e) { customDock = {}; }
-
     let installedAppsCache = [];
     let editingSlot = -1;
-    let dockTotalPages = 1;
-    let currentDockPage = 0;
 
-    function buildDockButton(item, defSvg, slotIdxForEdit) {
-      const btn = document.createElement('button');
-      btn.className = 'app-btn';
-
-      const iconDiv = document.createElement('div');
-      iconDiv.className = 'app-icon';
-      if (item.icon) {
-        const img = document.createElement('img');
-        img.src = `data:image/png;base64,${item.icon}`;
-        img.alt = item.label;
-        iconDiv.appendChild(img);
-      } else if (defSvg) {
-        iconDiv.innerHTML = defSvg;
-      }
-
-      const lbl = document.createElement('span');
-      lbl.className = 'app-label';
-      lbl.textContent = item.label;
-      btn.appendChild(iconDiv);
-      btn.appendChild(lbl);
-
-      let pressTimer = null, wasLong = false, startX = 0, moved = false;
-      btn.addEventListener('pointerdown', (e) => {
-        wasLong = false;
-        moved = false;
-        startX = e.clientX;
-        if (slotIdxForEdit >= 0) {
-          pressTimer = setTimeout(() => {
-            if (!moved) {
-              wasLong = true;
-              openPickerForSlot(slotIdxForEdit);
-            }
-          }, 620);
-        }
-      });
-      btn.addEventListener('pointermove', (e) => {
-        if (Math.abs(e.clientX - startX) > 12) {
-          moved = true;
-          clearTimeout(pressTimer);
-        }
-      });
-      btn.addEventListener('pointerup', () => {
-        clearTimeout(pressTimer);
-        if (!wasLong && !moved) {
-          // Se clicar em Waze/Maps, abre o Mini-Mapa no lugar do Player sem sair do tema!
-          const pkgLower = (item.pkg || '').toLowerCase();
-          if (item.isMapTrigger || pkgLower === 'com.waze' || pkgLower === 'com.google.android.apps.maps') {
-            showMiniMap();
-          } else {
-            launch(item.pkg);
-          }
-        }
-      });
-      btn.addEventListener('pointercancel', () => clearTimeout(pressTimer));
-      return btn;
-    }
-
-    function renderDockCarousel() {
-      const carousel = document.getElementById('dockCarousel');
-      const dotsEl = document.getElementById('dockDots');
-      carousel.innerHTML = '';
-
-      // Página 1: os 8 atalhos principais (editáveis com toque longo)
-      const slide1 = document.createElement('div');
-      slide1.className = 'dock-slide';
+    function renderDock() {
+      const bar = document.getElementById('dockBar');
+      bar.innerHTML = '';
       DEFAULT_DOCK.forEach((def, idx) => {
-        const saved = customDock[idx];
+        const saved = def.special ? null : customDock[idx];
         const item = saved || def;
-        slide1.appendChild(buildDockButton(item, saved ? null : def.svg, idx));
-      });
-      carousel.appendChild(slide1);
 
-      // Páginas 2+: todos os outros aplicativos da multimídia em blocos de 8
-      const perPage = 8;
-      for (let i = 0; i < installedAppsCache.length; i += perPage) {
-        const chunk = installedAppsCache.slice(i, i + perPage);
-        const slide = document.createElement('div');
-        slide.className = 'dock-slide';
-        chunk.forEach(app => {
-          slide.appendChild(buildDockButton(app, null, -1));
+        const btn = document.createElement('button');
+        btn.className = 'app-btn';
+        const iconDiv = document.createElement('div');
+        iconDiv.className = 'app-icon';
+        if (saved && saved.icon) {
+          const img = document.createElement('img');
+          img.src = `data:image/png;base64,${saved.icon}`;
+          iconDiv.appendChild(img);
+        } else {
+          iconDiv.innerHTML = def.svg;
+        }
+        const lbl = document.createElement('span');
+        lbl.className = 'app-label';
+        lbl.textContent = item.label;
+        btn.appendChild(iconDiv);
+        btn.appendChild(lbl);
+
+        let pressTimer = null, wasLong = false;
+        btn.addEventListener('pointerdown', () => {
+          wasLong = false;
+          if (!def.special) {
+            pressTimer = setTimeout(() => { wasLong = true; openPickerForSlot(idx); }, 700);
+          }
         });
-        carousel.appendChild(slide);
-      }
+        btn.addEventListener('pointerup', () => {
+          clearTimeout(pressTimer);
+          if (wasLong) return;
+          if (def.special === 'drawer') openDrawer();
+          else if (def.special === 'central') openCentral('diag');
+          else if (item.isMapTrigger || (item.pkg || '').toLowerCase() === 'com.waze') showMiniMap();
+          else launch(item.pkg);
+        });
+        btn.addEventListener('pointercancel', () => clearTimeout(pressTimer));
+        btn.addEventListener('pointerleave', () => clearTimeout(pressTimer));
 
-      dockTotalPages = carousel.children.length;
-      dotsEl.innerHTML = '';
-      for (let p = 0; p < dockTotalPages; p++) {
-        const d = document.createElement('div');
-        d.className = 'dock-dot' + (p === currentDockPage ? ' active' : '');
-        dotsEl.appendChild(d);
-      }
+        bar.appendChild(btn);
+      });
     }
 
-    const dockCarouselEl = document.getElementById('dockCarousel');
-    dockCarouselEl.addEventListener('scroll', () => {
-      if (!dockCarouselEl.clientWidth) return;
-      const idx = Math.round(dockCarouselEl.scrollLeft / dockCarouselEl.clientWidth);
-      if (idx !== currentDockPage) {
-        currentDockPage = idx;
-        document.querySelectorAll('.dock-dot').forEach((d, i) => d.classList.toggle('active', i === idx));
-      }
-    });
+    function restoreDefaultDock() {
+      customDock = {};
+      localStorage.removeItem('i30_custom_dock');
+      renderDock();
+    }
 
-    window.addEventListener('resize', () => {
-      dockCarouselEl.scrollTo({ left: currentDockPage * dockCarouselEl.clientWidth, behavior: 'auto' });
-      if (leafletMap) setTimeout(() => leafletMap.invalidateSize(), 100);
-    });
-
-    renderDockCarousel();
-
+    // ================= GAVETA DE APPS & PICKER =================
     window.renderInstalledApps = function (jsonString) {
-      try {
-        installedAppsCache = JSON.parse(jsonString) || [];
-        renderDockCarousel();
-      } catch (_e) {}
+      try { installedAppsCache = JSON.parse(jsonString) || []; } catch (_e) { installedAppsCache = []; }
+      renderDrawerApps();
     };
+
+    function refreshApps() {
+      if (window.AndroidBridge && window.AndroidBridge.reloadApps) window.AndroidBridge.reloadApps();
+    }
+
+    function renderDrawerApps() {
+      const grid = document.getElementById('drawerGrid');
+      const q = (document.getElementById('appSearchInput').value || '').trim().toLowerCase();
+      const filtered = installedAppsCache.filter(a => !q || a.label.toLowerCase().includes(q));
+      if (!filtered.length) {
+        grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:#94a3b8;padding:30px;">Nenhum aplicativo encontrado.</div>';
+        return;
+      }
+      grid.innerHTML = '';
+      filtered.forEach(app => {
+        const b = document.createElement('button');
+        b.className = 'drawer-item';
+        b.onclick = () => launch(app.pkg);
+        const img = document.createElement('img');
+        img.src = app.icon ? `data:image/png;base64,${app.icon}` : '';
+        const sp = document.createElement('span');
+        sp.textContent = app.label;
+        b.appendChild(img); b.appendChild(sp);
+        grid.appendChild(b);
+      });
+    }
+    function filterDrawerApps() { renderDrawerApps(); }
 
     function openPickerForSlot(slotIdx) {
       editingSlot = slotIdx;
       const grid = document.getElementById('pickerGrid');
-      if (!installedAppsCache.length) {
-        grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:#94a3b8;padding:24px;">Carregando apps...</div>';
-      } else {
-        grid.innerHTML = '';
-        installedAppsCache.forEach(app => {
-          const b = document.createElement('button');
-          b.className = 'drawer-item';
-          b.onclick = () => {
-            customDock[editingSlot] = { label: app.label, pkg: app.pkg, icon: app.icon };
-            localStorage.setItem('i30_custom_dock', JSON.stringify(customDock));
-            renderDockCarousel();
-            closePicker();
-          };
-          const img = document.createElement('img');
-          img.src = app.icon ? `data:image/png;base64,${app.icon}` : '';
-          const sp = document.createElement('span');
-          sp.textContent = app.label;
-          b.appendChild(img);
-          b.appendChild(sp);
-          grid.appendChild(b);
-        });
-      }
+      grid.innerHTML = '';
+      installedAppsCache.forEach(app => {
+        const b = document.createElement('button');
+        b.className = 'drawer-item';
+        b.onclick = () => {
+          customDock[editingSlot] = { label: app.label, pkg: app.pkg, icon: app.icon };
+          localStorage.setItem('i30_custom_dock', JSON.stringify(customDock));
+          renderDock();
+          closePicker();
+        };
+        const img = document.createElement('img');
+        img.src = app.icon ? `data:image/png;base64,${app.icon}` : '';
+        const sp = document.createElement('span');
+        sp.textContent = app.label;
+        b.appendChild(img); b.appendChild(sp);
+        grid.appendChild(b);
+      });
       document.getElementById('pickerModal').classList.add('open');
     }
-
     function resetCurrentDockSlot() {
       if (editingSlot >= 0) {
         delete customDock[editingSlot];
         localStorage.setItem('i30_custom_dock', JSON.stringify(customDock));
-        renderDockCarousel();
+        renderDock();
         closePicker();
       }
     }
+    function closePicker() { document.getElementById('pickerModal').classList.remove('open'); editingSlot = -1; }
 
-    function closePicker() {
-      document.getElementById('pickerModal').classList.remove('open');
-      editingSlot = -1;
-    }
-
-    // ================= PONTE ANDROID =================
+    // ================= PONTE ANDROID & INICIALIZACAO =================
     function launch(pkgs) { if (window.AndroidBridge) window.AndroidBridge.launchApp(pkgs); }
     function media(action) { if (window.AndroidBridge) window.AndroidBridge.mediaControl(action); }
     function openSettings() { if (window.AndroidBridge) window.AndroidBridge.openSettings(); }
     function exitLauncher() { if (window.AndroidBridge && window.AndroidBridge.exitApp) window.AndroidBridge.exitApp(); }
+
+    window.addEventListener('resize', () => {
+      if (leafletMap) setTimeout(() => leafletMap.invalidateSize(), 100);
+      if (document.getElementById('tabGraficos').classList.contains('active')) drawLiveChart();
+    });
+
+    applyCarVisual();
+    applyNeonTheme();
+    syncSettingsUI();
+    renderDock();
+    updateMyCarUI();
+    renderTelemetryUI();
+    if (headlightsOn) {
+      document.getElementById('carBox').classList.remove('lights-on');
+      setTimeout(() => applyHeadlights(), 320);
+    } else {
+      applyHeadlights();
+    }
   </script>
 </body>
 </html>
