@@ -11,8 +11,8 @@ android {
         applicationId = "com.i30black.launcher"
         minSdk = 24
         targetSdk = 34
-        versionCode = 11
-        versionName = "11.0"
+        versionCode = 13
+        versionName = "13.0"
     }
 
     buildTypes {

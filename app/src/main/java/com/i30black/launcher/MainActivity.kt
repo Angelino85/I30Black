@@ -35,6 +35,8 @@ import android.view.WindowManager
 import android.webkit.JavascriptInterface
 import android.webkit.WebSettings
 import android.webkit.WebView
+import android.webkit.ValueCallback
+import android.webkit.WebChromeClient
 import android.webkit.WebViewClient
 import android.widget.Toast
 import org.json.JSONArray
@@ -60,6 +62,7 @@ class MainActivity : Activity(), LocationListener {
     private var activeController: MediaController? = null
     private var sessionsListener: MediaSessionManager.OnActiveSessionsChangedListener? = null
     private var pageLoaded = false
+    private var filePathCallback: ValueCallback<Array<Uri>>? = null
 
     private var bcTitle: String = ""
     private var bcArtist: String = ""
@@ -85,6 +88,29 @@ class MainActivity : Activity(), LocationListener {
             }
             if (pageLoaded && activeController == null) {
                 pushMediaState()
+            }
+        }
+    }
+
+
+    private val navBroadcastReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (intent == null || !pageLoaded) return
+            val active = intent.getBooleanExtra("active", false)
+            val pkg = intent.getStringExtra("pkg").orEmpty()
+            val title = intent.getStringExtra("title").orEmpty()
+            val text = intent.getStringExtra("text").orEmpty()
+            val sub = intent.getStringExtra("sub").orEmpty()
+            val obj = JSONObject().apply {
+                put("active", active)
+                put("app", if (pkg.contains("waze")) "Waze" else "Maps")
+                put("title", title)
+                put("text", text)
+                put("sub", sub)
+            }
+            val payload = JSONObject.quote(obj.toString())
+            runOnUiThread {
+                webView.evaluateJavascript("if (window.onNavUpdate) window.onNavUpdate($payload);", null)
             }
         }
     }
@@ -144,13 +170,34 @@ class MainActivity : Activity(), LocationListener {
             settings.domStorageEnabled = true
             settings.allowFileAccess = true
             settings.cacheMode = WebSettings.LOAD_DEFAULT
-            settings.userAgentString = "AngeloI30Monster/11.0 (Linux; Android) AppleWebKit/537.36"
+            settings.userAgentString = "AngeloMonsterIA/13.0 (Linux; Android) AppleWebKit/537.36"
             webViewClient = object : WebViewClient() {
                 override fun onPageFinished(view: WebView?, url: String?) {
                     super.onPageFinished(view, url)
                     pageLoaded = true
                     loadInstalledAppsAsync()
                     setupMediaSession()
+                }
+            }
+            webChromeClient = object : WebChromeClient() {
+                override fun onShowFileChooser(
+                    webView: WebView?,
+                    filePathCallback: ValueCallback<Array<Uri>>?,
+                    fileChooserParams: FileChooserParams?
+                ): Boolean {
+                    this@MainActivity.filePathCallback?.onReceiveValue(null)
+                    this@MainActivity.filePathCallback = filePathCallback
+                    return try {
+                        val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
+                            addCategory(Intent.CATEGORY_OPENABLE)
+                            type = "image/*"
+                        }
+                        startActivityForResult(Intent.createChooser(intent, "Escolher imagem de fundo"), 2001)
+                        true
+                    } catch (_: Exception) {
+                        this@MainActivity.filePathCallback = null
+                        false
+                    }
                 }
             }
             addJavascriptInterface(AndroidBridge(this@MainActivity), "AndroidBridge")
@@ -179,11 +226,14 @@ class MainActivity : Activity(), LocationListener {
             addAction("com.syu.music.metachanged")
             addAction("com.android.bluetooth.avrcpcontroller.intent.action.TRACK_EVENT")
         }
+        val navFilter = IntentFilter(MediaListenerService.ACTION_NAV_UPDATE)
         try {
             if (Build.VERSION.SDK_INT >= 33) {
                 registerReceiver(mediaBroadcastReceiver, filter, Context.RECEIVER_EXPORTED)
+                registerReceiver(navBroadcastReceiver, navFilter, Context.RECEIVER_NOT_EXPORTED)
             } else {
                 registerReceiver(mediaBroadcastReceiver, filter)
+                registerReceiver(navBroadcastReceiver, navFilter)
             }
         } catch (_: Exception) {
         }
@@ -200,6 +250,7 @@ class MainActivity : Activity(), LocationListener {
         mainHandler.removeCallbacks(progressUpdater)
         obd2Manager.disconnect()
         try { unregisterReceiver(mediaBroadcastReceiver) } catch (_: Exception) {}
+        try { unregisterReceiver(navBroadcastReceiver) } catch (_: Exception) {}
         detachMediaController()
         sessionsListener?.let {
             try { mediaSessionManager?.removeOnActiveSessionsChangedListener(it) } catch (_: Exception) {}
@@ -371,6 +422,17 @@ class MainActivity : Activity(), LocationListener {
         } catch (_: Exception) {}
     }
 
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == 2001) {
+            val res = if (resultCode == RESULT_OK && data?.data != null) arrayOf(data.data!!) else null
+            filePathCallback?.onReceiveValue(res)
+            filePathCallback = null
+        }
+    }
+
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == 1001 && grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
@@ -524,7 +586,7 @@ class MainActivity : Activity(), LocationListener {
         @JavascriptInterface
         fun openNotificationAccess() {
             runOnUiThread {
-                Toast.makeText(context, "Ative 'Angelo i30 Monster Midia' em Acesso a Notificações", Toast.LENGTH_LONG).show()
+                Toast.makeText(context, "Ative 'Angelo Monster IA Midia' em Acesso a Notificações", Toast.LENGTH_LONG).show()
             }
             try {
                 val intent = Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).apply {
@@ -578,6 +640,14 @@ class MainActivity : Activity(), LocationListener {
             runOnUiThread {
                 Toast.makeText(context, "Viagem zerada", Toast.LENGTH_SHORT).show()
             }
+        }
+
+
+        @JavascriptInterface
+        fun adjustVolume(delta: Int) {
+            val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+            val dir = if (delta > 0) AudioManager.ADJUST_RAISE else AudioManager.ADJUST_LOWER
+            audioManager.adjustStreamVolume(AudioManager.STREAM_MUSIC, dir, AudioManager.FLAG_SHOW_UI)
         }
 
         @JavascriptInterface
