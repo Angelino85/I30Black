@@ -459,7 +459,6 @@
       </div>
       <div class="login-remember">
         <label><input type="checkbox" id="rememberCred" checked /> Lembrar credencial</label>
-        <button class="btn-dark" onclick="openSbModal()">⚙️ Supabase</button>
       </div>
       <button class="btn-blue" style="padding:12px; font-size:14px;" id="loginSubmitBtn" onclick="attemptLogin()">Entrar no Sistema</button>
       <div class="login-msg" id="loginMsg"></div>
@@ -868,8 +867,8 @@
     const DEFAULT_SB_URL = 'https://pobzvewcsmsetidbybpi.supabase.co';
     const DEFAULT_SB_KEY = 'sb_publishable_N4rGtPFufhX2G_sRuxdfPg_r-3XGu6l';
 
-    let sbUrl = localStorage.getItem('i30_sb_url') || DEFAULT_SB_URL;
-    let sbKey = localStorage.getItem('i30_sb_key') || DEFAULT_SB_KEY;
+    let sbUrl = (localStorage.getItem('i30_sb_url') || '').trim() || DEFAULT_SB_URL;
+    let sbKey = (localStorage.getItem('i30_sb_key') || '').trim() || DEFAULT_SB_KEY;
     let startupDone = false;
 
     function openSbModal() {
@@ -892,18 +891,36 @@
     }
 
     async function verifyUserInSupabase(nome, pin) {
-      const u = encodeURIComponent(nome.trim().toLowerCase());
-      const url = `${sbUrl}/rest/v1/usuarios_launcher?select=id,nome,pin,ativo&ilike.nome=${u}&limit=1`;
-      const res = await fetch(url, { headers: sbHeaders() });
-      if (!res.ok) throw new Error('Falha ao consultar Supabase');
-      const rows = await res.json();
+      const cleanName = nome.trim();
+      const baseUrl = (sbUrl || DEFAULT_SB_URL).replace(/\/+$/, '');
+      const key = sbKey || DEFAULT_SB_KEY;
+      const headers = { 'apikey': key, 'Content-Type': 'application/json' };
+      if (key && key.startsWith('eyJ')) headers['Authorization'] = `Bearer ${key}`;
+
+      // Primeiro tenta igualdade exata (ex.: "angelo"), depois busca lista para comparar case-insensitive
+      let url = `${baseUrl}/rest/v1/usuarios_launcher?select=id,nome,pin,ativo&nome=eq.${encodeURIComponent(cleanName)}&limit=1`;
+      let res = await fetch(url, { headers });
+      if (!res.ok) {
+        const txt = await res.text().catch(() => '');
+        throw new Error(`HTTP ${res.status} ${txt.slice(0, 120)}`);
+      }
+      let rows = await res.json();
+      if (!rows || !rows.length) {
+        const allRes = await fetch(`${baseUrl}/rest/v1/usuarios_launcher?select=id,nome,pin,ativo&limit=50`, { headers });
+        if (!allRes.ok) {
+          const txt = await allRes.text().catch(() => '');
+          throw new Error(`HTTP ${allRes.status} ${txt.slice(0, 120)}`);
+        }
+        const allRows = await allRes.json();
+        rows = (allRows || []).filter(r => String(r.nome || '').trim().toLowerCase() === cleanName.toLowerCase());
+      }
       if (!rows || !rows.length) return { ok: false, reason: 'Usuário não cadastrado no Painel Admin Externo.' };
       const user = rows[0];
       if (!user.ativo) return { ok: false, reason: 'Usuário bloqueado no Painel Admin Externo.' };
       if (String(user.pin).trim() !== String(pin).trim()) return { ok: false, reason: 'PIN incorreto.' };
-      fetch(`${sbUrl}/rest/v1/usuarios_launcher?id=eq.${user.id}`, {
+      fetch(`${baseUrl}/rest/v1/usuarios_launcher?id=eq.${user.id}`, {
         method: 'PATCH',
-        headers: sbHeaders(),
+        headers,
         body: JSON.stringify({ ultimo_acesso: new Date().toISOString() })
       }).catch(() => {});
       return { ok: true, nome: user.nome };
@@ -941,8 +958,7 @@
         const r = await verifyUserInSupabase(nome, pin);
         if (!r.ok) { msg.textContent = r.reason; return; }
         grantAccess(r.nome, saveCred, pin);
-      } catch (_e) {
-        // Fallback offline se já tiver credencial salva anteriormente
+      } catch (err) {
         try {
           const saved = JSON.parse(localStorage.getItem('i30_saved_cred') || 'null');
           if (saved && saved.nome.toLowerCase() === nome.toLowerCase() && saved.pin === pin) {
@@ -950,7 +966,8 @@
             return;
           }
         } catch (_e2) {}
-        msg.textContent = 'Sem internet para validar. Conecte a multimídia ao Wi-Fi.';
+        const detail = (err && err.message) ? err.message : 'falha de rede';
+        msg.textContent = `Erro ao validar: ${detail}`;
       }
     }
 
