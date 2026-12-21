@@ -435,7 +435,7 @@
       .right-slot { width: 100%; max-width: 400px; height: clamp(104px, 25vh, 148px); }
       .hero { grid-column: 2; grid-row: 1; }
       .car-box { width: min(48vw, 76vh); margin-left: 0; }
-      .dock-bar { grid-column: 1 / -1; grid-row: 2; grid-template-columns: repeat(10, 1fr); }
+      .dock-bar { grid-column: 1 / -1; grid-row: 2; grid-template-columns: repeat(11, 1fr); }
       .drawer-grid { grid-template-columns: repeat(6, 1fr); }
       .diag-layout { grid-template-columns: 28% 1fr 28%; }
       .diag-center { grid-column: 2; }
@@ -1404,6 +1404,7 @@
       { label: 'Vídeos', pkg: 'org.videolan.vlc,com.mxtech.videoplayer.ad,com.google.android.apps.photos', svg: '<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#312e81"/><rect x="10" y="14" width="44" height="10" rx="2" fill="#e2e8f0"/><path d="M16 14l6 10M28 14l6 10M40 14l6 10" stroke="#1e1b4b" stroke-width="3.5"/><rect x="10" y="24" width="44" height="28" rx="4" fill="#4f46e5"/><polygon points="27,30 41,38 27,46" fill="#ffffff"/></svg>' },
       { label: 'Música', pkg: 'com.google.android.apps.youtube.music,com.spotify.music', svg: '<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#7e22ce"/><path d="M26 44V20l20-4v24" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="21" cy="44" r="5.5" fill="#ffffff"/><circle cx="41" cy="40" r="5.5" fill="#ffffff"/></svg>' },
       { label: 'Rádio', pkg: 'com.syu.radio,com.android.fmradio,tunein.player', svg: '<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#334155"/><line x1="16" y1="22" x2="46" y2="11" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/><rect x="11" y="22" width="42" height="28" rx="6" fill="#cbd5e1"/><circle cx="23" cy="36" r="7" fill="#1e293b"/><rect x="34" y="29" width="14" height="5" rx="2" fill="#0284c7"/><line x1="34" y1="39" x2="48" y2="39" stroke="#334155" stroke-width="2.5"/><line x1="34" y1="44" x2="48" y2="44" stroke="#334155" stroke-width="2.5"/></svg>' },
+      { label: 'SaimoTV', pkg: 'com.saimotv.app,com.saimotv,tv.saimo.app,com.saimo.tv', special: 'saimotv', svg: '<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#1e1b4b" stroke="#ff2a85" stroke-width="3"/><rect x="14" y="18" width="36" height="24" rx="5" fill="none" stroke="#38e8ff" stroke-width="3.5"/><polygon points="28,24 39,30 28,36" fill="#ff2a85"/><line x1="22" y1="48" x2="42" y2="48" stroke="#38e8ff" stroke-width="3.5" stroke-linecap="round"/></svg>' },
       { label: 'Apps', special: 'drawer', svg: '<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#0f2952" stroke="#38e8ff" stroke-width="3"/><rect x="15" y="15" width="13" height="13" rx="3" fill="#ffffff"/><rect x="36" y="15" width="13" height="13" rx="3" fill="#ffffff"/><rect x="15" y="36" width="13" height="13" rx="3" fill="#ffffff"/><rect x="36" y="36" width="13" height="13" rx="3" fill="#ffffff"/></svg>' }
     ];
     let customDock = JSON.parse(localStorage.getItem('i30_custom_dock') || '{}');
@@ -1423,6 +1424,7 @@
         btn.addEventListener('pointerup', (e) => {
           e.preventDefault(); e.stopPropagation(); clearTimeout(timer); if (long) return;
           if (def.special === 'drawer') openDrawer();
+          else if (def.special === 'saimotv') launchSaimoTV();
           else if (def.special === 'central') openCentral('diag');
           else if (item.isMapTrigger) showMiniMap();
           else launchForSlot(item.pkg, idx, def.fallback || '');
@@ -1460,6 +1462,14 @@
       document.getElementById('pickerModal').classList.add('open');
     };
 
+    function launchSaimoTV() {
+      const pkgs = 'com.saimotv.app,com.saimotv,tv.saimo.app,com.saimo.tv,iptv.saimotv';
+      if (window.AndroidBridge && window.AndroidBridge.launchAppForSlot) {
+        window.AndroidBridge.launchAppForSlot(pkgs, -1, '');
+      } else if (window.AndroidBridge && window.AndroidBridge.launchApp) {
+        window.AndroidBridge.launchApp(pkgs);
+      }
+    }
     function launch(pkgs) { if (window.AndroidBridge) window.AndroidBridge.launchApp(pkgs); }
     function launchForSlot(pkgs, idx, fb) { if (window.AndroidBridge) window.AndroidBridge.launchAppForSlot(pkgs, idx, fb); }
     function media(a) { if (window.AndroidBridge) window.AndroidBridge.mediaControl(a); }
