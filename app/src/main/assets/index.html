@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Angelo i30 Monster</title>
+  <title>Angelo i30 Monster v12</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
     * {
@@ -29,6 +29,158 @@
       background: #00040d;
       color: #ffffff;
       font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+    }
+
+    /* ================= TELA DE LOGIN (ANTES DA APRESENTACAO) ================= */
+    .login-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 300;
+      background: radial-gradient(circle at top, #071e4b 0%, #020817 65%, #00030a 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .login-overlay.hidden { display: none !important; }
+
+    .login-card {
+      width: min(94vw, 400px);
+      background: rgba(6, 18, 46, 0.94);
+      border: 2px solid var(--neon-bright);
+      box-shadow: 0 0 36px var(--neon-glow), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      border-radius: 22px;
+      padding: 24px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      backdrop-filter: blur(12px);
+    }
+    .login-brand {
+      text-align: center;
+      font-size: 24px;
+      font-weight: 900;
+      font-style: italic;
+      line-height: 1.1;
+    }
+    .login-sub {
+      text-align: center;
+      font-size: 12px;
+      color: #94a3b8;
+      margin-top: -8px;
+    }
+    .login-field label {
+      display: block;
+      font-size: 12px;
+      color: #cbd5e1;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+    .login-field input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(56, 232, 255, 0.35);
+      background: rgba(2, 8, 23, 0.9);
+      color: #ffffff;
+      font-size: 15px;
+      outline: none;
+      user-select: text;
+    }
+    .login-field input:focus {
+      border-color: var(--neon-bright);
+      box-shadow: 0 0 0 3px rgba(56, 232, 255, 0.2);
+    }
+    .login-remember {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: #e2e8f0;
+      cursor: pointer;
+    }
+    .login-remember input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--neon-bright);
+    }
+    .login-btn {
+      width: 100%;
+      padding: 13px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, var(--neon), #0284c7);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      box-shadow: 0 0 18px var(--neon-glow);
+    }
+    .login-btn:active { transform: scale(0.98); }
+    .login-msg {
+      min-height: 18px;
+      font-size: 12.5px;
+      font-weight: 600;
+      text-align: center;
+      color: #f87171;
+    }
+    .login-msg.ok { color: #4ade80; }
+    .login-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      color: #64748b;
+    }
+    .login-cfg-link {
+      background: none;
+      border: none;
+      color: #7dd3fc;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .login-sb-box {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px;
+      border-radius: 12px;
+      background: rgba(2, 8, 24, 0.75);
+      border: 1px solid rgba(56, 232, 255, 0.25);
+    }
+    .login-sb-box.open { display: flex; }
+
+    /* ================= TELA DE APRESENTACAO (BOAS-VINDAS) ================= */
+    .splash-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 250;
+      background: radial-gradient(circle at center, #082052 0%, #010612 72%);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+    }
+    .splash-overlay.show { display: flex; }
+    .splash-title {
+      font-size: clamp(24px, 5vw, 44px);
+      font-weight: 900;
+      font-style: italic;
+      text-align: center;
+      animation: splashPop 0.9s ease-out both;
+    }
+    .splash-sub {
+      font-size: clamp(13px, 2.2vw, 18px);
+      color: #7dd3fc;
+      font-weight: 600;
+      letter-spacing: 1px;
+    }
+    @keyframes splashPop {
+      0% { opacity: 0; transform: scale(0.84); }
+      100% { opacity: 1; transform: scale(1); }
     }
 
     /* ================= FUNDO NEON PULSANTE ================= */
@@ -91,16 +243,26 @@
       overflow: hidden;
     }
 
-    /* ================= BARRA SUPERIOR FIXA (COM LOGO ANGELO i30 MONSTER) ================= */
+    /* Borda vermelha pulsante quando excede limite de velocidade */
+    .app-shell.speed-danger {
+      box-shadow: inset 0 0 0 5px #ef4444, inset 0 0 42px rgba(239, 68, 68, 0.78);
+      animation: borderDanger 0.55s ease-in-out infinite alternate;
+    }
+    @keyframes borderDanger {
+      0%   { box-shadow: inset 0 0 0 3px rgba(239,68,68,0.6), inset 0 0 24px rgba(239,68,68,0.45); }
+      100% { box-shadow: inset 0 0 0 6px #ff2a4b, inset 0 0 54px rgba(239,68,68,0.92); }
+    }
+
+    /* ================= BARRA SUPERIOR FIXA (MAIOR E EDITAVEL) ================= */
     .topbar {
       flex: 0 0 auto;
-      height: clamp(42px, 5.6vh, 56px);
+      height: clamp(48px, 6.6vh, 66px);
       display: flex;
       align-items: center;
       justify-content: space-between;
       padding: 0 clamp(8px, 1.8vw, 18px);
-      background: linear-gradient(180deg, rgba(2, 8, 24, 0.96) 0%, rgba(4, 16, 44, 0.84) 100%);
-      border-bottom: 1.5px solid rgba(56, 232, 255, 0.28);
+      background: linear-gradient(180deg, rgba(2, 8, 24, 0.96) 0%, rgba(4, 16, 44, 0.86) 100%);
+      border-bottom: 1.5px solid rgba(56, 232, 255, 0.32);
       box-shadow: 0 2px 14px rgba(0, 0, 0, 0.65);
       z-index: 80;
       gap: 6px;
@@ -113,49 +275,58 @@
       flex-shrink: 0;
     }
 
-    /* Logo central estilo "i30 Maikão Edition" -> "Angelo i30 Monster" */
     .top-brand {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: clamp(5px, 1vw, 10px);
+      gap: clamp(6px, 1.2vw, 12px);
       cursor: pointer;
       min-width: 0;
-      padding: 2px 6px;
-      border-radius: 10px;
+      padding: 3px 10px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+    .top-brand:active {
+      background: rgba(56, 232, 255, 0.1);
+      border-color: rgba(56, 232, 255, 0.45);
     }
     .top-brand-text {
-      font-size: clamp(13px, 2.3vw, 24px);
+      font-size: clamp(16px, 3vw, 31px);
       font-weight: 900;
       font-style: italic;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.5px;
       white-space: nowrap;
       line-height: 1;
       text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
     }
-    .brand-angelo {
+    .brand-part1 {
       background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 55%, #94a3b8 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
-    .brand-i30 {
+    .brand-part2 {
       background: linear-gradient(180deg, #ffffff 0%, #7dd3fc 65%, #38bdf8 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      margin: 0 3px;
+      margin: 0 4px;
     }
-    .brand-monster {
+    .brand-part3 {
       background: linear-gradient(180deg, #ffb347 0%, #ff6a00 45%, #ef233c 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       filter: drop-shadow(0 0 8px rgba(255, 94, 0, 0.55));
     }
-    .top-hyundai-svg {
-      width: clamp(26px, 4.2vw, 44px);
-      height: auto;
+    .top-emblem-wrap {
+      width: clamp(32px, 5vw, 54px);
+      height: clamp(28px, 4.4vh, 42px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
       flex-shrink: 0;
-      filter: drop-shadow(0 0 6px var(--neon-glow));
+      filter: drop-shadow(0 0 8px var(--neon-glow));
     }
+    .top-emblem-wrap svg { width: 100%; height: 100%; }
 
     .nav-btn {
       background: none;
@@ -192,7 +363,7 @@
       white-space: nowrap;
     }
 
-    /* ================= CORPO PRINCIPAL (ALTERNA VIEWS MANTENDO TOPBAR FIXA) ================= */
+    /* ================= CORPO PRINCIPAL ================= */
     .app-body {
       flex: 1 1 0;
       min-height: 0;
@@ -209,28 +380,28 @@
     }
     .view-screen.active { display: flex; flex-direction: column; }
 
-    /* Alerta visual de excesso de velocidade */
     .speed-alert-banner {
       position: absolute;
       top: 8px;
       left: 50%;
       transform: translateX(-50%);
       z-index: 95;
-      background: rgba(220, 38, 38, 0.94);
+      background: rgba(220, 38, 38, 0.96);
       border: 2px solid #fecaca;
-      box-shadow: 0 0 24px rgba(239, 68, 68, 0.9);
+      box-shadow: 0 0 26px rgba(239, 68, 68, 0.95);
       color: #ffffff;
-      font-weight: 800;
-      font-size: clamp(12px, 1.8vw, 16px);
-      padding: 6px 16px;
+      font-weight: 900;
+      font-size: clamp(12px, 1.9vw, 17px);
+      padding: 7px 18px;
       border-radius: 999px;
       display: none;
-      animation: alertBlink 0.7s ease-in-out infinite alternate;
+      animation: alertBlink 0.55s ease-in-out infinite alternate;
       pointer-events: none;
+      white-space: nowrap;
     }
     .speed-alert-banner.show { display: block; }
     @keyframes alertBlink {
-      0% { opacity: 0.72; transform: translateX(-50%) scale(0.98); }
+      0% { opacity: 0.72; transform: translateX(-50%) scale(0.97); }
       100% { opacity: 1; transform: translateX(-50%) scale(1.04); }
     }
 
@@ -257,7 +428,7 @@
       left: clamp(4px, 1.4vw, 18px);
       width: clamp(82px, 19vw, 152px);
       z-index: 10;
-      pointer-events: none;
+      cursor: pointer;
       filter: drop-shadow(0 0 14px var(--neon-glow));
     }
 
@@ -307,6 +478,7 @@
       filter: blur(1.2px) saturate(1.25) brightness(0.95) drop-shadow(0 0 12px var(--neon-glow));
       pointer-events: none;
       z-index: 1;
+      object-fit: contain;
       -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0.42) 38%, rgba(0,0,0,0.08) 68%, rgba(0,0,0,0) 90%);
       mask-image: linear-gradient(to bottom, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0.42) 38%, rgba(0,0,0,0.08) 68%, rgba(0,0,0,0) 90%);
       animation: waterReflectWave 3.8s ease-in-out infinite alternate;
@@ -344,6 +516,7 @@
       height: 100%;
       z-index: 3;
       display: block;
+      object-fit: contain;
       filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.75)) drop-shadow(0 0 14px var(--neon-glow));
     }
 
@@ -360,7 +533,7 @@
     }
     .car-box.lights-on .headlights-img { opacity: 1; }
 
-    /* Botão Personalizar recolhível */
+    /* Botão Personalizar */
     .custom-toggle {
       position: absolute;
       top: clamp(2px, 0.6vh, 8px);
@@ -386,15 +559,17 @@
       top: clamp(48px, 6.8vh, 70px);
       right: clamp(2px, 0.8vw, 10px);
       z-index: 45;
-      width: clamp(190px, 34vw, 238px);
-      background: rgba(4, 15, 36, 0.95);
+      width: clamp(210px, 42vw, 270px);
+      max-height: 70vh;
+      overflow-y: auto;
+      background: rgba(4, 15, 36, 0.96);
       border: 1.5px solid var(--neon-bright);
-      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.8), 0 0 20px var(--neon-glow);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.85), 0 0 20px var(--neon-glow);
       border-radius: 16px;
-      padding: 11px 13px;
+      padding: 12px 13px;
       display: none;
       flex-direction: column;
-      gap: 9px;
+      gap: 10px;
       backdrop-filter: blur(10px);
     }
     .custom-panel.open { display: flex; }
@@ -413,8 +588,8 @@
       background: rgba(255,255,255,0.1);
       border: 1px solid rgba(255,255,255,0.24);
       color: #ffffff;
-      width: 24px;
-      height: 24px;
+      width: 26px;
+      height: 26px;
       border-radius: 50%;
       font-size: 13px;
       display: flex;
@@ -422,7 +597,7 @@
       justify-content: center;
       cursor: pointer;
     }
-    .option-label { font-size: 11px; color: #cbd5e1; margin-bottom: 4px; font-weight: 500; }
+    .option-label { font-size: 11px; color: #cbd5e1; margin-bottom: 4px; font-weight: 600; }
     .swatch-pill {
       display: inline-flex;
       align-items: center;
@@ -441,6 +616,28 @@
     }
     .swatch.active { border-color: #ffffff; transform: scale(1.16); box-shadow: 0 0 12px var(--neon-bright); }
 
+    .model-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+    .model-chip {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 10px;
+      padding: 6px 8px;
+      color: #e2e8f0;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+    .model-chip.active {
+      background: rgba(0, 183, 255, 0.26);
+      border-color: var(--neon-bright);
+      color: #ffffff;
+    }
+
     .lights-toggle-btn {
       display: flex;
       align-items: center;
@@ -449,7 +646,7 @@
       background: rgba(255, 255, 255, 0.08);
       border: 1px solid rgba(255, 255, 255, 0.22);
       border-radius: 10px;
-      padding: 6px 10px;
+      padding: 7px 10px;
       color: #f1f5f9;
       font-size: 12px;
       font-weight: 600;
@@ -653,7 +850,7 @@
     .map-pill-btn.waze-go { background: rgba(51, 204, 255, 0.94); color: #020817; border-color: #ffffff; }
     .gps-pulse-dot { width: 16px; height: 16px; border-radius: 50%; background: #38e8ff; border: 3px solid #ffffff; box-shadow: 0 0 16px #00b7ff; }
 
-    /* ================= DOCK INFERIOR ESTILO TRAPEZOIDE NEON (IGUAL AO VIDEO) ================= */
+    /* ================= DOCK INFERIOR ================= */
     .dock-bar {
       flex: 0 0 auto;
       border: 2px solid var(--neon-bright);
@@ -702,13 +899,14 @@
       text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
     }
 
-    /* ================= VIEW 2: GAVETA DE APPS (BARRA SUPERIOR FIXA) ================= */
+    /* ================= VIEW 2: GAVETA DE APPS (COM TRAVA ANTI-TOQUE FANTASMA) ================= */
     .drawer-view {
-      background: rgba(2, 10, 26, 0.88);
+      background: rgba(2, 10, 26, 0.9);
       backdrop-filter: blur(12px);
       padding: 12px 16px 16px;
       gap: 12px;
     }
+    .drawer-view.ghost-lock .drawer-grid { pointer-events: none; }
     .drawer-header {
       flex: 0 0 auto;
       display: flex;
@@ -729,6 +927,7 @@
       color: #ffffff;
       font-size: 13px;
       outline: none;
+      user-select: text;
     }
     .pill-action {
       background: rgba(0, 183, 255, 0.22);
@@ -774,13 +973,12 @@
       text-overflow: ellipsis;
     }
 
-    /* ================= VIEW 3: CENTRAL PROFISSIONAL (4 ABAS + VOLTAR) ================= */
+    /* ================= VIEW 3: CENTRAL PROFISSIONAL ================= */
     .central-view {
       background: linear-gradient(180deg, rgba(3, 12, 32, 0.86) 0%, rgba(2, 8, 22, 0.94) 100%);
       backdrop-filter: blur(8px);
       justify-content: space-between;
     }
-
     .central-content {
       flex: 1 1 0;
       min-height: 0;
@@ -790,11 +988,9 @@
       display: flex;
       flex-direction: column;
     }
-
     .central-tab { display: none; width: 100%; height: 100%; flex: 1 1 0; }
     .central-tab.active { display: flex; flex-direction: column; }
 
-    /* ----- ABA 1: DIAGNOSTICO (RPM GIGANTE + i30 + 6 CARDS DE TELEMETRIA) ----- */
     .diag-layout {
       flex: 1 1 0;
       min-height: 0;
@@ -804,7 +1000,6 @@
       gap: clamp(8px, 1.4vh, 14px);
       align-items: center;
     }
-
     .diag-center {
       grid-column: 1 / -1;
       grid-row: 1;
@@ -814,28 +1009,17 @@
       align-items: center;
       justify-content: center;
     }
-
-    .rpm-dial-wrap {
-      width: min(58vw, 31vh);
-      height: min(58vw, 31vh);
-      position: relative;
-    }
+    .rpm-dial-wrap { width: min(58vw, 31vh); height: min(58vw, 31vh); position: relative; }
     .rpm-dial-wrap svg { width: 100%; height: 100%; filter: drop-shadow(0 0 18px var(--neon-glow)); }
-
     .diag-car-overlay {
       width: min(52vw, 28vh);
       margin-top: calc(min(58vw, 31vh) * -0.22);
       z-index: 4;
       pointer-events: none;
+      object-fit: contain;
       filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.85)) drop-shadow(0 0 12px var(--neon-glow));
     }
-
-    .diag-cards-col {
-      display: flex;
-      flex-direction: column;
-      gap: clamp(6px, 1.1vh, 12px);
-      justify-content: center;
-    }
+    .diag-cards-col { display: flex; flex-direction: column; gap: clamp(6px, 1.1vh, 12px); justify-content: center; }
 
     .t-card {
       background: linear-gradient(180deg, rgba(10, 32, 74, 0.72) 0%, rgba(4, 15, 38, 0.88) 100%);
@@ -868,13 +1052,7 @@
     .t-val { font-size: clamp(15px, 2.3vw, 22px); font-weight: 800; color: #ffffff; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .t-sub { font-size: 10.5px; color: #7dd3fc; }
 
-    /* ----- ABA 2: GRAFICOS AO VIVO ----- */
-    .chart-header {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
+    .chart-header { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
     .chart-title { font-size: clamp(13px, 2vw, 18px); font-weight: 800; color: #ffffff; }
     .chart-title span { font-weight: 400; color: #94a3b8; font-size: 0.8em; }
     .chart-filters { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -904,12 +1082,7 @@
     }
     #liveChartCanvas { width: 100%; height: 100%; display: block; }
 
-    /* ----- ABA 3: MEU CARRO ----- */
-    .mycar-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: clamp(8px, 1.4vh, 14px);
-    }
+    .mycar-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: clamp(8px, 1.4vh, 14px); }
     .mycar-card {
       background: linear-gradient(180deg, rgba(10, 32, 74, 0.72) 0%, rgba(4, 15, 38, 0.88) 100%);
       border: 1.5px solid rgba(56, 232, 255, 0.4);
@@ -920,10 +1093,11 @@
       gap: 6px;
     }
     .mycar-card.span2 { grid-column: 1 / -1; }
-    .mycar-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .mycar-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     .mycar-big { font-size: clamp(20px, 3.2vw, 30px); font-weight: 900; color: #ffffff; }
     .oil-bar { width: 100%; height: 8px; background: rgba(255,255,255,0.14); border-radius: 999px; overflow: hidden; margin-top: 4px; }
     .oil-fill { height: 100%; background: linear-gradient(90deg, #22c55e, #38bdf8); border-radius: 999px; transition: width 0.3s ease; }
+    .interval-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
     .danger-btn {
       background: rgba(239, 68, 68, 0.22);
       border: 1.5px solid #ef4444;
@@ -935,13 +1109,7 @@
       cursor: pointer;
     }
 
-    /* ----- ABA 4: CONFIGURACOES (FIEL AO VIDEO) ----- */
-    .cfg-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      padding-bottom: 12px;
-    }
+    .cfg-list { display: flex; flex-direction: column; gap: 10px; padding-bottom: 12px; }
     .cfg-row {
       background: linear-gradient(180deg, rgba(10, 32, 74, 0.68) 0%, rgba(4, 15, 38, 0.86) 100%);
       border: 1px solid rgba(56, 232, 255, 0.32);
@@ -951,6 +1119,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
+      flex-wrap: wrap;
     }
     .cfg-text { min-width: 0; flex: 1; }
     .cfg-title { font-size: clamp(13px, 1.8vw, 16px); font-weight: 700; color: #ffffff; }
@@ -988,7 +1157,6 @@
       cursor: pointer;
     }
 
-    /* Toggle Switch estilo iOS/Android */
     .switch {
       position: relative;
       width: 48px;
@@ -1014,15 +1182,8 @@
     .switch.on::after { transform: translateX(22px); }
 
     .speed-stepper { display: flex; align-items: center; gap: 6px; }
-    .step-val {
-      min-width: 48px;
-      text-align: center;
-      font-weight: 800;
-      font-size: 14px;
-      color: var(--neon-bright);
-    }
+    .step-val { min-width: 48px; text-align: center; font-weight: 800; font-size: 14px; color: var(--neon-bright); }
 
-    /* ----- BARRA INFERIOR DE 5 ABAS DA CENTRAL (ESTILO TRAPEZOIDE AZUL DO VIDEO) ----- */
     .central-nav {
       flex: 0 0 auto;
       display: grid;
@@ -1055,7 +1216,7 @@
     }
     .c-tab-btn svg { width: clamp(18px, 2.6vh, 24px); height: clamp(18px, 2.6vh, 24px); }
 
-    /* ================= MODAIS (PICKER DOCK / FALHAS DTC / ODOMETRO) ================= */
+    /* ================= MODAIS ================= */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -1070,12 +1231,13 @@
     .modal-backdrop.open { display: flex; }
     .modal-box {
       width: min(94vw, 540px);
-      max-height: 82vh;
+      max-height: 86vh;
+      overflow-y: auto;
       background: rgba(6, 18, 44, 0.97);
       border: 1.5px solid var(--neon-bright);
       box-shadow: 0 0 28px var(--neon-glow);
       border-radius: 18px;
-      padding: 15px;
+      padding: 16px;
       display: flex;
       flex-direction: column;
       gap: 12px;
@@ -1088,6 +1250,34 @@
       padding-bottom: 8px;
     }
     .picker-grid { overflow-y: auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .emblem-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .emblem-item {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1.5px solid rgba(255, 255, 255, 0.18);
+      border-radius: 12px;
+      padding: 8px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      color: #cbd5e1;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .emblem-item.active { border-color: var(--neon-bright); background: rgba(0, 183, 255, 0.2); color: #ffffff; }
+    .emblem-item svg { width: 36px; height: 28px; }
+    .modal-input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1.5px solid rgba(56, 232, 255, 0.4);
+      background: rgba(2, 8, 23, 0.9);
+      color: #ffffff;
+      font-size: 15px;
+      outline: none;
+      user-select: text;
+    }
     .dtc-list {
       background: rgba(0, 0, 0, 0.35);
       border: 1px solid rgba(255,255,255,0.14);
@@ -1099,9 +1289,8 @@
       overflow-y: auto;
     }
 
-    /* ================= MODO HORIZONTAL (16:9 / 16:10 / TABLETS) ================= */
     @media (orientation: landscape) {
-      .topbar { height: clamp(36px, 7.6vh, 48px); }
+      .topbar { height: clamp(42px, 8.2vh, 56px); }
       .home-view {
         display: grid !important;
         grid-template-columns: 42% 1fr;
@@ -1111,32 +1300,18 @@
         padding: clamp(4px, 1vh, 10px) clamp(12px, 2vw, 22px) clamp(6px, 1.2vh, 10px);
       }
       .home-view:not(.active) { display: none !important; }
-
       .middle { grid-column: 1; grid-row: 1; flex-direction: column; justify-content: center; gap: 8px; height: 100%; }
       .speedo-box { width: min(30vw, 43vh); height: min(30vw, 43vh); }
       .right-slot { flex: 0 0 auto; width: 100%; max-width: 390px; height: clamp(100px, 25vh, 148px); }
       .media-card { padding: 8px 12px; gap: 5px; }
       .media-art { width: clamp(34px, 7.5vh, 46px); height: clamp(34px, 7.5vh, 46px); }
-
       .hero { grid-column: 2; grid-row: 1; height: 100%; }
       .brand-logo { width: clamp(82px, 12vw, 140px); top: 0; }
       .car-box { width: min(50vw, 78vh); max-width: 94%; max-height: 76%; margin-left: 0; }
-
-      .dock-bar {
-        grid-column: 1 / -1;
-        grid-row: 2;
-        grid-template-columns: repeat(10, 1fr);
-        padding: clamp(5px, 1.1vh, 9px) clamp(8px, 1.4vw, 14px);
-      }
+      .dock-bar { grid-column: 1 / -1; grid-row: 2; grid-template-columns: repeat(10, 1fr); padding: clamp(5px, 1.1vh, 9px) clamp(8px, 1.4vw, 14px); }
       .app-icon { width: clamp(32px, 7vh, 48px); height: clamp(32px, 7vh, 48px); }
-
       .drawer-grid { grid-template-columns: repeat(6, 1fr); }
-
-      /* Diagnóstico em 3 colunas igualzinho ao vídeo no modo horizontal! */
-      .diag-layout {
-        grid-template-columns: 28% 1fr 28%;
-        grid-template-rows: 1fr;
-      }
+      .diag-layout { grid-template-columns: 28% 1fr 28%; grid-template-rows: 1fr; }
       .diag-center { grid-column: 2; grid-row: 1; }
       .diag-col-left { grid-column: 1; grid-row: 1; }
       .diag-col-right { grid-column: 3; grid-row: 1; }
@@ -1146,11 +1321,57 @@
   </style>
 </head>
 <body>
+
+  <!-- ================= 1. TELA DE LOGIN (ANTES DA APRESENTACAO) ================= -->
+  <div class="login-overlay" id="loginOverlay">
+    <div class="login-card">
+      <div class="login-brand">
+        <span class="brand-part1">Angelo</span><span class="brand-part2">i30</span><span class="brand-part3">Monster</span>
+      </div>
+      <div class="login-sub">Acesso restrito — informe seu Usuário e PIN</div>
+
+      <div class="login-field">
+        <label for="loginName">Nome do Usuário</label>
+        <input id="loginName" type="text" placeholder="Ex.: angelo" autocomplete="username" />
+      </div>
+      <div class="login-field">
+        <label for="loginPin">Senha PIN</label>
+        <input id="loginPin" type="password" inputmode="numeric" placeholder="Digite seu PIN" onkeydown="if(event.key==='Enter') doLogin()" />
+      </div>
+
+      <label class="login-remember">
+        <input type="checkbox" id="rememberCreds" checked />
+        <span>Lembrar credencial neste aparelho</span>
+      </label>
+
+      <button class="login-btn" id="loginBtn" onclick="doLogin()">Entrar no Painel</button>
+      <div class="login-msg" id="loginMsg"></div>
+
+      <div class="login-sb-box" id="loginSbBox">
+        <input class="modal-input" id="loginSbUrl" placeholder="https://seu-projeto.supabase.co" style="font-size:12px; padding:8px 10px;" />
+        <input class="modal-input" id="loginSbKey" placeholder="sb_publishable_..." style="font-size:12px; padding:8px 10px;" />
+        <button class="btn-blue" onclick="saveLoginSupabase()">Salvar Conexão Supabase</button>
+      </div>
+
+      <div class="login-footer">
+        <span>v12.0</span>
+        <button class="login-cfg-link" onclick="document.getElementById('loginSbBox').classList.toggle('open')">⚙️ Supabase</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 2. APRESENTACAO INICIAL (BOAS-VINDAS) ================= -->
+  <div class="splash-overlay" id="splashOverlay">
+    <div id="splashEmblem" style="width:92px;height:66px;filter:drop-shadow(0 0 18px var(--neon-glow));"></div>
+    <div class="splash-title" id="splashTitle"></div>
+    <div class="splash-sub" id="splashSub">Inicializando painel...</div>
+  </div>
+
   <div class="bg-layer"></div>
   <div class="bg-lightning-pulse"></div>
   <div class="night-overlay" id="nightOverlay"></div>
 
-  <div class="app-shell">
+  <div class="app-shell" id="appShell">
 
     <!-- ================= BARRA SUPERIOR FIXA ================= -->
     <div class="topbar">
@@ -1167,29 +1388,17 @@
         </button>
         <button class="nav-btn" id="obdTopBtn" onclick="openCentral('diag')" title="Central de Diagnóstico">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="9"/>
-            <path d="M12 12l4-3"/>
-            <circle cx="12" cy="12" r="1.5" fill="currentColor"/>
+            <circle cx="12" cy="12" r="9"/><path d="M12 12l4-3"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/>
           </svg>
         </button>
       </div>
 
-      <!-- LOGO NO TOPO: Angelo i30 Monster + Hyundai -->
-      <div class="top-brand" id="topBrandBtn" title="Toque para abrir Central · Segure 2s para Modo Demo">
+      <!-- LOGO CENTRAL MAIOR E EDITAVEL -->
+      <div class="top-brand" id="topBrandBtn" title="Toque para editar logo/marca · Segure 2s para Modo Demo">
         <span class="top-brand-text">
-          <span class="brand-angelo">Angelo</span><span class="brand-i30">i30</span><span class="brand-monster">Monster</span>
+          <span class="brand-part1" id="brandTxt1">Angelo</span><span class="brand-part2" id="brandTxt2">i30</span><span class="brand-part3" id="brandTxt3">Monster</span>
         </span>
-        <svg class="top-hyundai-svg" viewBox="0 0 120 64" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <linearGradient id="topChrome" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#ffffff"/>
-              <stop offset="50%" stop-color="#cbd5e1"/>
-              <stop offset="100%" stop-color="#f8fafc"/>
-            </linearGradient>
-          </defs>
-          <ellipse cx="60" cy="32" rx="52" ry="26" fill="none" stroke="url(#topChrome)" stroke-width="6"/>
-          <path d="M28 49 C36 30, 44 15, 52 13 C48 27, 46 32, 63 28 C77 25, 83 20, 89 14 C82 32, 76 45, 69 50 C73 38, 73 33, 57 36 C43 39, 36 44, 28 49 Z" fill="url(#topChrome)"/>
-        </svg>
+        <div class="top-emblem-wrap" id="topEmblemWrap"></div>
       </div>
 
       <div class="top-right">
@@ -1207,9 +1416,7 @@
         </button>
         <button class="nav-btn exit-btn" onclick="exitLauncher()" title="Sair">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
-            <polyline points="16 17 21 12 16 7"/>
-            <line x1="21" y1="12" x2="9" y2="12"/>
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
           </svg>
         </button>
       </div>
@@ -1217,35 +1424,28 @@
 
     <!-- ================= CORPO PRINCIPAL ================= -->
     <div class="app-body">
-
       <div class="speed-alert-banner" id="speedAlertBanner">⚠️ LIMITE DE VELOCIDADE EXCEDIDO</div>
 
-      <!-- ==================== VIEW 1: HOME ==================== -->
+      <!-- VIEW 1: HOME -->
       <div class="view-screen home-view active" id="viewHome" onclick="closePanel()">
-
-        <!-- HERO -->
         <div class="hero">
-          <svg class="brand-logo" viewBox="0 0 220 140" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <linearGradient id="chrome" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#ffffff"/>
-                <stop offset="45%" stop-color="#cbd5e1"/>
-                <stop offset="55%" stop-color="#64748b"/>
-                <stop offset="100%" stop-color="#f8fafc"/>
-              </linearGradient>
-            </defs>
-            <ellipse cx="105" cy="36" rx="56" ry="28" fill="none" stroke="url(#chrome)" stroke-width="6.5"/>
-            <path d="M72 54 C80 34, 88 18, 96 16 C92 31, 90 36, 108 32 C122 29, 128 24, 134 17 C127 36, 121 50, 114 55 C118 42, 118 37, 102 40 C88 43, 80 48, 72 54 Z" fill="url(#chrome)"/>
-            <text x="105" y="118" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="66" font-weight="900" font-style="italic" fill="url(#chrome)" stroke="#0f172a" stroke-width="2" letter-spacing="2">i30</text>
-          </svg>
+          <div class="brand-logo" id="heroBrandLogo" onclick="openBrandModal(event)" title="Toque para editar marca/modelo">
+            <svg viewBox="0 0 220 140" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="chrome" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#ffffff"/><stop offset="45%" stop-color="#cbd5e1"/><stop offset="55%" stop-color="#64748b"/><stop offset="100%" stop-color="#f8fafc"/>
+                </linearGradient>
+              </defs>
+              <g id="heroEmblemSlot" transform="translate(49, 4) scale(1.0)"></g>
+              <text id="heroModelText" x="110" y="118" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="60" font-weight="900" font-style="italic" fill="url(#chrome)" stroke="#0f172a" stroke-width="2" letter-spacing="2">i30</text>
+            </svg>
+          </div>
 
           <button class="custom-toggle" onclick="togglePanel(event)" title="Personalizar">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
               <path d="M12 2a10 10 0 0 0 0 20c1.4 0 2.5-1.1 2.5-2.5 0-.6-.2-1.2-.6-1.6-.4-.4-.6-.9-.6-1.4 0-1.1.9-2 2-2h2.2A4.5 4.5 0 0 0 22 10c0-4.4-4.5-8-10-8z"/>
-              <circle cx="7.5" cy="10.5" r="1.2" fill="currentColor"/>
-              <circle cx="10.5" cy="7" r="1.2" fill="currentColor"/>
-              <circle cx="15" cy="7.5" r="1.2" fill="currentColor"/>
-              <circle cx="17.5" cy="11" r="1.2" fill="currentColor"/>
+              <circle cx="7.5" cy="10.5" r="1.2" fill="currentColor"/><circle cx="10.5" cy="7" r="1.2" fill="currentColor"/>
+              <circle cx="15" cy="7.5" r="1.2" fill="currentColor"/><circle cx="17.5" cy="11" r="1.2" fill="currentColor"/>
             </svg>
           </button>
 
@@ -1255,15 +1455,28 @@
               <button class="close-btn" onclick="closePanel()">✕</button>
             </div>
             <div>
-              <div class="option-label">Cor do Carro</div>
+              <div class="option-label">Modelo do Carro</div>
+              <div class="model-grid">
+                <button class="model-chip" data-model="i30" onclick="setCarModel('i30')">Hyundai i30</button>
+                <button class="model-chip" data-model="civic" onclick="setCarModel('civic')">Honda Civic</button>
+                <button class="model-chip" data-model="golf" onclick="setCarModel('golf')">VW Golf GTI</button>
+                <button class="model-chip" data-model="corolla" onclick="setCarModel('corolla')">Corolla GR</button>
+              </div>
+              <label class="lights-toggle-btn" style="margin-top:6px; justify-content:center; gap:6px;">
+                <span>📷 Foto da Galeria</span>
+                <input type="file" accept="image/*" style="display:none;" onchange="handleCustomCarPhoto(event)" />
+              </label>
+            </div>
+            <div id="i30ColorSection">
+              <div class="option-label">Cor do Carro (i30)</div>
               <div class="swatch-pill">
                 <div class="swatch" data-car="preto" style="background:#111827;" onclick="setCarColor('preto')"></div>
                 <div class="swatch" data-car="prata" style="background:#cbd5e1;" onclick="setCarColor('prata')"></div>
                 <div class="swatch" data-car="branco" style="background:#ffffff;" onclick="setCarColor('branco')"></div>
               </div>
             </div>
-            <div>
-              <div class="option-label">Pinças de Freio</div>
+            <div id="i30CaliperSection">
+              <div class="option-label">Pinças de Freio (i30)</div>
               <div class="swatch-pill">
                 <div class="swatch" data-caliper="vermelho" style="background:#ef4444;" onclick="setCaliper('vermelho')"></div>
                 <div class="swatch" data-caliper="azul" style="background:#2563eb;" onclick="setCaliper('azul')"></div>
@@ -1284,6 +1497,10 @@
               <span>💡 Faróis LED</span>
               <span id="lightsStatus">ON</span>
             </button>
+            <button class="lights-toggle-btn" onclick="openBrandModal(event)">
+              <span>🏷️ Editar Logo / Marca</span>
+              <span>›</span>
+            </button>
           </div>
 
           <div class="car-stage">
@@ -1291,60 +1508,45 @@
               <div class="car-neon-underglow"></div>
               <img id="carReflection" class="car-reflection" src="img/car-preto-verde.png" alt="" />
               <div class="water-ripples"></div>
-              <img id="carImg" class="car-img" src="img/car-preto-verde.png" alt="Hyundai i30" />
-              <img class="headlights-img" src="img/headlights-on.png" alt="" />
+              <img id="carImg" class="car-img" src="img/car-preto-verde.png" alt="Carro" />
+              <img class="headlights-img" id="headlightsImg" src="img/headlights-on.png" alt="" />
             </div>
           </div>
         </div>
 
-        <!-- MEIO: VELOCIMETRO + PLAYER/MAPA -->
         <div class="middle">
           <div class="speedo-box" id="speedoBox" title="Toque para alternar RPM / Trip · Segure para zerar Trip">
             <svg class="speedo-svg" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
               <defs>
                 <radialGradient id="dialBg" cx="50%" cy="46%" r="54%">
-                  <stop offset="0%" stop-color="#051c42"/>
-                  <stop offset="68%" stop-color="#020c20"/>
-                  <stop offset="100%" stop-color="#010612"/>
+                  <stop offset="0%" stop-color="#051c42"/><stop offset="68%" stop-color="#020c20"/><stop offset="100%" stop-color="#010612"/>
                 </radialGradient>
                 <linearGradient id="outerBezel" x1="0" y1="0" x2="1" y2="1">
-                  <stop id="rimStop1" offset="0%" stop-color="#7dd3fc"/>
-                  <stop id="rimStop2" offset="40%" stop-color="#00b7ff"/>
-                  <stop id="rimStop3" offset="100%" stop-color="#0369a1"/>
+                  <stop id="rimStop1" offset="0%" stop-color="#7dd3fc"/><stop id="rimStop2" offset="40%" stop-color="#00b7ff"/><stop id="rimStop3" offset="100%" stop-color="#0369a1"/>
                 </linearGradient>
                 <linearGradient id="needleGrad" x1="0" y1="0" x2="1" y2="0">
-                  <stop id="needleStop1" offset="0%" stop-color="#0284c7"/>
-                  <stop id="needleStop2" offset="70%" stop-color="#38e8ff"/>
-                  <stop offset="100%" stop-color="#ffffff"/>
+                  <stop id="needleStop1" offset="0%" stop-color="#0284c7"/><stop id="needleStop2" offset="70%" stop-color="#38e8ff"/><stop offset="100%" stop-color="#ffffff"/>
                 </linearGradient>
                 <filter id="neonBlur" x="-30%" y="-30%" width="160%" height="160%">
-                  <feGaussianBlur stdDeviation="4" result="blur"/>
-                  <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                  <feGaussianBlur stdDeviation="4" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
                 </filter>
               </defs>
-
               <circle id="outerHalo" cx="150" cy="146" r="138" fill="none" stroke="rgba(0, 183, 255, 0.35)" stroke-width="6"/>
               <circle cx="150" cy="146" r="133" fill="url(#dialBg)" stroke="url(#outerBezel)" stroke-width="5"/>
               <circle id="innerRing" cx="150" cy="146" r="124" fill="none" stroke="rgba(56, 232, 255, 0.45)" stroke-width="2.5"/>
               <path id="speedArcPath" fill="none" stroke="#38e8ff" stroke-width="7.5" stroke-linecap="round" filter="url(#neonBlur)" d=""/>
               <g id="ticksGroup"></g>
-
               <text id="gpsLabel" x="150" y="96" text-anchor="middle" fill="#60a5fa" font-size="14" font-weight="700" letter-spacing="1.5">GPS</text>
-
               <g id="needleGroup" transform="rotate(160 150 146)" filter="url(#neonBlur)">
                 <polygon points="146,141 246,146 146,151 134,146" fill="url(#needleGrad)"/>
                 <circle id="hubOuter" cx="150" cy="146" r="16" fill="#03122b" stroke="#38e8ff" stroke-width="3.2"/>
                 <circle id="hubInner" cx="150" cy="146" r="7" fill="#0ea5e9"/>
               </g>
-
               <text x="150" y="203" text-anchor="middle" fill="#ffffff" font-size="31" font-weight="800" font-style="italic">
                 <tspan id="speedVal">0</tspan>
                 <tspan font-size="15" fill="#cbd5e1" font-weight="600" dx="3">km/h</tspan>
               </text>
-
-              <polygon id="hexFrame" points="62,216 238,216 256,248 232,282 68,282 44,248"
-                       fill="rgba(3, 14, 34, 0.95)" stroke="#00b7ff" stroke-width="2.8"/>
-
+              <polygon id="hexFrame" points="62,216 238,216 256,248 232,282 68,282 44,248" fill="rgba(3, 14, 34, 0.95)" stroke="#00b7ff" stroke-width="2.8"/>
               <g id="rpmModeGroup">
                 <g transform="translate(104, 253)">
                   <circle cx="0" cy="0" r="24" fill="#041024" stroke="rgba(148,163,184,0.45)" stroke-width="1.5"/>
@@ -1357,7 +1559,6 @@
                 <text x="172" y="238" text-anchor="middle" fill="#f1f5f9" font-size="15" font-weight="700" font-style="italic">RPM</text>
                 <text id="homeRpmDigital" x="172" y="264" text-anchor="middle" fill="#38e8ff" font-size="15" font-weight="800">--</text>
               </g>
-
               <g id="tripModeGroup" style="display:none;">
                 <text x="110" y="241" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="700">TRIP</text>
                 <text x="110" y="264" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="800" id="tripVal">0.0 km</text>
@@ -1415,11 +1616,10 @@
           </div>
         </div>
 
-        <!-- DOCK INFERIOR (IGUAL AO VIDEO + BOTAO PAINEL + BOTAO APPS) -->
         <div class="dock-bar" id="dockBar"></div>
       </div>
 
-      <!-- ==================== VIEW 2: GAVETA DE APPS ==================== -->
+      <!-- VIEW 2: GAVETA DE APPS -->
       <div class="view-screen drawer-view" id="viewDrawer">
         <div class="drawer-header">
           <span class="drawer-title">📱 Apps</span>
@@ -1430,7 +1630,7 @@
         <div class="drawer-grid" id="drawerGrid"></div>
       </div>
 
-      <!-- ==================== VIEW 3: CENTRAL PROFISSIONAL (4 ABAS + VOLTAR) ==================== -->
+      <!-- VIEW 3: CENTRAL PROFISSIONAL -->
       <div class="view-screen central-view" id="viewCentral">
         <div class="central-content">
 
@@ -1438,20 +1638,8 @@
           <div class="central-tab active" id="tabDiag">
             <div class="diag-layout">
               <div class="diag-cards-col diag-col-left">
-                <div class="t-card">
-                  <div class="t-icon">🌡️</div>
-                  <div class="t-info">
-                    <div class="t-label">Temp. Motor</div>
-                    <div class="t-val" id="diagCoolant">-- °C</div>
-                  </div>
-                </div>
-                <div class="t-card">
-                  <div class="t-icon">🏎️</div>
-                  <div class="t-info">
-                    <div class="t-label">Velocidade</div>
-                    <div class="t-val" id="diagSpeed">0 km/h</div>
-                  </div>
-                </div>
+                <div class="t-card"><div class="t-icon">🌡️</div><div class="t-info"><div class="t-label">Temp. Motor</div><div class="t-val" id="diagCoolant">-- °C</div></div></div>
+                <div class="t-card"><div class="t-icon">🏎️</div><div class="t-info"><div class="t-label">Velocidade</div><div class="t-val" id="diagSpeed">0 km/h</div></div></div>
                 <div class="t-card clickable" id="diagDtcCard" onclick="openDtcModal()">
                   <div class="t-icon">⚠️</div>
                   <div class="t-info">
@@ -1467,9 +1655,7 @@
                   <svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
                     <defs>
                       <radialGradient id="rpmDialBg" cx="50%" cy="48%" r="52%">
-                        <stop offset="0%" stop-color="#06204a"/>
-                        <stop offset="72%" stop-color="#020c22"/>
-                        <stop offset="100%" stop-color="#010510"/>
+                        <stop offset="0%" stop-color="#06204a"/><stop offset="72%" stop-color="#020c22"/><stop offset="100%" stop-color="#010510"/>
                       </radialGradient>
                     </defs>
                     <circle cx="150" cy="150" r="136" fill="url(#rpmDialBg)" stroke="var(--neon-bright)" stroke-width="5"/>
@@ -1485,39 +1671,21 @@
                     </g>
                   </svg>
                 </div>
-                <img id="diagCarImg" class="diag-car-overlay" src="img/car-preto-verde.png" alt="Hyundai i30" />
+                <img id="diagCarImg" class="diag-car-overlay" src="img/car-preto-verde.png" alt="Carro" />
               </div>
 
               <div class="diag-cards-col diag-col-right">
-                <div class="t-card">
-                  <div class="t-icon">🔋</div>
-                  <div class="t-info">
-                    <div class="t-label">Bateria</div>
-                    <div class="t-val" id="diagBattery">-- V</div>
-                  </div>
-                </div>
-                <div class="t-card">
-                  <div class="t-icon">⛽</div>
-                  <div class="t-info">
-                    <div class="t-label">Combustível</div>
-                    <div class="t-val" id="diagFuel">-- %</div>
-                  </div>
-                </div>
-                <div class="t-card">
-                  <div class="t-icon">❄️</div>
-                  <div class="t-info">
-                    <div class="t-label">Temp. Externa</div>
-                    <div class="t-val" id="diagAmbient">-- °C</div>
-                  </div>
-                </div>
+                <div class="t-card"><div class="t-icon">🔋</div><div class="t-info"><div class="t-label">Bateria</div><div class="t-val" id="diagBattery">-- V</div></div></div>
+                <div class="t-card"><div class="t-icon">⛽</div><div class="t-info"><div class="t-label">Combustível</div><div class="t-val" id="diagFuel">-- %</div></div></div>
+                <div class="t-card"><div class="t-icon">❄️</div><div class="t-info"><div class="t-label">Temp. Externa</div><div class="t-val" id="diagAmbient">-- °C</div></div></div>
               </div>
             </div>
           </div>
 
-          <!-- ABA 2: GRAFICOS AO VIVO -->
+          <!-- ABA 2: GRAFICOS -->
           <div class="central-tab" id="tabGraficos">
             <div class="chart-header">
-              <div class="chart-title">Gráficos ao vivo <span>— últimos 2 minutos (cada linha na própria escala)</span></div>
+              <div class="chart-title">Gráficos ao vivo <span>— últimos 2 minutos</span></div>
               <div class="chart-filters">
                 <button class="c-pill on" data-series="rpm" onclick="toggleSeries('rpm')">RPM</button>
                 <button class="c-pill on" data-series="speed" onclick="toggleSeries('speed')">Velocidade</button>
@@ -1525,9 +1693,7 @@
                 <button class="c-pill on" data-series="battery" onclick="toggleSeries('battery')">Bateria</button>
               </div>
             </div>
-            <div class="chart-box">
-              <canvas id="liveChartCanvas"></canvas>
-            </div>
+            <div class="chart-box"><canvas id="liveChartCanvas"></canvas></div>
           </div>
 
           <!-- ABA 3: MEU CARRO -->
@@ -1536,40 +1702,36 @@
               <div class="mycar-card span2">
                 <div class="mycar-head">
                   <div>
-                    <div class="t-label">Odômetro do i30</div>
+                    <div class="t-label">Odômetro do veículo</div>
                     <div class="mycar-big" id="odoDisplay">120.000 km</div>
                   </div>
-                  <button class="btn-blue" onclick="editOdometer()">Editar km</button>
+                  <button class="btn-blue" onclick="openOdoModal('odo')">✏️ Editar km</button>
                 </div>
               </div>
 
               <div class="mycar-card span2">
                 <div class="mycar-head">
                   <div>
-                    <div class="t-label">Troca de óleo (intervalo 10.000 km)</div>
+                    <div class="t-label" id="oilIntervalLabel">Troca de óleo (intervalo 10.000 km)</div>
                     <div class="t-val" id="oilRemaining">Faltam 10.000 km</div>
                   </div>
-                  <button class="btn-blue" onclick="resetOilChange()">Registrar troca</button>
+                  <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button class="btn-dark" onclick="openOdoModal('oil')">Última troca</button>
+                    <button class="btn-blue" onclick="resetOilChange()">Registrar troca</button>
+                  </div>
+                </div>
+                <div class="interval-chips">
+                  <button class="btn-dark" id="int5000" onclick="setOilInterval(5000)">5.000 km</button>
+                  <button class="btn-dark" id="int7500" onclick="setOilInterval(7500)">7.500 km</button>
+                  <button class="btn-dark" id="int10000" onclick="setOilInterval(10000)">10.000 km</button>
                 </div>
                 <div class="oil-bar"><div class="oil-fill" id="oilBarFill" style="width:100%;"></div></div>
               </div>
 
-              <div class="mycar-card">
-                <div class="t-label">Viagem atual</div>
-                <div class="t-val" id="mcTripKm">0.0 km</div>
-              </div>
-              <div class="mycar-card">
-                <div class="t-label">Tempo em movimento</div>
-                <div class="t-val" id="mcMovingTime">00:00:00</div>
-              </div>
-              <div class="mycar-card">
-                <div class="t-label">Velocidade máxima</div>
-                <div class="t-val" id="mcMaxSpeed">0 km/h</div>
-              </div>
-              <div class="mycar-card">
-                <div class="t-label">Velocidade média</div>
-                <div class="t-val" id="mcAvgSpeed">0 km/h</div>
-              </div>
+              <div class="mycar-card"><div class="t-label">Viagem atual</div><div class="t-val" id="mcTripKm">0.0 km</div></div>
+              <div class="mycar-card"><div class="t-label">Tempo em movimento</div><div class="t-val" id="mcMovingTime">00:00:00</div></div>
+              <div class="mycar-card"><div class="t-label">Velocidade máxima</div><div class="t-val" id="mcMaxSpeed">0 km/h</div></div>
+              <div class="mycar-card"><div class="t-label">Velocidade média</div><div class="t-val" id="mcAvgSpeed">0 km/h</div></div>
 
               <div class="mycar-card span2" style="align-items:flex-end;">
                 <button class="danger-btn" onclick="resetTripStats()">🗑️ Zerar viagem</button>
@@ -1602,7 +1764,7 @@
               <div class="cfg-row">
                 <div class="cfg-text">
                   <div class="cfg-title">Modo demonstração</div>
-                  <div class="cfg-desc">Simula RPM, velocidade, temperatura e gráficos ao vivo (segure a logo no topo por 2s)</div>
+                  <div class="cfg-desc">Simula RPM, velocidade, temperatura e gráficos ao vivo</div>
                 </div>
                 <div class="switch" id="swDemo" onclick="toggleSetting('demoMode')"></div>
               </div>
@@ -1617,37 +1779,48 @@
 
               <div class="cfg-row">
                 <div class="cfg-text">
-                  <div class="cfg-title">Alerta de velocidade</div>
-                  <div class="cfg-desc">Velocímetro alerta em vermelho acima do limite (0 = desligado)</div>
+                  <div class="cfg-title">Alerta de velocidade (sonoro + vermelho)</div>
+                  <div class="cfg-desc">Dispara bip sonoro e destaque vermelho ao atingir o limite (0 = desligado)</div>
                 </div>
                 <div class="speed-stepper">
                   <button class="btn-dark" onclick="adjustSpeedLimit(-10)">-10</button>
                   <span class="step-val" id="speedLimitVal">80</span>
                   <button class="btn-dark" onclick="adjustSpeedLimit(10)">+10</button>
+                  <button class="btn-blue" onclick="testSpeedAlertSound()">🔊 Testar som</button>
                 </div>
               </div>
 
               <div class="cfg-row">
                 <div class="cfg-text">
                   <div class="cfg-title">Brilho do app</div>
-                  <div class="cfg-desc">Ajuste rápido de luminosidade da interface (<span id="brightnessPct">100%</span>)</div>
+                  <div class="cfg-desc">Ajuste rápido de luminosidade (<span id="brightnessPct">100%</span>)</div>
                 </div>
                 <input type="range" id="brightnessSlider" min="30" max="100" value="100" oninput="setAppBrightness(this.value)" style="width:130px; accent-color:var(--neon-bright);" />
               </div>
 
               <div class="cfg-row">
                 <div class="cfg-text">
-                  <div class="cfg-title">Atalhos da barra inferior</div>
-                  <div class="cfg-desc">Para trocar o app de um ícone da Home, segure o ícone por 1 segundo</div>
+                  <div class="cfg-title">Logo / Marca e Atalhos</div>
+                  <div class="cfg-desc">Edite o nome e emblema do topo ou restaure os ícones padrão</div>
                 </div>
-                <button class="btn-red" onclick="restoreDefaultDock()">Restaurar atalhos</button>
+                <div class="cfg-actions">
+                  <button class="btn-blue" onclick="openBrandModal()">🏷️ Editar Logo</button>
+                  <button class="btn-red" onclick="restoreDefaultDock()">Restaurar</button>
+                </div>
+              </div>
+
+              <div class="cfg-row">
+                <div class="cfg-text">
+                  <div class="cfg-title">Conta conectada</div>
+                  <div class="cfg-desc" id="loggedUserText">Usuário: --</div>
+                </div>
+                <button class="btn-red" onclick="logoutUser()">Trocar Usuário</button>
               </div>
             </div>
           </div>
 
         </div>
 
-        <!-- BARRA INFERIOR DE 5 ABAS (IGUAL AO VIDEO) -->
         <div class="central-nav">
           <button class="c-tab-btn active" data-tab="diag" onclick="switchCentralTab('diag')">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 12l4-3"/></svg>
@@ -1671,7 +1844,6 @@
           </button>
         </div>
       </div>
-
     </div>
   </div>
 
@@ -1689,13 +1861,10 @@
     </div>
   </div>
 
-  <!-- MODAL: FALHAS DO MOTOR (OBD2 DTC) -->
+  <!-- MODAL: FALHAS DO MOTOR -->
   <div class="modal-backdrop" id="dtcModal" onclick="closeDtcModal()">
     <div class="modal-box" onclick="event.stopPropagation()">
-      <div class="modal-head">
-        <h3>⚠️ Falhas do Motor (OBD2)</h3>
-        <button class="close-btn" onclick="closeDtcModal()">✕</button>
-      </div>
+      <div class="modal-head"><h3>⚠️ Falhas do Motor (OBD2)</h3><button class="close-btn" onclick="closeDtcModal()">✕</button></div>
       <div class="dtc-list" id="dtcListBox">Toque em "Ler Falhas" com o scanner OBD2 conectado (ou ative o Modo Demonstração).</div>
       <div style="display:flex;justify-content:flex-end;gap:10px;">
         <button class="btn-blue" onclick="requestReadDtcs()">🔍 Ler Falhas</button>
@@ -1704,8 +1873,240 @@
     </div>
   </div>
 
+  <!-- MODAL: EDITAR KM / ULTIMA TROCA DE OLEO (SEM WINDOW.PROMPT) -->
+  <div class="modal-backdrop" id="odoModal" onclick="closeOdoModal()">
+    <div class="modal-box" onclick="event.stopPropagation()" style="max-width:380px;">
+      <div class="modal-head"><h3 id="odoModalTitle">Editar Quilometragem</h3><button class="close-btn" onclick="closeOdoModal()">✕</button></div>
+      <input class="modal-input" id="odoInput" type="number" inputmode="numeric" placeholder="Ex.: 125000" />
+      <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+        <button class="btn-dark" onclick="bumpOdo(-1000)">-1.000</button>
+        <button class="btn-dark" onclick="bumpOdo(-100)">-100</button>
+        <button class="btn-dark" onclick="bumpOdo(100)">+100</button>
+        <button class="btn-dark" onclick="bumpOdo(1000)">+1.000</button>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:10px;">
+        <button class="btn-dark" onclick="closeOdoModal()">Cancelar</button>
+        <button class="btn-blue" onclick="saveOdoModal()">Salvar km</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: EDITOR DE LOGO, MARCA E MODELO -->
+  <div class="modal-backdrop" id="brandModal" onclick="closeBrandModal()">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="modal-head"><h3>🏷️ Editar Logo e Fabricante</h3><button class="close-btn" onclick="closeBrandModal()">✕</button></div>
+      <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px;">
+        <div><div class="option-label">Parte 1 (Branco)</div><input class="modal-input" id="inpBrand1" placeholder="Angelo" /></div>
+        <div><div class="option-label">Parte 2 (Azul)</div><input class="modal-input" id="inpBrand2" placeholder="i30" /></div>
+        <div><div class="option-label">Parte 3 (Laranja)</div><input class="modal-input" id="inpBrand3" placeholder="Monster" /></div>
+      </div>
+      <div class="option-label">Emblema da Montadora (12 opções)</div>
+      <div class="emblem-grid" id="emblemGrid"></div>
+      <div style="display:flex; justify-content:flex-end; gap:10px;">
+        <button class="btn-dark" onclick="closeBrandModal()">Cancelar</button>
+        <button class="btn-blue" onclick="saveBrandModal()">Salvar Identidade</button>
+      </div>
+    </div>
+  </div>
+
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
+    // ================= CONFIGURACAO SUPABASE =================
+    const DEFAULT_SB_URL = 'https://pobzvewcsmsetidbybpi.supabase.co';
+    const DEFAULT_SB_KEY = 'sb_publishable_N4rGtPFufhX2G_sRuxdfPg_r-3XGu6l';
+
+    let sbUrl = localStorage.getItem('i30_sb_url') || DEFAULT_SB_URL;
+    let sbKey = localStorage.getItem('i30_sb_key') || DEFAULT_SB_KEY;
+    document.getElementById('loginSbUrl').value = sbUrl;
+    document.getElementById('loginSbKey').value = sbKey;
+
+    function saveLoginSupabase() {
+      sbUrl = document.getElementById('loginSbUrl').value.trim().replace(/\/+$/, '');
+      sbKey = document.getElementById('loginSbKey').value.trim();
+      localStorage.setItem('i30_sb_url', sbUrl);
+      localStorage.setItem('i30_sb_key', sbKey);
+      document.getElementById('loginSbBox').classList.remove('open');
+      setLoginMsg('Conexão Supabase salva!', true);
+    }
+
+    function setLoginMsg(txt, ok) {
+      const el = document.getElementById('loginMsg');
+      el.textContent = txt || '';
+      el.className = 'login-msg' + (ok ? ' ok' : '');
+    }
+
+    async function sbFetch(path, options = {}) {
+      const headers = {
+        'apikey': sbKey,
+        'Content-Type': 'application/json',
+        ...(options.headers || {})
+      };
+      if (sbKey.startsWith('eyJ')) headers['Authorization'] = `Bearer ${sbKey}`;
+      const res = await fetch(`${sbUrl}/rest/v1/${path}`, { ...options, headers });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      if (res.status === 204) return null;
+      return res.json();
+    }
+
+    function startAppAfterLogin(userName) {
+      document.getElementById('loginOverlay').classList.add('hidden');
+      document.getElementById('loggedUserText').textContent = `Usuário: ${userName}`;
+
+      // Exibe tela de boas-vindas (apresentação inicial)
+      const splash = document.getElementById('splashOverlay');
+      document.getElementById('splashEmblem').innerHTML = EMBLEMS[brand.emblem] || EMBLEMS.hyundai;
+      document.getElementById('splashTitle').innerHTML =
+        `<span class="brand-part1">${brand.p1}</span> <span class="brand-part2">${brand.p2}</span> <span class="brand-part3">${brand.p3}</span>`;
+      document.getElementById('splashSub').textContent = `Bem-vindo, ${userName}!`;
+      splash.classList.add('show');
+
+      setTimeout(() => {
+        splash.classList.remove('show');
+        runStartupSweep();
+      }, 1700);
+    }
+
+    async function doLogin() {
+      const nome = document.getElementById('loginName').value.trim();
+      const pin = document.getElementById('loginPin').value.trim();
+      const remember = document.getElementById('rememberCreds').checked;
+
+      if (!nome || !pin) {
+        setLoginMsg('Preencha o Nome e o PIN.', false);
+        return;
+      }
+
+      const btn = document.getElementById('loginBtn');
+      btn.disabled = true;
+      btn.textContent = 'Validando...';
+      setLoginMsg('', true);
+
+      try {
+        const q = `usuarios_launcher?nome=ilike.${encodeURIComponent(nome)}&pin=eq.${encodeURIComponent(pin)}&select=id,nome,ativo`;
+        const rows = await sbFetch(q);
+        if (!rows || !rows.length) {
+          setLoginMsg('Usuário ou PIN não cadastrado no painel externo.', false);
+          return;
+        }
+        const u = rows[0];
+        if (!u.ativo) {
+          setLoginMsg('Este usuário está BLOQUEADO pelo administrador.', false);
+          return;
+        }
+
+        if (remember) {
+          localStorage.setItem('i30_auth_user', JSON.stringify({ id: u.id, nome: u.nome, pin }));
+        } else {
+          localStorage.removeItem('i30_auth_user');
+        }
+
+        // Atualiza ultimo_acesso silenciosamente
+        sbFetch(`usuarios_launcher?id=eq.${u.id}`, {
+          method: 'PATCH',
+          body: JSON.stringify({ ultimo_acesso: new Date().toISOString() })
+        }).catch(() => {});
+
+        setLoginMsg('Acesso liberado!', true);
+        startAppAfterLogin(u.nome);
+      } catch (_err) {
+        setLoginMsg('Sem conexão com Supabase. Verifique a internet.', false);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Entrar no Painel';
+      }
+    }
+
+    function logoutUser() {
+      localStorage.removeItem('i30_auth_user');
+      document.getElementById('loginPin').value = '';
+      setLoginMsg('', true);
+      document.getElementById('loginOverlay').classList.remove('hidden');
+    }
+
+    function checkAutoLogin() {
+      let saved = null;
+      try { saved = JSON.parse(localStorage.getItem('i30_auth_user') || 'null'); } catch (_e) {}
+      if (saved && saved.nome && saved.pin) {
+        // Entra direto sem travar offline e revalida silenciosamente em background
+        startAppAfterLogin(saved.nome);
+        sbFetch(`usuarios_launcher?id=eq.${saved.id}&select=ativo`).then(rows => {
+          if (rows && rows.length > 0 && rows[0].ativo === false) {
+            logoutUser();
+            setLoginMsg('Seu acesso foi bloqueado pelo administrador.', false);
+          }
+        }).catch(() => {});
+      }
+    }
+
+    // ================= 12 EMBLEMAS CROMADOS DE MONTADORAS =================
+    const EMBLEMS = {
+      hyundai:    `<svg viewBox="0 0 120 64"><ellipse cx="60" cy="32" rx="52" ry="26" fill="none" stroke="#e2e8f0" stroke-width="6"/><path d="M28 49 C36 30, 44 15, 52 13 C48 27, 46 32, 63 28 C77 25, 83 20, 89 14 C82 32, 76 45, 69 50 C73 38, 73 33, 57 36 C43 39, 36 44, 28 49 Z" fill="#e2e8f0"/></svg>`,
+      honda:      `<svg viewBox="0 0 120 64"><rect x="20" y="6" width="80" height="52" rx="14" fill="none" stroke="#e2e8f0" stroke-width="6"/><path d="M36 16h12l4 20h16l4-20h12l-7 32H43z" fill="#e2e8f0"/></svg>`,
+      vw:         `<svg viewBox="0 0 120 64"><circle cx="60" cy="32" r="27" fill="none" stroke="#e2e8f0" stroke-width="5"/><path d="M40 14l14 34 6-14 6 14 14-34" fill="none" stroke="#e2e8f0" stroke-width="5" stroke-linejoin="round"/></svg>`,
+      toyota:     `<svg viewBox="0 0 120 64"><ellipse cx="60" cy="32" rx="50" ry="26" fill="none" stroke="#e2e8f0" stroke-width="5"/><ellipse cx="60" cy="32" rx="15" ry="24" fill="none" stroke="#e2e8f0" stroke-width="4.5"/><ellipse cx="60" cy="24" rx="34" ry="12" fill="none" stroke="#e2e8f0" stroke-width="4.5"/></svg>`,
+      chevrolet:  `<svg viewBox="0 0 120 64"><polygon points="10,24 44,24 44,14 76,14 76,24 110,24 102,40 76,40 76,50 44,50 44,40 18,40" fill="none" stroke="#e2e8f0" stroke-width="5" stroke-linejoin="round"/></svg>`,
+      fiat:       `<svg viewBox="0 0 120 64"><rect x="24" y="10" width="72" height="44" rx="10" fill="none" stroke="#e2e8f0" stroke-width="5"/><text x="60" y="42" text-anchor="middle" fill="#e2e8f0" font-size="24" font-weight="900">FIAT</text></svg>`,
+      ford:       `<svg viewBox="0 0 120 64"><ellipse cx="60" cy="32" rx="52" ry="24" fill="none" stroke="#e2e8f0" stroke-width="5"/><text x="60" y="40" text-anchor="middle" fill="#e2e8f0" font-size="22" font-style="italic" font-weight="800">Ford</text></svg>`,
+      jeep:       `<svg viewBox="0 0 120 64"><text x="60" y="42" text-anchor="middle" fill="#e2e8f0" font-size="30" font-weight="900" letter-spacing="2">Jeep</text></svg>`,
+      nissan:     `<svg viewBox="0 0 120 64"><circle cx="60" cy="32" r="24" fill="none" stroke="#e2e8f0" stroke-width="5"/><rect x="14" y="25" width="92" height="14" rx="3" fill="#020817" stroke="#e2e8f0" stroke-width="4"/></svg>`,
+      bmw:        `<svg viewBox="0 0 120 64"><circle cx="60" cy="32" r="27" fill="none" stroke="#e2e8f0" stroke-width="5"/><path d="M60 10 A22 22 0 0 1 82 32 L60 32 Z" fill="#38bdf8"/><path d="M60 54 A22 22 0 0 1 38 32 L60 32 Z" fill="#38bdf8"/></svg>`,
+      audi:       `<svg viewBox="0 0 120 64"><circle cx="28" cy="32" r="14" fill="none" stroke="#e2e8f0" stroke-width="4"/><circle cx="49" cy="32" r="14" fill="none" stroke="#e2e8f0" stroke-width="4"/><circle cx="71" cy="32" r="14" fill="none" stroke="#e2e8f0" stroke-width="4"/><circle cx="92" cy="32" r="14" fill="none" stroke="#e2e8f0" stroke-width="4"/></svg>`,
+      mercedes:   `<svg viewBox="0 0 120 64"><circle cx="60" cy="32" r="26" fill="none" stroke="#e2e8f0" stroke-width="5"/><path d="M60 8 L60 32 M60 32 L39 45 M60 32 L81 45" stroke="#e2e8f0" stroke-width="5" stroke-linecap="round"/></svg>`
+    };
+    const EMBLEM_NAMES = {
+      hyundai:'Hyundai', honda:'Honda', vw:'VW', toyota:'Toyota', chevrolet:'Chevrolet', fiat:'Fiat',
+      ford:'Ford', jeep:'Jeep', nissan:'Nissan', bmw:'BMW', audi:'Audi', mercedes:'Mercedes'
+    };
+
+    let brand = { p1: 'Angelo', p2: 'i30', p3: 'Monster', emblem: 'hyundai' };
+    try { brand = { ...brand, ...JSON.parse(localStorage.getItem('i30_brand_cfg') || '{}') }; } catch (_e) {}
+    let tempSelectedEmblem = brand.emblem;
+
+    function applyBrandUI() {
+      document.getElementById('brandTxt1').textContent = brand.p1;
+      document.getElementById('brandTxt2').textContent = brand.p2;
+      document.getElementById('brandTxt3').textContent = brand.p3;
+      const svg = EMBLEMS[brand.emblem] || EMBLEMS.hyundai;
+      document.getElementById('topEmblemWrap').innerHTML = svg;
+      document.getElementById('heroEmblemSlot').innerHTML = svg;
+      document.getElementById('heroModelText').textContent = brand.p2 || 'i30';
+    }
+
+    function openBrandModal(e) {
+      if (e) e.stopPropagation();
+      closePanel();
+      document.getElementById('inpBrand1').value = brand.p1;
+      document.getElementById('inpBrand2').value = brand.p2;
+      document.getElementById('inpBrand3').value = brand.p3;
+      tempSelectedEmblem = brand.emblem;
+      const grid = document.getElementById('emblemGrid');
+      grid.innerHTML = '';
+      Object.keys(EMBLEMS).forEach(key => {
+        const b = document.createElement('button');
+        b.className = 'emblem-item' + (key === tempSelectedEmblem ? ' active' : '');
+        b.innerHTML = EMBLEMS[key] + `<span>${EMBLEM_NAMES[key]}</span>`;
+        b.onclick = () => {
+          tempSelectedEmblem = key;
+          grid.querySelectorAll('.emblem-item').forEach(el => el.classList.remove('active'));
+          b.classList.add('active');
+        };
+        grid.appendChild(b);
+      });
+      document.getElementById('brandModal').classList.add('open');
+    }
+    function closeBrandModal() { document.getElementById('brandModal').classList.remove('open'); }
+    function saveBrandModal() {
+      brand = {
+        p1: document.getElementById('inpBrand1').value.trim(),
+        p2: document.getElementById('inpBrand2').value.trim(),
+        p3: document.getElementById('inpBrand3').value.trim(),
+        emblem: tempSelectedEmblem
+      };
+      localStorage.setItem('i30_brand_cfg', JSON.stringify(brand));
+      applyBrandUI();
+      closeBrandModal();
+    }
+
     // ================= ESTADO GLOBAL & CONFIGURACOES =================
     const cfg = {
       useGps: localStorage.getItem('i30_use_gps') !== '0',
@@ -1714,72 +2115,48 @@
       speedLimit: parseInt(localStorage.getItem('i30_speed_limit') || '80', 10),
       brightness: parseInt(localStorage.getItem('i30_brightness') || '100', 10),
       odometerKm: parseFloat(localStorage.getItem('i30_odometer_km') || '120000'),
-      oilLastKm: parseFloat(localStorage.getItem('i30_oil_last_km') || '120000')
+      oilLastKm: parseFloat(localStorage.getItem('i30_oil_last_km') || '120000'),
+      oilIntervalKm: parseInt(localStorage.getItem('i30_oil_interval_km') || '10000', 10)
     };
 
     const telemetry = {
-      obdConnected: false,
-      speed: 0,
-      rpm: 0,
-      coolant: null,
-      battery: null,
-      fuel: null,
-      ambient: null,
-      maxSpeed: 0,
-      tripKm: 0,
-      movingSec: 0,
-      dtcs: []
+      obdConnected: false, speed: 0, rpm: 0, coolant: null, battery: null, fuel: null, ambient: null,
+      maxSpeed: 0, tripKm: 0, movingSec: 0, dtcs: []
     };
-
-    const chartHistory = {
-      rpm: [],
-      speed: [],
-      coolant: [],
-      battery: []
-    };
+    const chartHistory = { rpm: [], speed: [], coolant: [], battery: [] };
     const chartEnabled = { rpm: true, speed: true, coolant: true, battery: true };
+    let lastBeepMs = 0;
 
-    // ================= RELOGIO =================
     function updateClock() {
       const now = new Date();
-      const hh = String(now.getHours()).padStart(2, '0');
-      const mm = String(now.getMinutes()).padStart(2, '0');
-      document.getElementById('timeText').textContent = `${hh}:${mm}`;
+      document.getElementById('timeText').textContent =
+        `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
     }
     setInterval(updateClock, 1000);
     updateClock();
 
-    // ================= NAVEGACAO ENTRE VIEWS (TOPBAR SEMPRE FIXA) =================
+    // ================= NAVEGACAO ENTRE VIEWS (COM TRAVA ANTI-TOQUE FANTASMA) =================
     function showView(viewId) {
       closePanel();
       closePicker();
       document.querySelectorAll('.view-screen').forEach(v => v.classList.remove('active'));
       document.getElementById(viewId).classList.add('active');
-      if (viewId === 'viewCentral') {
-        setTimeout(drawLiveChart, 80);
-      }
+      if (viewId === 'viewCentral') setTimeout(drawLiveChart, 80);
     }
-
-    window.goToHome = function () {
-      showMediaPlayer();
-      showView('viewHome');
-    };
+    window.goToHome = function () { showMediaPlayer(); showView('viewHome'); };
 
     function openDrawer() {
+      const dv = document.getElementById('viewDrawer');
+      dv.classList.add('ghost-lock');
       showView('viewDrawer');
       renderDrawerApps();
+      setTimeout(() => dv.classList.remove('ghost-lock'), 550);
     }
 
-    function openCentral(tabName) {
-      showView('viewCentral');
-      switchCentralTab(tabName || 'diag');
-    }
-
+    function openCentral(tabName) { showView('viewCentral'); switchCentralTab(tabName || 'diag'); }
     function switchCentralTab(tabName) {
       document.querySelectorAll('.central-tab').forEach(t => t.classList.remove('active'));
-      document.querySelectorAll('.c-tab-btn[data-tab]').forEach(b => {
-        b.classList.toggle('active', b.dataset.tab === tabName);
-      });
+      document.querySelectorAll('.c-tab-btn[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
       const map = { diag: 'tabDiag', graficos: 'tabGraficos', meucarro: 'tabMeuCarro', config: 'tabConfig' };
       const el = document.getElementById(map[tabName] || 'tabDiag');
       if (el) el.classList.add('active');
@@ -1787,44 +2164,28 @@
       if (tabName === 'meucarro') updateMyCarUI();
     }
 
-    // Logo no topo: toque abre Central · segurar 2s alterna Modo Demonstração
+    // Logo do topo: toque abre editor de marca · segurar 2s alterna Modo Demo
     let brandTimer = null, brandLong = false;
     const topBrandBtn = document.getElementById('topBrandBtn');
     topBrandBtn.addEventListener('pointerdown', () => {
       brandLong = false;
-      brandTimer = setTimeout(() => {
-        brandLong = true;
-        toggleSetting('demoMode');
-      }, 1800);
+      brandTimer = setTimeout(() => { brandLong = true; toggleSetting('demoMode'); }, 1800);
     });
-    topBrandBtn.addEventListener('pointerup', () => {
-      clearTimeout(brandTimer);
-      if (!brandLong) openCentral('diag');
-    });
+    topBrandBtn.addEventListener('pointerup', () => { clearTimeout(brandTimer); if (!brandLong) openBrandModal(); });
     topBrandBtn.addEventListener('pointercancel', () => clearTimeout(brandTimer));
 
     // ================= BRILHO & MODO NOTURNO =================
     function applyBrightness() {
-      const dimOpacity = Math.max(0, Math.min(0.75, (100 - cfg.brightness) / 100));
-      document.getElementById('nightOverlay').style.opacity = dimOpacity;
+      document.getElementById('nightOverlay').style.opacity = Math.max(0, Math.min(0.75, (100 - cfg.brightness) / 100));
       document.getElementById('nightBtn').classList.toggle('night-active', cfg.brightness < 85);
       document.getElementById('brightnessSlider').value = cfg.brightness;
       document.getElementById('brightnessPct').textContent = `${cfg.brightness}%`;
     }
-    function setAppBrightness(val) {
-      cfg.brightness = parseInt(val, 10);
-      localStorage.setItem('i30_brightness', String(cfg.brightness));
-      applyBrightness();
-    }
-    function cycleNightMode() {
-      const next = cfg.brightness > 75 ? 60 : (cfg.brightness > 45 ? 38 : 100);
-      setAppBrightness(next);
-    }
+    function setAppBrightness(val) { cfg.brightness = parseInt(val, 10); localStorage.setItem('i30_brightness', String(cfg.brightness)); applyBrightness(); }
+    function cycleNightMode() { setAppBrightness(cfg.brightness > 75 ? 60 : (cfg.brightness > 45 ? 38 : 100)); }
 
-    // ================= MINI-MAPA GPS (OPENSTREETMAP ESCURO) =================
-    let leafletMap = null, gpsMarker = null;
-    let lastLat = -3.7319, lastLng = -38.5267;
-
+    // ================= MINI-MAPA GPS =================
+    let leafletMap = null, gpsMarker = null, lastLat = -3.7319, lastLng = -38.5267;
     function initMiniMapIfNeeded() {
       if (leafletMap || typeof L === 'undefined') return;
       try {
@@ -1834,52 +2195,34 @@
         gpsMarker = L.marker([lastLat, lastLng], { icon }).addTo(leafletMap);
       } catch (_e) {}
     }
-
     function showMiniMap() {
       closePanel();
       document.getElementById('rightSlot').classList.add('map-mode');
       initMiniMapIfNeeded();
-      setTimeout(() => {
-        if (leafletMap) {
-          leafletMap.invalidateSize();
-          leafletMap.setView([lastLat, lastLng], 16, { animate: false });
-        }
-      }, 60);
+      setTimeout(() => { if (leafletMap) { leafletMap.invalidateSize(); leafletMap.setView([lastLat, lastLng], 16, { animate: false }); } }, 60);
     }
     function showMediaPlayer() { document.getElementById('rightSlot').classList.remove('map-mode'); }
-
     window.updateMapPos = function (lat, lng) {
       if (typeof lat !== 'number' || typeof lng !== 'number' || (lat === 0 && lng === 0)) return;
       lastLat = lat; lastLng = lng;
-      if (leafletMap && gpsMarker) {
-        gpsMarker.setLatLng([lat, lng]);
-        leafletMap.panTo([lat, lng], { animate: true, duration: 0.4 });
-      }
+      if (leafletMap && gpsMarker) { gpsMarker.setLatLng([lat, lng]); leafletMap.panTo([lat, lng], { animate: true, duration: 0.4 }); }
     };
 
-    // ================= VELOCIMETRO HOME & CONTA-GIROS DIAGNOSTICO =================
+    // ================= VELOCIMETRO & CONTA-GIROS =================
     const CX = 150, CY = 146, START_DEG = 160, SWEEP_DEG = 220;
-    let isSweeping = true;
-
-    function polar(cx, cy, r, deg) {
-      const rad = (deg * Math.PI) / 180;
-      return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
-    }
+    let isSweeping = false;
+    function polar(cx, cy, r, deg) { const rad = (deg * Math.PI) / 180; return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) }; }
 
     function buildSpeedoTicks() {
       const g = document.getElementById('ticksGroup');
       for (let v = 0; v <= 240; v += 10) {
-        const deg = START_DEG + (v / 240) * SWEEP_DEG;
-        const isMajor = (v % 30 === 0);
-        const isRed = (v >= 200);
-        const p1 = polar(CX, CY, 117, deg);
-        const p2 = polar(CX, CY, isMajor ? 103 : 109, deg);
+        const deg = START_DEG + (v / 240) * SWEEP_DEG, isMajor = (v % 30 === 0), isRed = (v >= 200);
+        const p1 = polar(CX, CY, 117, deg), p2 = polar(CX, CY, isMajor ? 103 : 109, deg);
         const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
         line.setAttribute('x1', p1.x.toFixed(1)); line.setAttribute('y1', p1.y.toFixed(1));
         line.setAttribute('x2', p2.x.toFixed(1)); line.setAttribute('y2', p2.y.toFixed(1));
         line.setAttribute('stroke', isRed ? '#ef4444' : (isMajor ? '#ffffff' : '#94a3b8'));
-        line.setAttribute('stroke-width', isMajor ? '3' : '1.7');
-        line.setAttribute('stroke-linecap', 'round');
+        line.setAttribute('stroke-width', isMajor ? '3' : '1.7'); line.setAttribute('stroke-linecap', 'round');
         g.appendChild(line);
         if (isMajor) {
           const pTxt = polar(CX, CY, 86, deg);
@@ -1896,27 +2239,20 @@
 
     function buildDiagRpmTicks() {
       const g = document.getElementById('diagRpmTicks');
-      const start = 140, sweep = 260;
       for (let i = 0; i <= 32; i++) {
-        const rpmVal = i * 0.25;
-        const deg = start + (rpmVal / 8) * sweep;
-        const isMajor = (i % 4 === 0);
-        const isRed = (rpmVal >= 6.5);
-        const p1 = polar(150, 150, 119, deg);
-        const p2 = polar(150, 150, isMajor ? 103 : 111, deg);
+        const rpmVal = i * 0.25, deg = 140 + (rpmVal / 8) * 260, isMajor = (i % 4 === 0), isRed = (rpmVal >= 6.5);
+        const p1 = polar(150, 150, 119, deg), p2 = polar(150, 150, isMajor ? 103 : 111, deg);
         const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
         line.setAttribute('x1', p1.x.toFixed(1)); line.setAttribute('y1', p1.y.toFixed(1));
         line.setAttribute('x2', p2.x.toFixed(1)); line.setAttribute('y2', p2.y.toFixed(1));
         line.setAttribute('stroke', isRed ? '#ef4444' : (isMajor ? '#ffffff' : '#94a3b8'));
-        line.setAttribute('stroke-width', isMajor ? '3.2' : '1.6');
-        line.setAttribute('stroke-linecap', 'round');
+        line.setAttribute('stroke-width', isMajor ? '3.2' : '1.6'); line.setAttribute('stroke-linecap', 'round');
         g.appendChild(line);
         if (isMajor) {
           const pTxt = polar(150, 150, 86, deg);
           const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
           txt.setAttribute('x', pTxt.x.toFixed(1)); txt.setAttribute('y', (pTxt.y + 6).toFixed(1));
-          txt.setAttribute('text-anchor', 'middle');
-          txt.setAttribute('fill', isRed ? '#f87171' : '#ffffff');
+          txt.setAttribute('text-anchor', 'middle'); txt.setAttribute('fill', isRed ? '#f87171' : '#ffffff');
           txt.setAttribute('font-size', '18'); txt.setAttribute('font-weight', '800');
           txt.textContent = String(Math.round(rpmVal));
           g.appendChild(txt);
@@ -1927,17 +2263,43 @@
 
     function describeArc(cx, cy, r, startDeg, endDeg) {
       if (endDeg <= startDeg + 0.5) return '';
-      const start = polar(cx, cy, r, startDeg);
-      const end = polar(cx, cy, r, endDeg);
-      const largeArc = (endDeg - startDeg) > 180 ? 1 : 0;
-      return `M ${start.x.toFixed(1)} ${start.y.toFixed(1)} A ${r} ${r} 0 ${largeArc} 1 ${end.x.toFixed(1)} ${end.y.toFixed(1)}`;
+      const start = polar(cx, cy, r, startDeg), end = polar(cx, cy, r, endDeg);
+      return `M ${start.x.toFixed(1)} ${start.y.toFixed(1)} A ${r} ${r} 0 ${(endDeg - startDeg) > 180 ? 1 : 0} 1 ${end.x.toFixed(1)} ${end.y.toFixed(1)}`;
+    }
+
+    function testSpeedAlertSound() {
+      if (window.AndroidBridge && window.AndroidBridge.playSpeedAlertBeep) {
+        window.AndroidBridge.playSpeedAlertBeep();
+      } else {
+        try {
+          const ac = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = ac.createOscillator();
+          osc.frequency.value = 880;
+          osc.connect(ac.destination);
+          osc.start();
+          setTimeout(() => { osc.stop(); ac.close(); }, 220);
+        } catch (_e) {}
+      }
     }
 
     function renderTelemetryUI() {
       const spd = Math.max(0, Math.min(240, Math.round(telemetry.speed)));
       const rpm = Math.max(0, Math.min(8000, Math.round(telemetry.rpm)));
+      const t = NEON_THEMES[currentTheme] || NEON_THEMES.azul;
 
-      // Home Speedometer
+      // Alerta a partir de >= limite
+      const overLimit = cfg.speedLimit > 0 && spd >= cfg.speedLimit;
+      document.getElementById('speedAlertBanner').classList.toggle('show', overLimit);
+      document.getElementById('appShell').classList.toggle('speed-danger', overLimit);
+      document.getElementById('speedVal').setAttribute('fill', overLimit ? '#ff2a4b' : '#ffffff');
+      document.getElementById('speedArcPath').setAttribute('stroke', overLimit ? '#ff2a4b' : t.bright);
+      document.getElementById('outerHalo').setAttribute('stroke', overLimit ? 'rgba(239,68,68,0.85)' : t.glow);
+
+      if (overLimit && Date.now() - lastBeepMs > 2200) {
+        lastBeepMs = Date.now();
+        testSpeedAlertSound();
+      }
+
       if (!isSweeping) {
         document.getElementById('speedVal').textContent = spd;
         const deg = START_DEG + (spd / 240) * SWEEP_DEG;
@@ -1945,24 +2307,15 @@
         document.getElementById('speedArcPath').setAttribute('d', describeArc(CX, CY, 120, START_DEG, deg));
       }
 
-      // Alerta de velocidade
-      const overLimit = cfg.speedLimit > 0 && spd > cfg.speedLimit;
-      document.getElementById('speedAlertBanner').classList.toggle('show', overLimit);
-      document.getElementById('speedVal').setAttribute('fill', overLimit ? '#ff4d6d' : '#ffffff');
-
-      // Mini-RPM na Home
       const pRpm = polar(0, 0, 15, 150 + (rpm / 8000) * 220);
       document.getElementById('rpmNeedle').setAttribute('x2', pRpm.x.toFixed(1));
       document.getElementById('rpmNeedle').setAttribute('y2', pRpm.y.toFixed(1));
       document.getElementById('homeRpmDigital').textContent = rpm > 0 ? `${rpm}` : '--';
 
-      // Trip na Home
       document.getElementById('tripVal').textContent = `${telemetry.tripKm.toFixed(1)} km`;
       document.getElementById('maxSpeedVal').textContent = `${telemetry.maxSpeed} km/h`;
 
-      // Tela Diagnóstico
-      const rpmDeg = 140 + (rpm / 8000) * 260;
-      document.getElementById('diagRpmNeedle').setAttribute('transform', `rotate(${rpmDeg.toFixed(1)} 150 150)`);
+      document.getElementById('diagRpmNeedle').setAttribute('transform', `rotate(${(140 + (rpm / 8000) * 260).toFixed(1)} 150 150)`);
       document.getElementById('diagRpmVal').textContent = rpm;
       document.getElementById('diagSpeed').textContent = `${spd} km/h`;
       document.getElementById('diagCoolant').textContent = telemetry.coolant !== null ? `${telemetry.coolant} °C` : '-- °C';
@@ -1970,33 +2323,20 @@
       document.getElementById('diagFuel').textContent = telemetry.fuel !== null ? `${telemetry.fuel} %` : '-- %';
       document.getElementById('diagAmbient').textContent = telemetry.ambient !== null ? `${telemetry.ambient} °C` : '-- °C';
 
-      const dtcCard = document.getElementById('diagDtcCard');
-      const dtcVal = document.getElementById('diagDtcVal');
-      if (telemetry.dtcs.length > 0) {
-        dtcCard.classList.add('warn');
-        dtcVal.textContent = `${telemetry.dtcs.length} falha(s)`;
-      } else {
-        dtcCard.classList.remove('warn');
-        dtcVal.textContent = (telemetry.obdConnected || cfg.demoMode) ? 'Sem falhas (OK)' : 'Sem OBD2';
-      }
+      const dtcCard = document.getElementById('diagDtcCard'), dtcVal = document.getElementById('diagDtcVal');
+      if (telemetry.dtcs.length > 0) { dtcCard.classList.add('warn'); dtcVal.textContent = `${telemetry.dtcs.length} falha(s)`; }
+      else { dtcCard.classList.remove('warn'); dtcVal.textContent = (telemetry.obdConnected || cfg.demoMode) ? 'Sem falhas (OK)' : 'Sem OBD2'; }
     }
 
     function runStartupSweep() {
       isSweeping = true;
-      const startTime = performance.now();
-      const upDur = 650, downDur = 720;
+      const startTime = performance.now(), upDur = 650, downDur = 720;
       function step(now) {
         const elapsed = now - startTime;
         let v = 0;
-        if (elapsed < upDur) {
-          v = (1 - Math.pow(1 - elapsed / upDur, 3)) * 240;
-        } else if (elapsed < upDur + downDur) {
-          v = (1 - (1 - Math.pow(1 - (elapsed - upDur) / downDur, 3))) * 240;
-        } else {
-          isSweeping = false;
-          renderTelemetryUI();
-          return;
-        }
+        if (elapsed < upDur) v = (1 - Math.pow(1 - elapsed / upDur, 3)) * 240;
+        else if (elapsed < upDur + downDur) v = (1 - (1 - Math.pow(1 - (elapsed - upDur) / downDur, 3))) * 240;
+        else { isSweeping = false; renderTelemetryUI(); return; }
         document.getElementById('speedVal').textContent = Math.round(v);
         const deg = START_DEG + (v / 240) * SWEEP_DEG;
         document.getElementById('needleGroup').setAttribute('transform', `rotate(${deg.toFixed(1)} ${CX} ${CY})`);
@@ -2005,9 +2345,7 @@
       }
       requestAnimationFrame(step);
     }
-    setTimeout(runStartupSweep, 180);
 
-    // Toque no velocímetro alterna RPM / Trip
     let showingTrip = false, speedoPressTimer = null, speedoLongPressed = false;
     const speedoBox = document.getElementById('speedoBox');
     speedoBox.addEventListener('pointerdown', () => {
@@ -2024,7 +2362,7 @@
     });
     speedoBox.addEventListener('pointercancel', () => clearTimeout(speedoPressTimer));
 
-    // ================= GPS + OBD2 + MODO DEMONSTRACAO + GRAFICOS =================
+    // ================= GPS + OBD2 + MODO DEMO + GRAFICOS =================
     window.updateGps = function (kmh, maxKmh, tripKm, deltaKm, lat, lng) {
       if (typeof lat === 'number' && typeof lng === 'number') window.updateMapPos(lat, lng);
       if (cfg.demoMode) return;
@@ -2039,7 +2377,6 @@
       }
       renderTelemetryUI();
     };
-
     window.onObdStatus = function (connected, msg) {
       telemetry.obdConnected = !!connected;
       document.getElementById('obdStatusText').textContent = msg || (connected ? 'Conectado' : 'Desconectado');
@@ -2047,16 +2384,12 @@
       document.getElementById('gpsLabel').textContent = telemetry.obdConnected ? 'OBD2' : 'GPS';
       renderTelemetryUI();
     };
-
     window.onObdData = function (jsonStr) {
       if (cfg.demoMode) return;
       try {
         const d = JSON.parse(jsonStr);
         if (d.rpm >= 0) telemetry.rpm = d.rpm;
-        if (d.speed >= 0) {
-          telemetry.speed = d.speed;
-          if (telemetry.speed > telemetry.maxSpeed) telemetry.maxSpeed = telemetry.speed;
-        }
+        if (d.speed >= 0) { telemetry.speed = d.speed; if (telemetry.speed > telemetry.maxSpeed) telemetry.maxSpeed = telemetry.speed; }
         if (d.coolant > -100) telemetry.coolant = d.coolant;
         if (d.fuel >= 0) telemetry.fuel = d.fuel;
         if (d.ambient > -100) telemetry.ambient = d.ambient;
@@ -2064,30 +2397,23 @@
         renderTelemetryUI();
       } catch (_e) {}
     };
-
     window.onObdDtc = function (codesJson, msg) {
-      try {
-        telemetry.dtcs = JSON.parse(codesJson) || [];
-      } catch (_e) { telemetry.dtcs = []; }
+      try { telemetry.dtcs = JSON.parse(codesJson) || []; } catch (_e) { telemetry.dtcs = []; }
       const box = document.getElementById('dtcListBox');
-      if (telemetry.dtcs.length > 0) {
-        box.innerHTML = `<div style="margin-bottom:8px;color:#fca5a5;font-weight:700;">${msg}</div>` +
-          telemetry.dtcs.map(c => `<div style="padding:6px 8px;border-bottom:1px solid rgba(255,255,255,0.1);">🔴 <b>${c}</b></div>`).join('');
-      } else {
-        box.innerHTML = `<div style="color:#4ade80;font-weight:700;">✅ ${msg || 'Nenhuma falha encontrada'}</div>`;
-      }
+      box.innerHTML = telemetry.dtcs.length > 0
+        ? `<div style="margin-bottom:8px;color:#fca5a5;font-weight:700;">${msg}</div>` +
+          telemetry.dtcs.map(c => `<div style="padding:6px 8px;border-bottom:1px solid rgba(255,255,255,0.1);">🔴 <b>${c}</b></div>`).join('')
+        : `<div style="color:#4ade80;font-weight:700;">✅ ${msg || 'Nenhuma falha encontrada'}</div>`;
       renderTelemetryUI();
     };
 
-    // Loop de 1 segundo: atualiza Modo Demonstração, tempo em movimento e Gráficos ao vivo
     let demoPhase = 0;
     setInterval(() => {
       if (cfg.demoMode) {
         demoPhase += 0.14;
         const spd = Math.max(0, Math.round(52 + 48 * Math.sin(demoPhase) + 18 * Math.sin(demoPhase * 2.3)));
-        const rpm = Math.round(900 + spd * 42 + 450 * Math.abs(Math.sin(demoPhase * 1.7)));
         telemetry.speed = spd;
-        telemetry.rpm = Math.min(7200, rpm);
+        telemetry.rpm = Math.min(7200, Math.round(900 + spd * 42 + 450 * Math.abs(Math.sin(demoPhase * 1.7))));
         telemetry.coolant = Math.round(88 + 4 * Math.sin(demoPhase * 0.4));
         telemetry.battery = 14.1 + 0.2 * Math.sin(demoPhase * 0.5);
         telemetry.fuel = 68;
@@ -2097,20 +2423,12 @@
         cfg.odometerKm += spd / 3600;
         renderTelemetryUI();
       }
-
-      if (telemetry.speed >= 3) {
-        telemetry.movingSec += 1;
-      }
-
-      // Grava 1 ponto por segundo (120 pontos = últimos 2 minutos)
+      if (telemetry.speed >= 3) telemetry.movingSec += 1;
       chartHistory.rpm.push(telemetry.rpm || 0);
       chartHistory.speed.push(telemetry.speed || 0);
       chartHistory.coolant.push(telemetry.coolant !== null ? telemetry.coolant : 0);
       chartHistory.battery.push(telemetry.battery !== null ? telemetry.battery : 0);
-      ['rpm', 'speed', 'coolant', 'battery'].forEach(k => {
-        if (chartHistory[k].length > 120) chartHistory[k].shift();
-      });
-
+      ['rpm', 'speed', 'coolant', 'battery'].forEach(k => { if (chartHistory[k].length > 120) chartHistory[k].shift(); });
       if (document.getElementById('tabGraficos').classList.contains('active')) drawLiveChart();
       if (document.getElementById('tabMeuCarro').classList.contains('active')) updateMyCarUI();
     }, 1000);
@@ -2120,113 +2438,82 @@
       document.querySelector(`.c-pill[data-series="${key}"]`).classList.toggle('on', chartEnabled[key]);
       drawLiveChart();
     }
-
     function drawLiveChart() {
       const canvas = document.getElementById('liveChartCanvas');
       if (!canvas) return;
       const rect = canvas.getBoundingClientRect();
       if (rect.width < 20 || rect.height < 20) return;
       const dpr = window.devicePixelRatio || 1;
-      canvas.width = rect.width * dpr;
-      canvas.height = rect.height * dpr;
+      canvas.width = rect.width * dpr; canvas.height = rect.height * dpr;
       const ctx = canvas.getContext('2d');
       ctx.scale(dpr, dpr);
-      const W = rect.width, H = rect.height;
-      const padL = 10, padR = 10, padT = 14, padB = 22;
+      const W = rect.width, H = rect.height, padL = 10, padR = 10, padT = 14, padB = 22;
       const plotW = W - padL - padR, plotH = H - padT - padB;
-
       ctx.clearRect(0, 0, W, H);
-
-      // Grade de fundo
-      ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
-      ctx.lineWidth = 1;
-      for (let i = 0; i <= 4; i++) {
-        const y = padT + (plotH / 4) * i;
-        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
-      }
-      ctx.fillStyle = '#94a3b8';
-      ctx.font = '11px sans-serif';
-      ctx.fillText('-2:00', padL, H - 5);
-      ctx.fillText('-1:00', padL + plotW / 2 - 14, H - 5);
-      ctx.fillText('Agora', W - padR - 32, H - 5);
-
-      const defs = [
-        { key: 'rpm',     color: '#ef4444', max: 8000 },
-        { key: 'speed',   color: '#38bdf8', max: 200  },
-        { key: 'coolant', color: '#f97316', max: 130  },
-        { key: 'battery', color: '#22c55e', max: 16   }
-      ];
-
-      defs.forEach(s => {
-        if (!chartEnabled[s.key]) return;
-        const arr = chartHistory[s.key];
-        if (arr.length < 2) return;
-        ctx.strokeStyle = s.color;
-        ctx.lineWidth = 2.4;
-        ctx.beginPath();
-        const stepX = plotW / 119;
-        const startIdx = Math.max(0, 120 - arr.length);
-        arr.forEach((val, idx) => {
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)'; ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) { const y = padT + (plotH / 4) * i; ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke(); }
+      ctx.fillStyle = '#94a3b8'; ctx.font = '11px sans-serif';
+      ctx.fillText('-2:00', padL, H - 5); ctx.fillText('-1:00', padL + plotW / 2 - 14, H - 5); ctx.fillText('Agora', W - padR - 32, H - 5);
+      [{ key: 'rpm', color: '#ef4444', max: 8000 }, { key: 'speed', color: '#38bdf8', max: 200 }, { key: 'coolant', color: '#f97316', max: 130 }, { key: 'battery', color: '#22c55e', max: 16 }].forEach(s => {
+        if (!chartEnabled[s.key] || chartHistory[s.key].length < 2) return;
+        ctx.strokeStyle = s.color; ctx.lineWidth = 2.4; ctx.beginPath();
+        const stepX = plotW / 119, startIdx = Math.max(0, 120 - chartHistory[s.key].length);
+        chartHistory[s.key].forEach((val, idx) => {
           const x = padL + (startIdx + idx) * stepX;
-          const norm = Math.max(0, Math.min(1, val / s.max));
-          const y = padT + plotH * (1 - norm);
-          if (idx === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
+          const y = padT + plotH * (1 - Math.max(0, Math.min(1, val / s.max)));
+          idx === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
         });
         ctx.stroke();
       });
     }
 
-    // ================= MEU CARRO =================
+    // ================= MEU CARRO (MODAL PROPRIO PARA EDITAR KM) =================
+    let odoModalMode = 'odo';
     function formatHMS(sec) {
-      const h = String(Math.floor(sec / 3600)).padStart(2, '0');
-      const m = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
-      const s = String(sec % 60).padStart(2, '0');
-      return `${h}:${m}:${s}`;
+      return `${String(Math.floor(sec/3600)).padStart(2,'0')}:${String(Math.floor((sec%3600)/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`;
     }
-
     function updateMyCarUI() {
       const odo = Math.round(cfg.odometerKm);
       document.getElementById('odoDisplay').textContent = `${odo.toLocaleString('pt-BR')} km`;
-
+      document.getElementById('oilIntervalLabel').textContent = `Troca de óleo (intervalo ${cfg.oilIntervalKm.toLocaleString('pt-BR')} km)`;
+      [5000, 7500, 10000].forEach(v => {
+        document.getElementById(`int${v}`).style.borderColor = (cfg.oilIntervalKm === v) ? 'var(--neon-bright)' : 'rgba(255,255,255,0.25)';
+      });
       const used = Math.max(0, cfg.odometerKm - cfg.oilLastKm);
-      const rem = Math.max(0, Math.round(10000 - used));
-      const pct = Math.max(0, Math.min(100, (rem / 10000) * 100));
+      const rem = Math.max(0, Math.round(cfg.oilIntervalKm - used));
+      const pct = Math.max(0, Math.min(100, (rem / cfg.oilIntervalKm) * 100));
       document.getElementById('oilRemaining').textContent = rem > 0 ? `Faltam ${rem.toLocaleString('pt-BR')} km` : '⚠️ Troca de óleo vencida!';
       document.getElementById('oilBarFill').style.width = `${pct}%`;
-
       document.getElementById('mcTripKm').textContent = `${telemetry.tripKm.toFixed(1)} km`;
       document.getElementById('mcMovingTime').textContent = formatHMS(telemetry.movingSec);
       document.getElementById('mcMaxSpeed').textContent = `${telemetry.maxSpeed} km/h`;
-      const avg = telemetry.movingSec > 5 ? Math.round((telemetry.tripKm / (telemetry.movingSec / 3600))) : 0;
-      document.getElementById('mcAvgSpeed').textContent = `${avg} km/h`;
+      document.getElementById('mcAvgSpeed').textContent = `${telemetry.movingSec > 5 ? Math.round(telemetry.tripKm / (telemetry.movingSec / 3600)) : 0} km/h`;
     }
-
-    function editOdometer() {
-      const val = prompt('Informe a quilometragem atual do seu i30 (km):', String(Math.round(cfg.odometerKm)));
-      if (val !== null) {
-        const num = parseFloat(val.replace(/[^\d.]/g, ''));
-        if (!isNaN(num) && num >= 0) {
-          cfg.odometerKm = num;
-          localStorage.setItem('i30_odometer_km', String(num));
-          updateMyCarUI();
-        }
-      }
+    function openOdoModal(mode) {
+      odoModalMode = mode;
+      document.getElementById('odoModalTitle').textContent = mode === 'oil' ? 'Km da Última Troca de Óleo' : 'Editar Quilometragem Atual';
+      document.getElementById('odoInput').value = String(Math.round(mode === 'oil' ? cfg.oilLastKm : cfg.odometerKm));
+      document.getElementById('odoModal').classList.add('open');
     }
-
-    function resetOilChange() {
-      cfg.oilLastKm = cfg.odometerKm;
-      localStorage.setItem('i30_oil_last_km', String(cfg.oilLastKm));
+    function closeOdoModal() { document.getElementById('odoModal').classList.remove('open'); }
+    function bumpOdo(delta) {
+      const inp = document.getElementById('odoInput');
+      inp.value = String(Math.max(0, (parseInt(inp.value || '0', 10) || 0) + delta));
+    }
+    function saveOdoModal() {
+      const num = parseFloat((document.getElementById('odoInput').value || '').replace(/[^\d.]/g, ''));
+      if (isNaN(num) || num < 0) return;
+      if (odoModalMode === 'oil') { cfg.oilLastKm = num; localStorage.setItem('i30_oil_last_km', String(num)); }
+      else { cfg.odometerKm = num; localStorage.setItem('i30_odometer_km', String(num)); }
       updateMyCarUI();
+      closeOdoModal();
     }
-
+    function setOilInterval(km) { cfg.oilIntervalKm = km; localStorage.setItem('i30_oil_interval_km', String(km)); updateMyCarUI(); }
+    function resetOilChange() { cfg.oilLastKm = cfg.odometerKm; localStorage.setItem('i30_oil_last_km', String(cfg.oilLastKm)); updateMyCarUI(); }
     function resetTripStats() {
-      telemetry.tripKm = 0;
-      telemetry.maxSpeed = 0;
-      telemetry.movingSec = 0;
+      telemetry.tripKm = 0; telemetry.maxSpeed = 0; telemetry.movingSec = 0;
       if (window.AndroidBridge && window.AndroidBridge.resetTrip) window.AndroidBridge.resetTrip();
-      renderTelemetryUI();
-      updateMyCarUI();
+      renderTelemetryUI(); updateMyCarUI();
     }
 
     // ================= CONFIGURACOES =================
@@ -2236,81 +2523,89 @@
       document.getElementById('swKeepScreen').classList.toggle('on', cfg.keepScreen);
       document.getElementById('speedLimitVal').textContent = cfg.speedLimit > 0 ? String(cfg.speedLimit) : 'OFF';
       applyBrightness();
-      if (window.AndroidBridge && window.AndroidBridge.setKeepScreenOn) {
-        window.AndroidBridge.setKeepScreenOn(cfg.keepScreen);
-      }
+      if (window.AndroidBridge && window.AndroidBridge.setKeepScreenOn) window.AndroidBridge.setKeepScreenOn(cfg.keepScreen);
     }
-
     function toggleSetting(key) {
       cfg[key] = !cfg[key];
-      const storageKey = { useGps: 'i30_use_gps', demoMode: 'i30_demo_mode', keepScreen: 'i30_keep_screen' }[key];
-      localStorage.setItem(storageKey, cfg[key] ? '1' : '0');
+      localStorage.setItem({ useGps:'i30_use_gps', demoMode:'i30_demo_mode', keepScreen:'i30_keep_screen' }[key], cfg[key] ? '1' : '0');
       if (key === 'demoMode' && !cfg.demoMode) {
         telemetry.speed = 0; telemetry.rpm = 0; telemetry.coolant = null; telemetry.battery = null; telemetry.fuel = null; telemetry.ambient = null;
         renderTelemetryUI();
       }
       syncSettingsUI();
     }
-
     function adjustSpeedLimit(delta) {
       cfg.speedLimit = Math.max(0, Math.min(220, cfg.speedLimit + delta));
       localStorage.setItem('i30_speed_limit', String(cfg.speedLimit));
-      syncSettingsUI();
-      renderTelemetryUI();
+      syncSettingsUI(); renderTelemetryUI();
     }
-
     function connectObd2() { if (window.AndroidBridge && window.AndroidBridge.connectObd2) window.AndroidBridge.connectObd2(); }
     function disconnectObd2() { if (window.AndroidBridge && window.AndroidBridge.disconnectObd2) window.AndroidBridge.disconnectObd2(); }
-
     function openDtcModal() { document.getElementById('dtcModal').classList.add('open'); }
     function closeDtcModal() { document.getElementById('dtcModal').classList.remove('open'); }
     function requestReadDtcs() {
-      if (cfg.demoMode) {
-        window.onObdDtc(JSON.stringify(['P0420 - Eficiência do Catalisador (Demo)']), '1 falha simulada (Modo Demo)');
-      } else if (window.AndroidBridge && window.AndroidBridge.readObd2Dtc) {
-        window.AndroidBridge.readObd2Dtc();
-      }
+      if (cfg.demoMode) window.onObdDtc(JSON.stringify(['P0420 - Eficiência do Catalisador (Demo)']), '1 falha simulada (Modo Demo)');
+      else if (window.AndroidBridge && window.AndroidBridge.readObd2Dtc) window.AndroidBridge.readObd2Dtc();
     }
     function requestClearDtcs() {
-      if (cfg.demoMode) {
-        window.onObdDtc('[]', 'Falhas simuladas apagadas');
-      } else if (window.AndroidBridge && window.AndroidBridge.clearObd2Dtc) {
-        window.AndroidBridge.clearObd2Dtc();
-      }
+      if (cfg.demoMode) window.onObdDtc('[]', 'Falhas simuladas apagadas');
+      else if (window.AndroidBridge && window.AndroidBridge.clearObd2Dtc) window.AndroidBridge.clearObd2Dtc();
     }
 
-    // ================= PERSONALIZAR: CARRO, PINCAS, NEON, FAROIS =================
+    // ================= PERSONALIZAR: MODELO, COR, PINCAS, NEON, FAROIS =================
     const NEON_THEMES = {
-      azul:     { neon: '#00b7ff', bright: '#38e8ff', dark: '#0369a1', glow: 'rgba(0, 183, 255, 0.72)',   bgFilter: 'none' },
-      vermelho: { neon: '#ff2a4b', bright: '#ff6b81', dark: '#9f1239', glow: 'rgba(255, 42, 75, 0.74)',   bgFilter: 'hue-rotate(150deg) saturate(1.25)' },
-      verde:    { neon: '#22c55e', bright: '#4ade80', dark: '#15803d', glow: 'rgba(34, 197, 94, 0.72)',   bgFilter: 'hue-rotate(-78deg) saturate(1.15)' },
-      roxo:     { neon: '#a855f7', bright: '#d8b4fe', dark: '#6b21a8', glow: 'rgba(168, 85, 247, 0.74)',  bgFilter: 'hue-rotate(68deg) saturate(1.2)' },
-      branco:   { neon: '#cbd5e1', bright: '#f8fafc', dark: '#64748b', glow: 'rgba(226, 244, 255, 0.68)', bgFilter: 'saturate(0.12) brightness(1.08)' }
+      azul:     { neon:'#00b7ff', bright:'#38e8ff', dark:'#0369a1', glow:'rgba(0,183,255,0.72)', bgFilter:'none' },
+      vermelho: { neon:'#ff2a4b', bright:'#ff6b81', dark:'#9f1239', glow:'rgba(255,42,75,0.74)', bgFilter:'hue-rotate(150deg) saturate(1.25)' },
+      verde:    { neon:'#22c55e', bright:'#4ade80', dark:'#15803d', glow:'rgba(34,197,94,0.72)', bgFilter:'hue-rotate(-78deg) saturate(1.15)' },
+      roxo:     { neon:'#a855f7', bright:'#d8b4fe', dark:'#6b21a8', glow:'rgba(168,85,247,0.74)', bgFilter:'hue-rotate(68deg) saturate(1.2)' },
+      branco:   { neon:'#cbd5e1', bright:'#f8fafc', dark:'#64748b', glow:'rgba(226,244,255,0.68)', bgFilter:'saturate(0.12) brightness(1.08)' }
     };
 
+    let currentModel = localStorage.getItem('i30_car_model') || 'i30';
     let currentCar = localStorage.getItem('i30_car_color') || 'preto';
     let currentCaliper = localStorage.getItem('i30_caliper_color') || 'verde';
     let currentTheme = localStorage.getItem('i30_neon_theme') || 'azul';
     let headlightsOn = localStorage.getItem('i30_headlights') !== '0';
+    let customCarDataUrl = localStorage.getItem('i30_custom_car_photo') || '';
 
     function applyCarVisual() {
-      const src = `img/car-${currentCar}-${currentCaliper}.png`;
+      let src = `img/car-${currentCar}-${currentCaliper}.png`;
+      if (currentModel === 'custom' && customCarDataUrl) src = customCarDataUrl;
+      else if (currentModel !== 'i30') src = `img/model-${currentModel}.png`;
+
       document.getElementById('carImg').src = src;
       document.getElementById('carReflection').src = src;
       document.getElementById('diagCarImg').src = src;
+
+      const isI30 = currentModel === 'i30';
+      document.getElementById('i30ColorSection').style.display = isI30 ? 'block' : 'none';
+      document.getElementById('i30CaliperSection').style.display = isI30 ? 'block' : 'none';
+      document.getElementById('headlightsImg').style.display = isI30 ? 'block' : 'none';
+
+      document.querySelectorAll('[data-model]').forEach(el => el.classList.toggle('active', el.dataset.model === currentModel));
       document.querySelectorAll('[data-car]').forEach(el => el.classList.toggle('active', el.dataset.car === currentCar));
       document.querySelectorAll('[data-caliper]').forEach(el => el.classList.toggle('active', el.dataset.caliper === currentCaliper));
+    }
+    function setCarModel(m) { currentModel = m; localStorage.setItem('i30_car_model', m); applyCarVisual(); }
+    function handleCustomCarPhoto(e) {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        customCarDataUrl = ev.target.result;
+        try { localStorage.setItem('i30_custom_car_photo', customCarDataUrl); } catch (_e) {}
+        currentModel = 'custom';
+        localStorage.setItem('i30_car_model', 'custom');
+        applyCarVisual();
+      };
+      reader.readAsDataURL(f);
     }
 
     function applyNeonTheme() {
       const t = NEON_THEMES[currentTheme] || NEON_THEMES.azul;
-      const root = document.documentElement.style;
-      root.setProperty('--neon', t.neon);
-      root.setProperty('--neon-bright', t.bright);
-      root.setProperty('--neon-dark', t.dark);
-      root.setProperty('--neon-glow', t.glow);
-      root.setProperty('--bg-filter', t.bgFilter);
-
+      const r = document.documentElement.style;
+      r.setProperty('--neon', t.neon); r.setProperty('--neon-bright', t.bright);
+      r.setProperty('--neon-dark', t.dark); r.setProperty('--neon-glow', t.glow); r.setProperty('--bg-filter', t.bgFilter);
       document.getElementById('rimStop1').setAttribute('stop-color', t.bright);
       document.getElementById('rimStop2').setAttribute('stop-color', t.neon);
       document.getElementById('rimStop3').setAttribute('stop-color', t.dark);
@@ -2327,26 +2622,19 @@
       document.getElementById('maxSpeedVal').setAttribute('fill', t.bright);
       document.querySelectorAll('[data-theme]').forEach(el => el.classList.toggle('active', el.dataset.theme === currentTheme));
     }
-
     function applyHeadlights() {
       document.getElementById('carBox').classList.toggle('lights-on', headlightsOn);
       document.getElementById('lightsToggleBtn').classList.toggle('on', headlightsOn);
       document.getElementById('lightsStatus').textContent = headlightsOn ? 'ON' : 'OFF';
     }
-
     function setCarColor(c) { currentCar = c; localStorage.setItem('i30_car_color', c); applyCarVisual(); }
     function setCaliper(c) { currentCaliper = c; localStorage.setItem('i30_caliper_color', c); applyCarVisual(); }
     function setNeonTheme(t) { currentTheme = t; localStorage.setItem('i30_neon_theme', t); applyNeonTheme(); }
-    function toggleHeadlights(e) {
-      if (e) e.stopPropagation();
-      headlightsOn = !headlightsOn;
-      localStorage.setItem('i30_headlights', headlightsOn ? '1' : '0');
-      applyHeadlights();
-    }
+    function toggleHeadlights(e) { if (e) e.stopPropagation(); headlightsOn = !headlightsOn; localStorage.setItem('i30_headlights', headlightsOn ? '1' : '0'); applyHeadlights(); }
     function togglePanel(e) { if (e) e.stopPropagation(); document.getElementById('customPanel').classList.toggle('open'); }
     function closePanel() { document.getElementById('customPanel').classList.remove('open'); }
 
-    // ================= PLAYER DE MIDIA REAL =================
+    // ================= PLAYER DE MIDIA =================
     let mediaNeedsPerm = false;
     window.updateMediaInfo = function (jsonString) {
       try {
@@ -2355,50 +2643,38 @@
         document.getElementById('mediaTrack').textContent = info.title || 'Mídia Conectada';
         document.getElementById('mediaSub').textContent = info.artist || 'Spotify / Bluetooth';
         document.getElementById('progressFill').style.width = `${info.progress || 0}%`;
-
-        const card = document.getElementById('mediaCard');
-        const bgBlur = document.getElementById('mediaBgBlur');
-        const artBox = document.getElementById('mediaArtBox');
-        const artImg = document.getElementById('mediaArtImg');
+        const card = document.getElementById('mediaCard'), bgBlur = document.getElementById('mediaBgBlur');
+        const artBox = document.getElementById('mediaArtBox'), artImg = document.getElementById('mediaArtImg');
         if (info.art) {
           const dataUrl = `data:image/jpeg;base64,${info.art}`;
-          artImg.src = dataUrl;
-          bgBlur.style.backgroundImage = `url("${dataUrl}")`;
-          artBox.classList.add('has-art');
-          card.classList.add('has-art');
+          artImg.src = dataUrl; bgBlur.style.backgroundImage = `url("${dataUrl}")`;
+          artBox.classList.add('has-art'); card.classList.add('has-art');
         } else {
-          artBox.classList.remove('has-art');
-          card.classList.remove('has-art');
-          bgBlur.style.backgroundImage = '';
+          artBox.classList.remove('has-art'); card.classList.remove('has-art'); bgBlur.style.backgroundImage = '';
         }
-
         card.classList.toggle('playing', !!info.isPlaying);
         document.getElementById('playPauseIcon').innerHTML = info.isPlaying
           ? '<rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>'
           : '<polygon points="6 4 20 12 6 20 6 4"/>';
       } catch (_e) {}
     };
-
     function onMediaHeaderTap() {
-      if (mediaNeedsPerm && window.AndroidBridge && window.AndroidBridge.openNotificationAccess) {
-        window.AndroidBridge.openNotificationAccess();
-      } else {
-        launch('com.spotify.music,com.google.android.apps.youtube.music');
-      }
+      if (mediaNeedsPerm && window.AndroidBridge && window.AndroidBridge.openNotificationAccess) window.AndroidBridge.openNotificationAccess();
+      else launch('com.spotify.music,com.google.android.apps.youtube.music');
     }
 
-    // ================= DOCK INFERIOR (IGUAL AO VIDEO + BOTAO PAINEL + BOTAO APPS) =================
+    // ================= DOCK INFERIOR (COM FALLBACK BLUETOOTH + SELETOR NO TABLET) =================
     const DEFAULT_DOCK = [
-      { label: 'Waze', pkg: 'com.waze', isMapTrigger: true, svg: '<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#33ccff"/><path d="M48 33c0-9-7.5-15-16.5-15S15 24 15 33c0 4 1.5 7 3.5 9.2-1 1.5-2.6 2.5-4.5 2.8 1.5 2.8 5 4.2 9 4.2h16c5.8 0 9-4.5 9-16.2z" fill="#fff" stroke="#1e293b" stroke-width="2.5"/><circle cx="27" cy="30" r="2.3" fill="#1e293b"/><circle cx="38" cy="30" r="2.3" fill="#1e293b"/><path d="M27 36c2 2.4 7.5 2.4 9.5 0" fill="none" stroke="#1e293b" stroke-width="2.3" stroke-linecap="round"/><circle cx="24" cy="49" r="3.6" fill="#1e293b"/><circle cx="39" cy="49" r="3.6" fill="#1e293b"/></svg>' },
-      { label: 'YouTube', pkg: 'com.google.android.youtube', svg: '<svg viewBox="0 0 64 64"><rect x="4" y="12" width="56" height="40" rx="12" fill="#ff0000"/><polygon points="26,22 44,32 26,42" fill="#ffffff"/></svg>' },
-      { label: 'Spotify', pkg: 'com.spotify.music', svg: '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#1db954"/><path d="M18 25c9-2.8 21-2.2 29 2.2" fill="none" stroke="#081c0f" stroke-width="4.2" stroke-linecap="round"/><path d="M20 33.5c7.5-2.2 17.5-1.6 24.2 2" fill="none" stroke="#081c0f" stroke-width="3.6" stroke-linecap="round"/><path d="M22.5 41.5c6-1.6 13.8-1.2 19.2 1.6" fill="none" stroke="#081c0f" stroke-width="3" stroke-linecap="round"/></svg>' },
-      { label: 'Netflix', pkg: 'com.netflix.mediaclient', svg: '<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#0b0b0b"/><path d="M20 12h7.5v40H20z" fill="#b91c1c"/><path d="M36.5 12H44v40h-7.5z" fill="#b91c1c"/><polygon points="20,12 27.5,12 44,52 36.5,52" fill="#e50914"/></svg>' },
-      { label: 'Painel', special: 'central', svg: '<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#0c4a6e"/><circle cx="32" cy="32" r="20" fill="none" stroke="#38e8ff" stroke-width="4"/><line x1="32" y1="32" x2="44" y2="22" stroke="#ff4d6d" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="32" r="4" fill="#ffffff"/></svg>' },
-      { label: 'Bluetooth', pkg: 'com.android.bluetooth,com.syu.bt,com.ts.MainUI', svg: '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#2563eb"/><polyline points="22 22 42 42 32 51 32 13 42 22 22 42" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>' },
-      { label: 'Vídeos', pkg: 'org.videolan.vlc,com.mxtech.videoplayer.ad,com.syu.video', svg: '<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#312e81"/><rect x="10" y="14" width="44" height="10" rx="2" fill="#e2e8f0"/><path d="M16 14l6 10M28 14l6 10M40 14l6 10" stroke="#1e1b4b" stroke-width="3.5"/><rect x="10" y="24" width="44" height="28" rx="4" fill="#4f46e5"/><polygon points="27,30 41,38 27,46" fill="#ffffff"/></svg>' },
-      { label: 'Música', pkg: 'com.google.android.apps.youtube.music,com.maxmpz.audioplayer,com.syu.music', svg: '<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#7e22ce"/><path d="M26 44V20l20-4v24" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="21" cy="44" r="5.5" fill="#ffffff"/><circle cx="41" cy="40" r="5.5" fill="#ffffff"/></svg>' },
-      { label: 'Rádio', pkg: 'com.syu.radio,com.android.fmradio,com.ts.radio', svg: '<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#334155"/><line x1="16" y1="22" x2="46" y2="11" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/><rect x="11" y="22" width="42" height="28" rx="6" fill="#cbd5e1"/><circle cx="23" cy="36" r="7" fill="#1e293b"/><rect x="34" y="29" width="14" height="5" rx="2" fill="#0284c7"/><line x1="34" y1="39" x2="48" y2="39" stroke="#334155" stroke-width="2.5"/><line x1="34" y1="44" x2="48" y2="44" stroke="#334155" stroke-width="2.5"/></svg>' },
-      { label: 'Apps', special: 'drawer', svg: '<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#0f2952" stroke="#38e8ff" stroke-width="3"/><rect x="15" y="15" width="13" height="13" rx="3" fill="#ffffff"/><rect x="36" y="15" width="13" height="13" rx="3" fill="#ffffff"/><rect x="15" y="36" width="13" height="13" rx="3" fill="#ffffff"/><rect x="36" y="36" width="13" height="13" rx="3" fill="#ffffff"/></svg>' }
+      { label:'Waze', pkg:'com.waze', isMapTrigger:true, svg:'<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#33ccff"/><path d="M48 33c0-9-7.5-15-16.5-15S15 24 15 33c0 4 1.5 7 3.5 9.2-1 1.5-2.6 2.5-4.5 2.8 1.5 2.8 5 4.2 9 4.2h16c5.8 0 9-4.5 9-16.2z" fill="#fff" stroke="#1e293b" stroke-width="2.5"/><circle cx="27" cy="30" r="2.3" fill="#1e293b"/><circle cx="38" cy="30" r="2.3" fill="#1e293b"/><path d="M27 36c2 2.4 7.5 2.4 9.5 0" fill="none" stroke="#1e293b" stroke-width="2.3" stroke-linecap="round"/><circle cx="24" cy="49" r="3.6" fill="#1e293b"/><circle cx="39" cy="49" r="3.6" fill="#1e293b"/></svg>' },
+      { label:'YouTube', pkg:'com.google.android.youtube', svg:'<svg viewBox="0 0 64 64"><rect x="4" y="12" width="56" height="40" rx="12" fill="#ff0000"/><polygon points="26,22 44,32 26,42" fill="#ffffff"/></svg>' },
+      { label:'Spotify', pkg:'com.spotify.music', svg:'<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#1db954"/><path d="M18 25c9-2.8 21-2.2 29 2.2" fill="none" stroke="#081c0f" stroke-width="4.2" stroke-linecap="round"/><path d="M20 33.5c7.5-2.2 17.5-1.6 24.2 2" fill="none" stroke="#081c0f" stroke-width="3.6" stroke-linecap="round"/><path d="M22.5 41.5c6-1.6 13.8-1.2 19.2 1.6" fill="none" stroke="#081c0f" stroke-width="3" stroke-linecap="round"/></svg>' },
+      { label:'Netflix', pkg:'com.netflix.mediaclient', svg:'<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#0b0b0b"/><path d="M20 12h7.5v40H20z" fill="#b91c1c"/><path d="M36.5 12H44v40h-7.5z" fill="#b91c1c"/><polygon points="20,12 27.5,12 44,52 36.5,52" fill="#e50914"/></svg>' },
+      { label:'Painel', special:'central', svg:'<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#0c4a6e"/><circle cx="32" cy="32" r="20" fill="none" stroke="#38e8ff" stroke-width="4"/><line x1="32" y1="32" x2="44" y2="22" stroke="#ff4d6d" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="32" r="4" fill="#ffffff"/></svg>' },
+      { label:'Bluetooth', pkg:'com.android.bluetooth,com.syu.bt,com.ts.MainUI', fallback:'bluetooth', svg:'<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#2563eb"/><polyline points="22 22 42 42 32 51 32 13 42 22 22 42" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>' },
+      { label:'Vídeos', pkg:'org.videolan.vlc,com.mxtech.videoplayer.ad,com.syu.video,com.google.android.apps.photos,com.sec.android.app.videoplayer', svg:'<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#312e81"/><rect x="10" y="14" width="44" height="10" rx="2" fill="#e2e8f0"/><path d="M16 14l6 10M28 14l6 10M40 14l6 10" stroke="#1e1b4b" stroke-width="3.5"/><rect x="10" y="24" width="44" height="28" rx="4" fill="#4f46e5"/><polygon points="27,30 41,38 27,46" fill="#ffffff"/></svg>' },
+      { label:'Música', pkg:'com.google.android.apps.youtube.music,com.spotify.music,com.maxmpz.audioplayer,com.syu.music', svg:'<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#7e22ce"/><path d="M26 44V20l20-4v24" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="21" cy="44" r="5.5" fill="#ffffff"/><circle cx="41" cy="40" r="5.5" fill="#ffffff"/></svg>' },
+      { label:'Rádio', pkg:'com.syu.radio,com.android.fmradio,com.ts.radio,com.sec.android.app.fm,tunein.player', svg:'<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#334155"/><line x1="16" y1="22" x2="46" y2="11" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/><rect x="11" y="22" width="42" height="28" rx="6" fill="#cbd5e1"/><circle cx="23" cy="36" r="7" fill="#1e293b"/><rect x="34" y="29" width="14" height="5" rx="2" fill="#0284c7"/><line x1="34" y1="39" x2="48" y2="39" stroke="#334155" stroke-width="2.5"/><line x1="34" y1="44" x2="48" y2="44" stroke="#334155" stroke-width="2.5"/></svg>' },
+      { label:'Apps', special:'drawer', svg:'<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#0f2952" stroke="#38e8ff" stroke-width="3"/><rect x="15" y="15" width="13" height="13" rx="3" fill="#ffffff"/><rect x="36" y="15" width="13" height="13" rx="3" fill="#ffffff"/><rect x="15" y="36" width="13" height="13" rx="3" fill="#ffffff"/><rect x="36" y="36" width="13" height="13" rx="3" fill="#ffffff"/></svg>' }
     ];
 
     let customDock = {};
@@ -2412,7 +2688,6 @@
       DEFAULT_DOCK.forEach((def, idx) => {
         const saved = def.special ? null : customDock[idx];
         const item = saved || def;
-
         const btn = document.createElement('button');
         btn.className = 'app-btn';
         const iconDiv = document.createElement('div');
@@ -2421,53 +2696,40 @@
           const img = document.createElement('img');
           img.src = `data:image/png;base64,${saved.icon}`;
           iconDiv.appendChild(img);
-        } else {
-          iconDiv.innerHTML = def.svg;
-        }
+        } else { iconDiv.innerHTML = def.svg; }
         const lbl = document.createElement('span');
         lbl.className = 'app-label';
         lbl.textContent = item.label;
-        btn.appendChild(iconDiv);
-        btn.appendChild(lbl);
+        btn.appendChild(iconDiv); btn.appendChild(lbl);
 
         let pressTimer = null, wasLong = false;
-        btn.addEventListener('pointerdown', () => {
+        btn.addEventListener('pointerdown', (ev) => {
           wasLong = false;
-          if (!def.special) {
-            pressTimer = setTimeout(() => { wasLong = true; openPickerForSlot(idx); }, 700);
-          }
+          if (!def.special) pressTimer = setTimeout(() => { wasLong = true; openPickerForSlot(idx); }, 700);
         });
-        btn.addEventListener('pointerup', () => {
+        btn.addEventListener('pointerup', (ev) => {
           clearTimeout(pressTimer);
           if (wasLong) return;
+          ev.preventDefault();
+          ev.stopPropagation();
           if (def.special === 'drawer') openDrawer();
           else if (def.special === 'central') openCentral('diag');
           else if (item.isMapTrigger || (item.pkg || '').toLowerCase() === 'com.waze') showMiniMap();
-          else launch(item.pkg);
+          else launchForSlot(item.pkg, idx, def.fallback || '');
         });
         btn.addEventListener('pointercancel', () => clearTimeout(pressTimer));
         btn.addEventListener('pointerleave', () => clearTimeout(pressTimer));
-
         bar.appendChild(btn);
       });
     }
-
-    function restoreDefaultDock() {
-      customDock = {};
-      localStorage.removeItem('i30_custom_dock');
-      renderDock();
-    }
+    function restoreDefaultDock() { customDock = {}; localStorage.removeItem('i30_custom_dock'); renderDock(); }
 
     // ================= GAVETA DE APPS & PICKER =================
     window.renderInstalledApps = function (jsonString) {
       try { installedAppsCache = JSON.parse(jsonString) || []; } catch (_e) { installedAppsCache = []; }
       renderDrawerApps();
     };
-
-    function refreshApps() {
-      if (window.AndroidBridge && window.AndroidBridge.reloadApps) window.AndroidBridge.reloadApps();
-    }
-
+    function refreshApps() { if (window.AndroidBridge && window.AndroidBridge.reloadApps) window.AndroidBridge.reloadApps(); }
     function renderDrawerApps() {
       const grid = document.getElementById('drawerGrid');
       const q = (document.getElementById('appSearchInput').value || '').trim().toLowerCase();
@@ -2491,7 +2753,7 @@
     }
     function filterDrawerApps() { renderDrawerApps(); }
 
-    function openPickerForSlot(slotIdx) {
+    window.openPickerForSlot = function (slotIdx) {
       editingSlot = slotIdx;
       const grid = document.getElementById('pickerGrid');
       grid.innerHTML = '';
@@ -2501,8 +2763,7 @@
         b.onclick = () => {
           customDock[editingSlot] = { label: app.label, pkg: app.pkg, icon: app.icon };
           localStorage.setItem('i30_custom_dock', JSON.stringify(customDock));
-          renderDock();
-          closePicker();
+          renderDock(); closePicker();
         };
         const img = document.createElement('img');
         img.src = app.icon ? `data:image/png;base64,${app.icon}` : '';
@@ -2512,21 +2773,23 @@
         grid.appendChild(b);
       });
       document.getElementById('pickerModal').classList.add('open');
-    }
+    };
     function resetCurrentDockSlot() {
       if (editingSlot >= 0) {
         delete customDock[editingSlot];
         localStorage.setItem('i30_custom_dock', JSON.stringify(customDock));
-        renderDock();
-        closePicker();
+        renderDock(); closePicker();
       }
     }
     function closePicker() { document.getElementById('pickerModal').classList.remove('open'); editingSlot = -1; }
 
     // ================= PONTE ANDROID & INICIALIZACAO =================
     function launch(pkgs) { if (window.AndroidBridge) window.AndroidBridge.launchApp(pkgs); }
+    function launchForSlot(pkgs, slotIdx, fallback) {
+      if (window.AndroidBridge && window.AndroidBridge.launchAppForSlot) window.AndroidBridge.launchAppForSlot(pkgs, slotIdx, fallback);
+      else launch(pkgs);
+    }
     function media(action) { if (window.AndroidBridge) window.AndroidBridge.mediaControl(action); }
-    function openSettings() { if (window.AndroidBridge) window.AndroidBridge.openSettings(); }
     function exitLauncher() { if (window.AndroidBridge && window.AndroidBridge.exitApp) window.AndroidBridge.exitApp(); }
 
     window.addEventListener('resize', () => {
@@ -2534,6 +2797,7 @@
       if (document.getElementById('tabGraficos').classList.contains('active')) drawLiveChart();
     });
 
+    applyBrandUI();
     applyCarVisual();
     applyNeonTheme();
     syncSettingsUI();
@@ -2546,6 +2810,9 @@
     } else {
       applyHeadlights();
     }
+
+    // Inicia sempre verificando credencial antes da apresentação
+    checkAutoLogin();
   </script>
 </body>
 </html>
