@@ -378,11 +378,11 @@
     .central-content { flex: 1; min-height: 0; overflow-y: auto; padding: 12px 16px; display: flex; flex-direction: column; }
     .central-tab { display: none; flex: 1; flex-direction: column; }
     .central-tab.active { display: flex; }
-    .diag-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .diag-center { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; }
-    .rpm-dial-wrap { width: min(62vw, 33vh); height: min(62vw, 33vh); }
-    .rpm-dial-wrap svg { width: 100%; height: 100%; }
-    .diag-car-overlay { width: min(52vw, 26vh); margin-top: -42px; object-fit: contain; }
+    .diag-layout { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr; gap: 10px; align-items: center; }
+    .diag-center { grid-column: 1 / -1; grid-row: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .rpm-dial-wrap { width: min(74vw, 42vh); height: min(74vw, 42vh); }
+    .rpm-dial-wrap svg { width: 100%; height: 100%; filter: drop-shadow(0 0 18px var(--neon-glow)); }
+    .diag-car-overlay { width: min(72vw, 36vh); margin-top: -18px; object-fit: contain; filter: drop-shadow(0 10px 14px rgba(0,0,0,0.85)) drop-shadow(0 0 12px var(--neon-glow)); }
     .diag-cards-col { display: flex; flex-direction: column; gap: 8px; }
     .t-card { background: rgba(8,28,66,0.85); border: 1px solid rgba(56,232,255,0.4); border-radius: 14px; padding: 10px 12px; display: flex; align-items: center; gap: 10px; }
     .t-card.warn { border-color: #ef4444; }
@@ -459,6 +459,7 @@
       </div>
       <div class="login-remember">
         <label><input type="checkbox" id="rememberCred" checked /> Lembrar credencial</label>
+        <button class="btn-dark" onclick="openSbModal()">⚙️ Supabase</button>
       </div>
       <button class="btn-blue" style="padding:12px; font-size:14px;" id="loginSubmitBtn" onclick="attemptLogin()">Entrar no Sistema</button>
       <div class="login-msg" id="loginMsg"></div>
@@ -571,6 +572,16 @@
                 <button class="chip-btn" data-model="corolla" onclick="setCarModel('corolla')">Toyota Corolla</button>
                 <button class="chip-btn" data-model="ferrari" onclick="setCarModel('ferrari')">Ferrari</button>
                 <button class="chip-btn" data-model="lambo" onclick="setCarModel('lambo')">Lamborghini</button>
+                <button class="chip-btn" data-model="onix" onclick="setCarModel('onix')">Onix</button>
+              </div>
+            </div>
+            <div>
+              <div class="option-label">Cor do Onix</div>
+              <div class="swatch-pill">
+                <div class="swatch" data-onix="prata" style="background:#cbd5e1;" onclick="setOnixColor('prata')"></div>
+                <div class="swatch" data-onix="preto" style="background:#111827;" onclick="setOnixColor('preto')"></div>
+                <div class="swatch" data-onix="branco" style="background:#ffffff;" onclick="setOnixColor('branco')"></div>
+                <div class="swatch" data-onix="vermelho" style="background:#ef4444;" onclick="setOnixColor('vermelho')"></div>
               </div>
             </div>
             <div>
@@ -867,8 +878,8 @@
     const DEFAULT_SB_URL = 'https://pobzvewcsmsetidbybpi.supabase.co';
     const DEFAULT_SB_KEY = 'sb_publishable_N4rGtPFufhX2G_sRuxdfPg_r-3XGu6l';
 
-    let sbUrl = (localStorage.getItem('i30_sb_url') || '').trim() || DEFAULT_SB_URL;
-    let sbKey = (localStorage.getItem('i30_sb_key') || '').trim() || DEFAULT_SB_KEY;
+    let sbUrl = localStorage.getItem('i30_sb_url') || DEFAULT_SB_URL;
+    let sbKey = localStorage.getItem('i30_sb_key') || DEFAULT_SB_KEY;
     let startupDone = false;
 
     function openSbModal() {
@@ -891,36 +902,18 @@
     }
 
     async function verifyUserInSupabase(nome, pin) {
-      const cleanName = nome.trim();
-      const baseUrl = (sbUrl || DEFAULT_SB_URL).replace(/\/+$/, '');
-      const key = sbKey || DEFAULT_SB_KEY;
-      const headers = { 'apikey': key, 'Content-Type': 'application/json' };
-      if (key && key.startsWith('eyJ')) headers['Authorization'] = `Bearer ${key}`;
-
-      // Primeiro tenta igualdade exata (ex.: "angelo"), depois busca lista para comparar case-insensitive
-      let url = `${baseUrl}/rest/v1/usuarios_launcher?select=id,nome,pin,ativo&nome=eq.${encodeURIComponent(cleanName)}&limit=1`;
-      let res = await fetch(url, { headers });
-      if (!res.ok) {
-        const txt = await res.text().catch(() => '');
-        throw new Error(`HTTP ${res.status} ${txt.slice(0, 120)}`);
-      }
-      let rows = await res.json();
-      if (!rows || !rows.length) {
-        const allRes = await fetch(`${baseUrl}/rest/v1/usuarios_launcher?select=id,nome,pin,ativo&limit=50`, { headers });
-        if (!allRes.ok) {
-          const txt = await allRes.text().catch(() => '');
-          throw new Error(`HTTP ${allRes.status} ${txt.slice(0, 120)}`);
-        }
-        const allRows = await allRes.json();
-        rows = (allRows || []).filter(r => String(r.nome || '').trim().toLowerCase() === cleanName.toLowerCase());
-      }
+      const u = encodeURIComponent(nome.trim().toLowerCase());
+      const url = `${sbUrl}/rest/v1/usuarios_launcher?select=id,nome,pin,ativo&ilike.nome=${u}&limit=1`;
+      const res = await fetch(url, { headers: sbHeaders() });
+      if (!res.ok) throw new Error('Falha ao consultar Supabase');
+      const rows = await res.json();
       if (!rows || !rows.length) return { ok: false, reason: 'Usuário não cadastrado no Painel Admin Externo.' };
       const user = rows[0];
       if (!user.ativo) return { ok: false, reason: 'Usuário bloqueado no Painel Admin Externo.' };
       if (String(user.pin).trim() !== String(pin).trim()) return { ok: false, reason: 'PIN incorreto.' };
-      fetch(`${baseUrl}/rest/v1/usuarios_launcher?id=eq.${user.id}`, {
+      fetch(`${sbUrl}/rest/v1/usuarios_launcher?id=eq.${user.id}`, {
         method: 'PATCH',
-        headers,
+        headers: sbHeaders(),
         body: JSON.stringify({ ultimo_acesso: new Date().toISOString() })
       }).catch(() => {});
       return { ok: true, nome: user.nome };
@@ -958,7 +951,8 @@
         const r = await verifyUserInSupabase(nome, pin);
         if (!r.ok) { msg.textContent = r.reason; return; }
         grantAccess(r.nome, saveCred, pin);
-      } catch (err) {
+      } catch (_e) {
+        // Fallback offline se já tiver credencial salva anteriormente
         try {
           const saved = JSON.parse(localStorage.getItem('i30_saved_cred') || 'null');
           if (saved && saved.nome.toLowerCase() === nome.toLowerCase() && saved.pin === pin) {
@@ -966,8 +960,7 @@
             return;
           }
         } catch (_e2) {}
-        const detail = (err && err.message) ? err.message : 'falha de rede';
-        msg.textContent = `Erro ao validar: ${detail}`;
+        msg.textContent = 'Sem internet para validar. Conecte a multimídia ao Wi-Fi.';
       }
     }
 
@@ -1052,39 +1045,45 @@
 
     // ================= TEMAS (GTA 6, GAMES, FERRARI, LAMBORGHINI) =================
     const THEMES = {
-      gta6:        { neon: '#ff2a85', bright: '#ff70b8', dark: '#831843', glow: 'rgba(255,42,133,0.78)',  bgFilter: 'hue-rotate(278deg) saturate(1.65) contrast(1.12)', overlay: 'rgba(255, 42, 133, 0.14)' },
-      cyberpunk:   { neon: '#facc15', bright: '#38e8ff', dark: '#7e22ce', glow: 'rgba(250,204,21,0.72)',  bgFilter: 'hue-rotate(215deg) saturate(1.6)', overlay: 'rgba(168, 85, 247, 0.14)' },
-      gt7:         { neon: '#00e5ff', bright: '#ffffff', dark: '#0f172a', glow: 'rgba(0,229,255,0.72)',   bgFilter: 'hue-rotate(10deg) contrast(1.22)', overlay: 'rgba(14, 165, 233, 0.10)' },
-      ferrari:     { neon: '#ef4444', bright: '#fca5a5', dark: '#7f1d1d', glow: 'rgba(239,68,68,0.82)',   bgFilter: 'hue-rotate(155deg) saturate(1.55)', overlay: 'rgba(220, 38, 38, 0.16)' },
-      lamborghini: { neon: '#eab308', bright: '#fef08a', dark: '#713f12', glow: 'rgba(234,179,8,0.82)',   bgFilter: 'hue-rotate(205deg) saturate(1.5)', overlay: 'rgba(234, 179, 8, 0.12)' },
-      azul:        { neon: '#00b7ff', bright: '#38e8ff', dark: '#0369a1', glow: 'rgba(0,183,255,0.72)',   bgFilter: 'none', overlay: 'rgba(0, 4, 14, 0.15)' },
-      vermelho:    { neon: '#ff2a4b', bright: '#ff6b81', dark: '#9f1239', glow: 'rgba(255,42,75,0.74)',   bgFilter: 'hue-rotate(150deg) saturate(1.25)', overlay: 'rgba(0, 4, 14, 0.15)' },
-      verde:       { neon: '#22c55e', bright: '#4ade80', dark: '#15803d', glow: 'rgba(34,197,94,0.72)',   bgFilter: 'hue-rotate(-78deg) saturate(1.15)', overlay: 'rgba(0, 4, 14, 0.15)' },
-      roxo:        { neon: '#a855f7', bright: '#d8b4fe', dark: '#6b21a8', glow: 'rgba(168,85,247,0.74)',  bgFilter: 'hue-rotate(68deg) saturate(1.2)', overlay: 'rgba(0, 4, 14, 0.15)' },
-      branco:      { neon: '#cbd5e1', bright: '#f8fafc', dark: '#64748b', glow: 'rgba(226,244,255,0.68)', bgFilter: 'saturate(0.12) brightness(1.08)', overlay: 'rgba(0, 4, 14, 0.15)' }
+      gta6:        { neon: '#ff2a85', bright: '#ff70b8', dark: '#831843', glow: 'rgba(255,42,133,0.78)',  bgUrl: 'img/bg-gta6.jpg',        pulse: false, overlay: 'rgba(10, 4, 24, 0.25)' },
+      cyberpunk:   { neon: '#facc15', bright: '#38e8ff', dark: '#7e22ce', glow: 'rgba(250,204,21,0.72)',  bgUrl: 'img/bg-cyberpunk.jpg',   pulse: false, overlay: 'rgba(10, 4, 24, 0.22)' },
+      gt7:         { neon: '#00e5ff', bright: '#ffffff', dark: '#0f172a', glow: 'rgba(0,229,255,0.72)',   bgUrl: 'img/bg-gt7.jpg',         pulse: false, overlay: 'rgba(2, 10, 24, 0.22)' },
+      ferrari:     { neon: '#ef4444', bright: '#fca5a5', dark: '#7f1d1d', glow: 'rgba(239,68,68,0.82)',   bgUrl: 'img/bg-ferrari.jpg',     pulse: false, overlay: 'rgba(24, 4, 6, 0.25)' },
+      lamborghini: { neon: '#eab308', bright: '#fef08a', dark: '#713f12', glow: 'rgba(234,179,8,0.82)',   bgUrl: 'img/bg-lamborghini.jpg', pulse: false, overlay: 'rgba(20, 14, 2, 0.22)' },
+      azul:        { neon: '#00b7ff', bright: '#38e8ff', dark: '#0369a1', glow: 'rgba(0,183,255,0.72)',   bgUrl: 'img/bg-neon.jpg',        pulse: true,  overlay: 'rgba(0, 4, 14, 0.12)' },
+      vermelho:    { neon: '#ff2a4b', bright: '#ff6b81', dark: '#9f1239', glow: 'rgba(255,42,75,0.74)',   bgUrl: 'img/bg-ferrari.jpg',     pulse: false, overlay: 'rgba(20, 4, 8, 0.20)' },
+      verde:       { neon: '#22c55e', bright: '#4ade80', dark: '#15803d', glow: 'rgba(34,197,94,0.72)',   bgUrl: 'img/bg-lamborghini.jpg', pulse: false, overlay: 'rgba(2, 18, 8, 0.20)' },
+      roxo:        { neon: '#a855f7', bright: '#d8b4fe', dark: '#6b21a8', glow: 'rgba(168,85,247,0.74)',  bgUrl: 'img/bg-gta6.jpg',        pulse: false, overlay: 'rgba(12, 4, 24, 0.20)' },
+      branco:      { neon: '#cbd5e1', bright: '#f8fafc', dark: '#64748b', glow: 'rgba(226,244,255,0.68)', bgUrl: 'img/bg-gt7.jpg',         pulse: false, overlay: 'rgba(0, 4, 14, 0.16)' }
     };
 
-    let currentTheme = localStorage.getItem('i30_neon_theme') || 'gta6';
+    let currentTheme = localStorage.getItem('i30_neon_theme') || 'azul';
     let currentModel = localStorage.getItem('i30_car_model') || 'i30';
+    let currentOnixColor = localStorage.getItem('i30_onix_color') || 'prata';
     let currentCar = localStorage.getItem('i30_car_color') || 'preto';
     let currentCaliper = localStorage.getItem('i30_caliper_color') || 'verde';
     let customCarPhoto = localStorage.getItem('i30_custom_car_photo') || '';
     let headlightsOn = localStorage.getItem('i30_headlights') !== '0';
 
     function applyTheme() {
-      const t = THEMES[currentTheme] || THEMES.gta6;
+      const t = THEMES[currentTheme] || THEMES.azul;
       const r = document.documentElement.style;
       r.setProperty('--neon', t.neon);
       r.setProperty('--neon-bright', t.bright);
       r.setProperty('--neon-dark', t.dark);
       r.setProperty('--neon-glow', t.glow);
-      r.setProperty('--bg-filter', t.bgFilter);
+      r.setProperty('--bg-filter', 'none');
       r.setProperty('--bg-overlay', t.overlay);
+      const bg = document.getElementById('bgLayer');
+      if (bg) bg.style.backgroundImage = `url("${t.bgUrl}")`;
+      const pulse = document.getElementById('bgPulse');
+      if (pulse) pulse.style.display = t.pulse ? 'block' : 'none';
       document.querySelectorAll('[data-theme]').forEach(el => el.classList.toggle('active', el.dataset.theme === currentTheme));
     }
 
     function getCarSrc() {
       if (currentModel === 'custom' && customCarPhoto) return customCarPhoto;
+      if (currentModel === 'onix') return `img/model-onix-${currentOnixColor}.png`;
       if (currentModel === 'civic') return 'img/model-civic.png';
       if (currentModel === 'golf') return 'img/model-golf.png';
       if (currentModel === 'corolla') return 'img/model-corolla.png';
@@ -1095,12 +1094,27 @@
 
     function applyCarVisual() {
       const src = getCarSrc();
-      document.getElementById('carImg').src = src;
-      document.getElementById('carReflection').src = src;
-      document.getElementById('diagCarImg').src = src;
+      const carImg = document.getElementById('carImg');
+      const carRef = document.getElementById('carReflection');
+      const diagImg = document.getElementById('diagCarImg');
+      const fallback = `img/car-${currentCar}-${currentCaliper}.png`;
+      [carImg, carRef, diagImg].forEach(img => {
+        if (!img) return;
+        img.onerror = () => { img.onerror = null; img.src = fallback; };
+        img.src = src;
+      });
       document.querySelectorAll('[data-model]').forEach(el => el.classList.toggle('active', el.dataset.model === currentModel));
+      document.querySelectorAll('[data-onix]').forEach(el => el.classList.toggle('active', el.dataset.onix === currentOnixColor));
       document.querySelectorAll('[data-car]').forEach(el => el.classList.toggle('active', el.dataset.car === currentCar));
       document.querySelectorAll('[data-caliper]').forEach(el => el.classList.toggle('active', el.dataset.caliper === currentCaliper));
+    }
+
+    function setOnixColor(c) {
+      currentModel = 'onix';
+      currentOnixColor = c;
+      localStorage.setItem('i30_car_model', 'onix');
+      localStorage.setItem('i30_onix_color', c);
+      applyCarVisual();
     }
 
     function setNeonTheme(t) { currentTheme = t; localStorage.setItem('i30_neon_theme', t); applyTheme(); }
@@ -1365,16 +1379,16 @@
 
     // ================= DOCK (COM FALLBACK TABLET + ANTI-FANTASMA) =================
     const DEFAULT_DOCK = [
-      { label: 'Waze', pkg: 'com.waze', isMapTrigger: true, svg: '<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#33ccff"/><circle cx="32" cy="34" r="16" fill="#fff"/></svg>' },
-      { label: 'YouTube', pkg: 'com.google.android.youtube', svg: '<svg viewBox="0 0 64 64"><rect x="4" y="12" width="56" height="40" rx="12" fill="#f00"/><polygon points="26,22 44,32 26,42" fill="#fff"/></svg>' },
-      { label: 'Spotify', pkg: 'com.spotify.music', svg: '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#1db954"/></svg>' },
-      { label: 'Netflix', pkg: 'com.netflix.mediaclient', svg: '<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#111"/><text x="32" y="44" text-anchor="middle" fill="#e50914" font-size="36" font-weight="900">N</text></svg>' },
-      { label: 'Painel', special: 'central', svg: '<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#0c4a6e"/><circle cx="32" cy="32" r="18" fill="none" stroke="#38e8ff" stroke-width="4"/></svg>' },
-      { label: 'Bluetooth', pkg: 'com.android.bluetooth,com.syu.bt', fallback: 'bluetooth', svg: '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#2563eb"/></svg>' },
-      { label: 'Vídeos', pkg: 'org.videolan.vlc,com.mxtech.videoplayer.ad,com.google.android.apps.photos', svg: '<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#4f46e5"/><polygon points="25,20 45,32 25,44" fill="#fff"/></svg>' },
-      { label: 'Música', pkg: 'com.google.android.apps.youtube.music,com.spotify.music', svg: '<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#7e22ce"/></svg>' },
-      { label: 'Rádio', pkg: 'com.syu.radio,com.android.fmradio,tunein.player', svg: '<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#334155"/></svg>' },
-      { label: 'Apps', special: 'drawer', svg: '<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#0f2952" stroke="#38e8ff" stroke-width="3"/><rect x="15" y="15" width="13" height="13" rx="3" fill="#fff"/><rect x="36" y="15" width="13" height="13" rx="3" fill="#fff"/><rect x="15" y="36" width="13" height="13" rx="3" fill="#fff"/><rect x="36" y="36" width="13" height="13" rx="3" fill="#fff"/></svg>' }
+      { label: 'Waze', pkg: 'com.waze', isMapTrigger: true, svg: '<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#33ccff"/><path d="M48 33c0-9-7.5-15-16.5-15S15 24 15 33c0 4 1.5 7 3.5 9.2-1 1.5-2.6 2.5-4.5 2.8 1.5 2.8 5 4.2 9 4.2h16c5.8 0 9-4.5 9-16.2z" fill="#fff" stroke="#1e293b" stroke-width="2.5"/><circle cx="27" cy="30" r="2.3" fill="#1e293b"/><circle cx="38" cy="30" r="2.3" fill="#1e293b"/><path d="M27 36c2 2.4 7.5 2.4 9.5 0" fill="none" stroke="#1e293b" stroke-width="2.3" stroke-linecap="round"/><circle cx="24" cy="49" r="3.6" fill="#1e293b"/><circle cx="39" cy="49" r="3.6" fill="#1e293b"/></svg>' },
+      { label: 'YouTube', pkg: 'com.google.android.youtube', svg: '<svg viewBox="0 0 64 64"><rect x="4" y="12" width="56" height="40" rx="12" fill="#ff0000"/><polygon points="26,22 44,32 26,42" fill="#ffffff"/></svg>' },
+      { label: 'Spotify', pkg: 'com.spotify.music', svg: '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#1db954"/><path d="M18 25c9-2.8 21-2.2 29 2.2" fill="none" stroke="#081c0f" stroke-width="4.2" stroke-linecap="round"/><path d="M20 33.5c7.5-2.2 17.5-1.6 24.2 2" fill="none" stroke="#081c0f" stroke-width="3.6" stroke-linecap="round"/><path d="M22.5 41.5c6-1.6 13.8-1.2 19.2 1.6" fill="none" stroke="#081c0f" stroke-width="3" stroke-linecap="round"/></svg>' },
+      { label: 'Netflix', pkg: 'com.netflix.mediaclient', svg: '<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#0b0b0b"/><path d="M20 12h7.5v40H20z" fill="#b91c1c"/><path d="M36.5 12H44v40h-7.5z" fill="#b91c1c"/><polygon points="20,12 27.5,12 44,52 36.5,52" fill="#e50914"/></svg>' },
+      { label: 'Painel', special: 'central', svg: '<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#0c4a6e"/><circle cx="32" cy="32" r="20" fill="none" stroke="#38e8ff" stroke-width="4"/><line x1="32" y1="32" x2="44" y2="22" stroke="#ff4d6d" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="32" r="4" fill="#ffffff"/></svg>' },
+      { label: 'Bluetooth', pkg: 'com.android.bluetooth,com.syu.bt', fallback: 'bluetooth', svg: '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#2563eb"/><polyline points="22 22 42 42 32 51 32 13 42 22 22 42" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>' },
+      { label: 'Vídeos', pkg: 'org.videolan.vlc,com.mxtech.videoplayer.ad,com.google.android.apps.photos', svg: '<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#312e81"/><rect x="10" y="14" width="44" height="10" rx="2" fill="#e2e8f0"/><path d="M16 14l6 10M28 14l6 10M40 14l6 10" stroke="#1e1b4b" stroke-width="3.5"/><rect x="10" y="24" width="44" height="28" rx="4" fill="#4f46e5"/><polygon points="27,30 41,38 27,46" fill="#ffffff"/></svg>' },
+      { label: 'Música', pkg: 'com.google.android.apps.youtube.music,com.spotify.music', svg: '<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#7e22ce"/><path d="M26 44V20l20-4v24" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="21" cy="44" r="5.5" fill="#ffffff"/><circle cx="41" cy="40" r="5.5" fill="#ffffff"/></svg>' },
+      { label: 'Rádio', pkg: 'com.syu.radio,com.android.fmradio,tunein.player', svg: '<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#334155"/><line x1="16" y1="22" x2="46" y2="11" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/><rect x="11" y="22" width="42" height="28" rx="6" fill="#cbd5e1"/><circle cx="23" cy="36" r="7" fill="#1e293b"/><rect x="34" y="29" width="14" height="5" rx="2" fill="#0284c7"/><line x1="34" y1="39" x2="48" y2="39" stroke="#334155" stroke-width="2.5"/><line x1="34" y1="44" x2="48" y2="44" stroke="#334155" stroke-width="2.5"/></svg>' },
+      { label: 'Apps', special: 'drawer', svg: '<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#0f2952" stroke="#38e8ff" stroke-width="3"/><rect x="15" y="15" width="13" height="13" rx="3" fill="#ffffff"/><rect x="36" y="15" width="13" height="13" rx="3" fill="#ffffff"/><rect x="15" y="36" width="13" height="13" rx="3" fill="#ffffff"/><rect x="36" y="36" width="13" height="13" rx="3" fill="#ffffff"/></svg>' }
     ];
     let customDock = JSON.parse(localStorage.getItem('i30_custom_dock') || '{}');
     let installedAppsCache = [], editingSlot = -1;
