@@ -7,8 +7,8 @@
   <style>
     :root {
       --bg: #030917;
-      --card: rgba(8, 22, 52, 0.88);
-      --border: rgba(56, 232, 255, 0.3);
+      --card: rgba(8, 22, 52, 0.9);
+      --border: rgba(56, 232, 255, 0.32);
       --neon: #00b7ff;
       --bright: #38e8ff;
       --danger: #ef4444;
@@ -56,9 +56,7 @@
     .btn-warn { background: rgba(245,158,11,0.18); color: #fbbf24; border: 1px solid rgba(245,158,11,0.45); }
     .btn-danger { background: rgba(239,68,68,0.18); color: #f87171; border: 1px solid rgba(239,68,68,0.45); }
     .row-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .status-pill {
-      display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 800;
-    }
+    .status-pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; }
     .status-on { background: rgba(34,197,94,0.18); color: #4ade80; border: 1px solid rgba(34,197,94,0.4); }
     .status-off { background: rgba(239,68,68,0.18); color: #f87171; border: 1px solid rgba(239,68,68,0.4); }
     table { width: 100%; border-collapse: collapse; margin-top: 10px; }
@@ -80,14 +78,11 @@
       border-radius: 18px; padding: 26px; text-align: center;
     }
     .hidden { display: none !important; }
-    @media (max-width: 640px) {
-      th:nth-child(4), td:nth-child(4) { display: none; }
-    }
+    @media (max-width: 640px) { th:nth-child(4), td:nth-child(4) { display: none; } }
   </style>
 </head>
 <body>
 
-  <!-- BLOQUEIO DO ADMINISTRADOR -->
   <div id="adminLock">
     <div class="lock-box">
       <div class="brand" style="margin-bottom:6px;">Admin <span>Externo</span></div>
@@ -112,7 +107,6 @@
       </div>
     </div>
 
-    <!-- CONFIG SUPABASE -->
     <div class="card hidden" id="configBox">
       <h2>⚙️ Conexão com Supabase</h2>
       <div class="grid">
@@ -132,7 +126,6 @@
       <div class="msg" id="cfgMsg"></div>
     </div>
 
-    <!-- CADASTRAR USUARIO -->
     <div class="card">
       <h2>➕ Liberar Novo Usuário</h2>
       <div class="grid">
@@ -151,7 +144,6 @@
       <div class="msg" id="addMsg"></div>
     </div>
 
-    <!-- LISTA DE USUARIOS -->
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
         <h2 style="margin:0;">👥 Usuários Cadastrados</h2>
@@ -180,7 +172,6 @@
   </div>
 
   <script>
-    // Cole sua Project URL aqui se quiser deixar fixa no GitHub Pages:
     const DEFAULT_SB_URL = '';
     const DEFAULT_SB_KEY = 'sb_publishable_N4rGtPFufhX2G_sRuxdfPg_r-3XGu6l';
 
@@ -198,40 +189,27 @@
         document.getElementById('adminLock').classList.add('hidden');
         document.getElementById('adminPinInput').value = '';
         document.getElementById('lockMsg').textContent = '';
-        if (!sbUrl || !sbKey) {
-          document.getElementById('configBox').classList.remove('hidden');
-        } else {
-          loadUsers();
-        }
+        if (!sbUrl || !sbKey) document.getElementById('configBox').classList.remove('hidden');
+        else loadUsers();
       } else {
         document.getElementById('lockMsg').textContent = 'PIN incorreto.';
       }
     }
-
-    function lockAdmin() {
-      document.getElementById('adminLock').classList.remove('hidden');
-    }
-
+    function lockAdmin() { document.getElementById('adminLock').classList.remove('hidden'); }
     function changeAdminPin() {
-      const novo = prompt('Digite o novo PIN do Administrador:', adminPin);
+      const novo = prompt('Digite o novo PIN do Administrador (mín. 4 dígitos):', adminPin);
       if (novo && novo.trim().length >= 4) {
         adminPin = novo.trim();
         localStorage.setItem('admin_master_pin', adminPin);
         alert('PIN do Administrador atualizado!');
       }
     }
-
-    function toggleConfigBox() {
-      document.getElementById('configBox').classList.toggle('hidden');
-    }
+    function toggleConfigBox() { document.getElementById('configBox').classList.toggle('hidden'); }
 
     function saveSupabaseConfig() {
       sbUrl = document.getElementById('sbUrl').value.trim().replace(/\/+$/, '');
       sbKey = document.getElementById('sbKey').value.trim();
-      if (!sbUrl || !sbKey) {
-        setMsg('cfgMsg', 'Preencha a URL e a Key do Supabase.', false);
-        return;
-      }
+      if (!sbUrl || !sbKey) { setMsg('cfgMsg', 'Preencha a URL e a Key do Supabase.', false); return; }
       localStorage.setItem('admin_sb_url', sbUrl);
       localStorage.setItem('admin_sb_key', sbKey);
       setMsg('cfgMsg', 'Configuração salva! Carregando usuários...', true);
@@ -252,14 +230,8 @@
         'Prefer': 'return=representation',
         ...(options.headers || {})
       };
-      // Chaves antigas JWT (eyJ...) usam Authorization Bearer; chaves sb_publishable_ usam apenas apikey
-      if (sbKey.startsWith('eyJ')) {
-        headers['Authorization'] = `Bearer ${sbKey}`;
-      }
-      const res = await fetch(`${sbUrl}/rest/v1/${path}`, {
-        ...options,
-        headers
-      });
+      if (sbKey.startsWith('eyJ')) headers['Authorization'] = `Bearer ${sbKey}`;
+      const res = await fetch(`${sbUrl}/rest/v1/${path}`, { ...options, headers });
       if (!res.ok) {
         const txt = await res.text();
         throw new Error(txt || `Erro HTTP ${res.status}`);
@@ -283,30 +255,19 @@
     async function addUser() {
       const nome = document.getElementById('newName').value.trim();
       const pin = document.getElementById('newPin').value.trim();
-      if (!nome || !pin) {
-        setMsg('addMsg', 'Informe o Nome e a Senha PIN.', false);
-        return;
-      }
+      if (!nome || !pin) { setMsg('addMsg', 'Informe o Nome e a Senha PIN.', false); return; }
       try {
-        await sbFetch('usuarios_launcher', {
-          method: 'POST',
-          body: JSON.stringify({ nome, pin, ativo: true })
-        });
+        await sbFetch('usuarios_launcher', { method: 'POST', body: JSON.stringify({ nome, pin, ativo: true }) });
         document.getElementById('newName').value = '';
         document.getElementById('newPin').value = '';
         setMsg('addMsg', `Usuário "${nome}" liberado com sucesso!`, true);
         loadUsers();
-      } catch (e) {
-        setMsg('addMsg', `Erro ao cadastrar: ${e.message}`, false);
-      }
+      } catch (e) { setMsg('addMsg', `Erro ao cadastrar: ${e.message}`, false); }
     }
 
     async function toggleActive(id, currentActive) {
       try {
-        await sbFetch(`usuarios_launcher?id=eq.${id}`, {
-          method: 'PATCH',
-          body: JSON.stringify({ ativo: !currentActive })
-        });
+        await sbFetch(`usuarios_launcher?id=eq.${id}`, { method: 'PATCH', body: JSON.stringify({ ativo: !currentActive }) });
         loadUsers();
       } catch (e) { alert('Erro: ' + e.message); }
     }
@@ -315,10 +276,7 @@
       const novo = prompt(`Novo PIN para ${nome}:`, currentPin);
       if (novo && novo.trim()) {
         try {
-          await sbFetch(`usuarios_launcher?id=eq.${id}`, {
-            method: 'PATCH',
-            body: JSON.stringify({ pin: novo.trim() })
-          });
+          await sbFetch(`usuarios_launcher?id=eq.${id}`, { method: 'PATCH', body: JSON.stringify({ pin: novo.trim() }) });
           loadUsers();
         } catch (e) { alert('Erro: ' + e.message); }
       }
@@ -337,6 +295,10 @@
       try { return new Date(iso).toLocaleString('pt-BR'); } catch { return iso; }
     }
 
+    function esc(s) {
+      return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+    }
+
     function renderUsers() {
       const q = (document.getElementById('searchUser').value || '').trim().toLowerCase();
       const list = usersCache.filter(u => !q || u.nome.toLowerCase().includes(q));
@@ -347,15 +309,15 @@
       }
       tbody.innerHTML = list.map(u => `
         <tr>
-          <td><b>${u.nome}</b></td>
-          <td><span class="pin-chip">${u.pin}</span></td>
+          <td><b>${esc(u.nome)}</b></td>
+          <td><span class="pin-chip">${esc(u.pin)}</span></td>
           <td><span class="status-pill ${u.ativo ? 'status-on' : 'status-off'}">${u.ativo ? 'LIBERADO' : 'BLOQUEADO'}</span></td>
           <td style="color:var(--muted); font-size:12px;">${fmtDate(u.ultimo_acesso)}</td>
           <td>
             <div class="row-actions">
               <button class="btn ${u.ativo ? 'btn-warn' : 'btn-ok'}" onclick="toggleActive('${u.id}', ${u.ativo})">${u.ativo ? 'Bloquear' : 'Liberar'}</button>
-              <button class="btn btn-dark" onclick="editPin('${u.id}', '${u.nome.replace(/'/g, "\\'")}', '${u.pin}')">PIN</button>
-              <button class="btn btn-danger" onclick="deleteUser('${u.id}', '${u.nome.replace(/'/g, "\\'")}')">Excluir</button>
+              <button class="btn btn-dark" onclick="editPin('${u.id}', '${esc(u.nome)}', '${esc(u.pin)}')">PIN</button>
+              <button class="btn btn-danger" onclick="deleteUser('${u.id}', '${esc(u.nome)}')">Excluir</button>
             </div>
           </td>
         </tr>

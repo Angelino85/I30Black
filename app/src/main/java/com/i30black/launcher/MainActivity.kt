@@ -19,6 +19,7 @@ import android.location.LocationListener
 import android.location.LocationManager
 import android.media.AudioManager
 import android.media.MediaMetadata
+import android.media.ToneGenerator
 import android.media.session.MediaController
 import android.media.session.MediaSessionManager
 import android.media.session.PlaybackState
@@ -33,6 +34,8 @@ import android.view.KeyEvent
 import android.view.View
 import android.view.WindowManager
 import android.webkit.JavascriptInterface
+import android.webkit.ValueCallback
+import android.webkit.WebChromeClient
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -49,6 +52,9 @@ class MainActivity : Activity(), LocationListener {
     private lateinit var locationManager: LocationManager
     private lateinit var obd2Manager: Obd2Manager
     private val mainHandler = Handler(Looper.getMainLooper())
+    private var toneGenerator: ToneGenerator? = null
+    private var fileUploadCallback: ValueCallback<Array<Uri>>? = null
+    private val FILE_CHOOSER_REQ = 2001
 
     // GPS Trip Computer
     private var lastValidLocation: Location? = null
@@ -110,6 +116,12 @@ class MainActivity : Activity(), LocationListener {
         hideSystemUI()
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
+        try {
+            toneGenerator = ToneGenerator(AudioManager.STREAM_MUSIC, 95)
+        } catch (_: Exception) {
+            toneGenerator = null
+        }
+
         obd2Manager = Obd2Manager(
             context = this,
             onStatus = { connected, msg ->
@@ -143,8 +155,30 @@ class MainActivity : Activity(), LocationListener {
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
             settings.allowFileAccess = true
+            settings.mediaPlaybackRequiresUserGesture = false
             settings.cacheMode = WebSettings.LOAD_DEFAULT
-            settings.userAgentString = "AngeloI30Monster/11.0 (Linux; Android) AppleWebKit/537.36"
+            settings.userAgentString = "AngeloI30Monster/12.0 (Linux; Android) AppleWebKit/537.36"
+            webChromeClient = object : WebChromeClient() {
+                override fun onShowFileChooser(
+                    webView: WebView?,
+                    filePathCallback: ValueCallback<Array<Uri>>?,
+                    fileChooserParams: FileChooserParams?
+                ): Boolean {
+                    fileUploadCallback?.onReceiveValue(null)
+                    fileUploadCallback = filePathCallback
+                    return try {
+                        val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
+                            addCategory(Intent.CATEGORY_OPENABLE)
+                            type = "image/*"
+                        }
+                        startActivityForResult(Intent.createChooser(intent, "Escolher foto do carro"), FILE_CHOOSER_REQ)
+                        true
+                    } catch (_: Exception) {
+                        fileUploadCallback = null
+                        false
+                    }
+                }
+            }
             webViewClient = object : WebViewClient() {
                 override fun onPageFinished(view: WebView?, url: String?) {
                     super.onPageFinished(view, url)
@@ -163,6 +197,19 @@ class MainActivity : Activity(), LocationListener {
         registerMediaBroadcasts()
         initGps()
         mainHandler.postDelayed(progressUpdater, 1500L)
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == FILE_CHOOSER_REQ) {
+            val cb = fileUploadCallback
+            fileUploadCallback = null
+            if (cb != null) {
+                val uri = if (resultCode == RESULT_OK) data?.data else null
+                cb.onReceiveValue(if (uri != null) arrayOf(uri) else null)
+            }
+        }
     }
 
     @SuppressLint("UnspecifiedRegisterReceiverFlag")
@@ -199,6 +246,7 @@ class MainActivity : Activity(), LocationListener {
         super.onDestroy()
         mainHandler.removeCallbacks(progressUpdater)
         obd2Manager.disconnect()
+        try { toneGenerator?.release() } catch (_: Exception) {}
         try { unregisterReceiver(mediaBroadcastReceiver) } catch (_: Exception) {}
         detachMediaController()
         sessionsListener?.let {
@@ -480,7 +528,12 @@ class MainActivity : Activity(), LocationListener {
 
         @JavascriptInterface
         fun launchApp(packageNamesCsv: String) {
-            val candidates = packageNamesCsv.split(",").map { it.trim() }
+            launchAppForSlot(packageNamesCsv, -1, "")
+        }
+
+        @JavascriptInterface
+        fun launchAppForSlot(packageNamesCsv: String, slotIndex: Int, fallbackAction: String) {
+            val candidates = packageNamesCsv.split(",").map { it.trim() }.filter { it.isNotEmpty() }
             for (pkg in candidates) {
                 val intent = context.packageManager.getLaunchIntentForPackage(pkg)
                 if (intent != null) {
@@ -489,8 +542,36 @@ class MainActivity : Activity(), LocationListener {
                     return
                 }
             }
+            if (fallbackAction == "bluetooth") {
+                try {
+                    val btIntent = Intent(Settings.ACTION_BLUETOOTH_SETTINGS).apply {
+                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    }
+                    context.startActivity(btIntent)
+                    return
+                } catch (_: Exception) {}
+            }
             runOnUiThread {
-                Toast.makeText(context, "App não instalado nesta multimídia", Toast.LENGTH_SHORT).show()
+                if (slotIndex >= 0) {
+                    Toast.makeText(context, "App não instalado neste aparelho — escolha um substituto", Toast.LENGTH_SHORT).show()
+                    webView.evaluateJavascript("if (window.openPickerForSlot) window.openPickerForSlot($slotIndex);", null)
+                } else {
+                    Toast.makeText(context, "App não instalado neste aparelho", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun playSpeedAlertBeep() {
+            try {
+                toneGenerator?.startTone(ToneGenerator.TONE_PROP_BEEP2, 260)
+            } catch (_: Exception) {}
+        }
+
+        @JavascriptInterface
+        fun showToast(msg: String) {
+            runOnUiThread {
+                Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
             }
         }
 
@@ -586,18 +667,6 @@ class MainActivity : Activity(), LocationListener {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
             context.startActivity(intent)
-        }
-
-        @JavascriptInterface
-        fun openBluetoothSettings() {
-            try {
-                val intent = Intent(Settings.ACTION_BLUETOOTH_SETTINGS).apply {
-                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                }
-                context.startActivity(intent)
-            } catch (_: Exception) {
-                openSettings()
-            }
         }
 
         @JavascriptInterface
